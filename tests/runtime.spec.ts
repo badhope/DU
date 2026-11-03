@@ -1,3 +1,4 @@
+// @vitest-environment node
 /**
  * 跨宿主运行时测试
  *
