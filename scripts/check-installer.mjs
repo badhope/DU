@@ -55,10 +55,20 @@ function checkFile(file, label) {
 }
 
 const src = checkFile(SOURCE, 'scripts/installer.cmd')
-const built = checkFile(BUILT, 'build/install.cmd')
 
-if (src && built && src.chars !== built.chars) {
-  errors.push(`构建产物与源不一致（源 ${src.chars} 字节，产物 ${built.chars} 字节）—— 重跑 build:all`)
+/*
+ * build/install.cmd 由 `npm run build:all` 生成，而 CI 只跑 `npm run check`
+ * （内含 vite build，不产出 install.cmd）。所以产物缺失不算失败，
+ * 但源文件永远必须有 —— 它才是版本库里的真相。
+ *
+ * 产物存在时必须满足同样的约束：那是用户真正会运行的文件。
+ */
+let built = null
+if (fs.existsSync(BUILT)) {
+  built = checkFile(BUILT, 'build/install.cmd')
+  if (src && built && src.chars !== built.chars) {
+    errors.push(`构建产物与源不一致（源 ${src.chars} 字节，产物 ${built.chars} 字节）—— 重跑 build:all`)
+  }
 }
 
 if (errors.length) {
@@ -67,4 +77,8 @@ if (errors.length) {
   process.exit(1)
 }
 
-console.log(`安装脚本门禁通过：源与构建产物均为纯 ASCII + CRLF，含隔离开关（${src.chars} 字符）。`)
+console.log(
+  built
+    ? `安装脚本门禁通过：源与构建产物均为纯 ASCII + CRLF，含隔离开关（${src.chars} 字符）。`
+    : `安装脚本门禁通过：源文件为纯 ASCII + CRLF（${src.chars} 字符）；构建产物存在时另行校验。`,
+)
