@@ -33,7 +33,7 @@ jobs:
       # 路由是 hash 模式，深链不依赖服务端 rewrite。
       - run: npx vite build --base=/DU/
       - run: npm run check:local-only
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
