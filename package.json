@@ -62,9 +62,9 @@
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
     "iztro": "^2.6.4",
-    "lunar-typescript": "^1.8.6",
-    "vue": "^3.5.43",
-    "vue-router": "^4.6.4"
+    "lunar-typescript": "^1.8.7",
+    "vue": "^3.5.46",
+    "vue-router": "^4.6.5"
   },
   "devDependencies": {
     "@playwright/test": "1.64.1",
