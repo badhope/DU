@@ -49,9 +49,13 @@ export function probeBackend(): Promise<boolean> {
   return probed
 }
 
-/** 服务端注入到页面的令牌（见 node/server.ts 的 index.html 注入） */
+/** 服务端注入到页面的令牌（见 node/server.ts 的 index.html meta 注入） */
 function authHeaders(): Record<string, string> {
-  const token = (globalThis as { __TIANJI_TOKEN__?: string }).__TIANJI_TOKEN__
+  const fromMeta =
+    typeof document !== 'undefined'
+      ? document.querySelector('meta[name="tianji-token"]')?.getAttribute('content')
+      : null
+  const token = fromMeta || (globalThis as { __TIANJI_TOKEN__?: string }).__TIANJI_TOKEN__
   return token ? { 'X-Tianji-Token': token } : {}
 }
 

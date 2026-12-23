@@ -32,6 +32,7 @@ export default defineConfig({
     trace: 'retain-on-failure',
     screenshot: 'only-on-failure',
     ...devices['Desktop Chrome'],
+    ...(process.env.DU_CHROMIUM_PATH ? { launchOptions: { executablePath: process.env.DU_CHROMIUM_PATH } } : {}),
   },
   webServer: {
     // 必须先 build:all，否则 serve 找不到网页资源

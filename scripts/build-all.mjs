@@ -33,9 +33,6 @@ const SKIP_SEA = process.argv.includes('--skip-sea')
  */
 const BIN = (name) => join(ROOT, 'node_modules', '.bin', process.platform === 'win32' ? `${name}.cmd` : name)
 
-/** esbuild 的 .cmd shim 会二次解析引号，带引号的 --define 会被吃掉；直接调 JS 入口更稳 */
-const ESBUILD = join(ROOT, 'node_modules', 'esbuild', 'bin', 'esbuild')
-
 const run = (command, args, options = {}) => {
   console.log(`  $ ${command.split(/[\/]/).pop()} ${args.join(' ')}`)
   // 只有 .cmd shim 需要 shell；直接调 node.exe 或真实二进制时走 shell 反而会把参数转义坏
@@ -43,30 +40,33 @@ const run = (command, args, options = {}) => {
   return execFileSync(command, args, { cwd: ROOT, stdio: 'inherit', ...(needsShell ? { shell: true } : {}), ...options })
 }
 
-const ESBUILD_BASE = [
-  '--bundle',
-  '--platform=node',
-  '--target=node22',
-  '--alias:@=./src',
+/**
+ * 通过 esbuild 的 JS API 构建，而不是把 node_modules/esbuild/bin/esbuild 当成
+ * JS 入口交给 node 执行：0.28 起该文件是原生可执行二进制，`node bin/esbuild`
+ * 会直接 SyntaxError。JS API 同时绕开 Windows .cmd shim 的引号问题。
+ */
+const esbuild = async (entry, outfile, format = 'esm') => {
+  const { build } = await import('esbuild')
   // src/data/corpus.ts 用了 Vite 的 import.meta.env.BASE_URL 拼静态资源路径。
   // Node 里没有这个对象，构建时替换成空对象（读语料走绝对路径，不需要 base）。
-  '--define:import.meta.env={}',
-]
-
-const esbuild = (entry, outfile, format = 'esm') => {
+  const define = {
+    'import.meta.env': '{}',
+    __TIANJI_VERSION__: JSON.stringify(PKG_VERSION),
+  }
   // CJS 下 import.meta 会被 esbuild 判为不可用；语料模块只需要 BASE_URL，
   // 用 define 直接替换成空串即可（Node 侧读语料走绝对路径）。
-  const defineMeta = format === 'cjs' ? ['--define:import.meta.env.BASE_URL=""'] : []
-  return run(process.execPath, [
-    ESBUILD,
-    entry,
-    ...ESBUILD_BASE,
-    ...defineMeta,
-    `--format=${format}`,
-    `--define:__TIANJI_VERSION__="${PKG_VERSION}"`,
-    `--outfile=${outfile}`,
-    '--log-level=warning',
-  ])
+  if (format === 'cjs') define['import.meta.env.BASE_URL'] = '""'
+  await build({
+    entryPoints: [entry],
+    bundle: true,
+    platform: 'node',
+    target: 'node22',
+    format,
+    alias: { '@': join(ROOT, 'src') },
+    define,
+    outfile,
+    logLevel: 'warning',
+  })
 }
 
 mkdirSync(BUILD, { recursive: true })
@@ -78,13 +78,13 @@ console.log('  → dist/')
 
 /* ── 2. CLI ──────────────────────────────────────────────── */
 console.log('\n[2/4] 构建 CLI')
-esbuild('src/node/cli.ts', join(BUILD, 'cli.mjs'))
+await esbuild('src/node/cli.ts', join(BUILD, 'cli.mjs'))
 const cliSize = statSync(join(BUILD, 'cli.mjs')).size
 console.log(`  → build/cli.mjs (${(cliSize / 1024).toFixed(0)} KB)`)
 
 /* ── 3. MCP server ───────────────────────────────────────── */
 console.log('\n[3/4] 构建 MCP server')
-esbuild('src/node/mcp.ts', join(BUILD, 'mcp.mjs'))
+await esbuild('src/node/mcp.ts', join(BUILD, 'mcp.mjs'))
 const mcpSize = statSync(join(BUILD, 'mcp.mjs')).size
 console.log(`  → build/mcp.mjs (${(mcpSize / 1024).toFixed(0)} KB)`)
 
@@ -96,7 +96,7 @@ if (SKIP_SEA || !isWindows) {
   console.log('  跳过（需要 --skip-sea 之外的条件：Windows 平台）')
 } else {
   // SEA 要求 CommonJS 或 ESM 单文件；用 esbuild 打成 CJS 更稳（SEA 对 ESM 支持较新）
-  esbuild('src/node/cli.ts', join(BUILD, 'sea-entry.cjs'), 'cjs')
+  await esbuild('src/node/cli.ts', join(BUILD, 'sea-entry.cjs'), 'cjs')
 
   const blobPath = join(BUILD, 'sea-prep.blob')
   const configPath = join(BUILD, 'sea-config.json')

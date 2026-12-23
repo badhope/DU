@@ -59,8 +59,8 @@ export function setServerToken(token: string | null): void {
   serverToken = token
 }
 
-/** 校验 Host 与 Origin，只接受本机来源 */
-function trustedRequest(req: IncomingMessage, allowToken: string | null): boolean {
+/** 校验 Host 与 Origin，只接受本机来源；skipToken 仅用于公开的健康检查 */
+function trustedRequest(req: IncomingMessage, allowToken: string | null, skipToken = false): boolean {
   const host = req.headers.host ?? ''
   const hostname = host.split(':')[0] ?? ''
   const isLoopback = hostname === '127.0.0.1' || hostname === 'localhost' || hostname === '[::1]'
@@ -75,6 +75,8 @@ function trustedRequest(req: IncomingMessage, allowToken: string | null): boolea
       return false
     }
   }
+
+  if (skipToken) return true
 
   /*
    * 浏览器侧：用 Sec-Fetch-Site 判定是否为同源导航/请求。
@@ -169,7 +171,10 @@ export function createApp(options: ServerOptions) {
      * 首页必须先能加载，页面才能拿到服务端注入的令牌 —— 如果连 / 都要求令牌，
      * 就变成鸡生蛋。静态资源本身不含用户数据，放行不构成泄露。
      */
-    if (path.startsWith('/api/') && !trustedRequest(req, serverToken)) {
+    // 健康检查只暴露版本与 uptime，不需要令牌；它也被 Playwright webServer
+    // 就绪探测和页面启动时的 backend probe 调用，不能要求页面先拿到令牌。
+    // Host/Origin 本机校验仍然保留，防止 DNS rebinding。
+    if (path.startsWith('/api/') && !trustedRequest(req, serverToken, path === '/api/health')) {
       send(res, 403, { error: '仅接受本机同源请求。' })
       return
     }
@@ -309,13 +314,11 @@ export function createApp(options: ServerOptions) {
         if (resolvedKey) {
           let body = readAsset(resolvedKey, options.staticDir)
           if (body && resolvedKey === 'index.html' && serverToken) {
-            // 页面需要拿到令牌才能调 API；直接注入比让前端再请求一次更简单，
-            // 也不会把令牌暴露在 URL 里。
+            // 页面需要拿到令牌才能调 API；用 meta 而不是内联 script 注入：
+            // 内联脚本会被 index.html 的 CSP `script-src 'self'` 拦截。
+            const meta = `<meta name="tianji-token" content="${serverToken}">`
             body = Buffer.from(
-              body.toString('utf8').replace(
-                '<div id="app"></div>',
-                `<div id="app"></div><script>window.__TIANJI_TOKEN__=${JSON.stringify(serverToken)}</script>`,
-              ),
+              body.toString('utf8').replace('<head>', `<head>\n    ${meta}`),
             )
           }
           if (body) {

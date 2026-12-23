@@ -155,6 +155,27 @@ async function ask() {
 }
 
 const voting = ref(false)
+
+/**
+ * 先拿到完整对象，再切换 revealed。
+ *
+ * 服务端在投票前返回的是脱敏对象，answers 里没有 facts/citations/claims。
+ * 旧顺序先设 voted 再 await revealMatch，模板会在一个渲染帧里用已揭晓
+ * 分支去读这些不存在的数组，导致每次投票都抛 length of undefined。
+ */
+async function revealFull(choice: VoteChoice): Promise<boolean> {
+  if (!match.value) return false
+  const id = match.value.id
+  const full = await ledger.revealMatch(id)
+  if (!full) {
+    error.value = '已投票，但揭晓数据获取失败，请稍后重试。'
+    return false
+  }
+  match.value = { ...full, vote: choice }
+  voted.value = choice
+  return true
+}
+
 async function vote(choice: VoteChoice) {
   // 服务端模式下这是一次网络往返：不锁住的话快速双击会发两次请求，
   // 第二次必然拿到 409，用户会在已成功的情况下看到"已经投过票"。
@@ -164,15 +185,12 @@ async function vote(choice: VoteChoice) {
     const ok = await ledger.vote(match.value.id, choice)
     if (!ok) {
       error.value = '这场对局已经投过票，未重复计分。'
-      voted.value = choice
+      await revealFull(choice)
       return
     }
-    voted.value = choice
-    match.value.vote = choice
     // 匿名响应里没有身份与盘面；投票后单独取一次完整对象来揭晓。
     // 这不是多此一举 —— 投票前拿到身份就等于取消盲测。
-    const full = await ledger.revealMatch(match.value.id)
-    if (full) match.value = { ...full, vote: choice }
+    await revealFull(choice)
     syncPersistStatus(getPersistStatus())
   } finally {
     voting.value = false
