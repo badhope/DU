@@ -1,20 +1,28 @@
-# 天机台 Agent 平台设计
+# 天机台 Web 平台设计（平台底座 + Agent 模块）
 
-> 状态：提案 / v0.1（2026-12-24）
-> 目标：把 DU 从“本地规则盲测工具站”升级为“以确定性术数内核为事实底座、AI Agent 会诊为主入口的传统文化研究与自省平台”。
+> 状态：提案 / v0.2（2026-12-24）
+> 目标：把 DU 从“本地规则盲测工具站”升级为“以确定性术数内核为事实底座、AI 会诊为能力模块、账号/内容/交易/运营后台齐全的传统文化研究与自省平台”。
 
 ## 1. 选型结论
 
-**主框架选 Mastra（TypeScript，Apache-2.0 核心）。**
+**平台底座和 Agent 层分开选：平台底座用 Nuxt 4 全栈 + PostgreSQL + Drizzle + Better Auth；Agent 编排层用 Mastra，且只作为可替换模块，不承担平台职责。**
 
-| 候选 | 类型 | 结论 | 原因 |
-| --- | --- | --- | --- |
-| **Mastra** | TypeScript Agent 框架 | **选用** | 与 DU 同为 TS/Node；原生支持 Agent、Workflow、Tool、MCP、Memory、Eval；可自托管；Apache-2.0（`ee/` 目录除外）；能直接复用 DU 的确定性内核和测试，不需要重写成 Python |
-| Dify | Python/TS LLM 应用平台 | 不选 | 功能全但部署重（DB/Redis/向量库/多个容器），且会形成第二套平台层；DU 的确定性内核接入成本高 |
-| Coze Studio | 字节开源 Agent 平台 | 不选 | Go + React 的大体量平台，定制页面和深度集成算法不如自建轻 |
-| LangGraph | 状态机 Agent 框架 | 备选 | 适合复杂状态流，但 Python 主生态，不如 Mastra 贴合现有 TS 代码 |
+| 层 | 选型 | 说明 |
+| --- | --- | --- |
+| 平台底座 | Nuxt 4（Vue 3 + Nitro）+ TypeScript | 用户端、SSR/SEO、账号、档案、报告、订单、运营后台都由平台自己掌控；复用 DU 的 Vue 组件 |
+| 平台数据 | PostgreSQL + Drizzle ORM（单机阶段可 SQLite/libSQL） | 用户、档案、对局、订单、额度、审计、语料索引都在平台库里 |
+| 账号与权限 | Better Auth + RBAC | 普通用户、运营、管理员、超管分层；不把权限塞进 Agent |
+| **Agent 模块** | **Mastra（TypeScript，Apache-2.0 核心）** | 只负责多 Agent 编排、Workflow、Tool、Memory、Eval；放在 `apps/agent`，可替换 |
+| 业务 API | Nuxt Nitro / Hono | 平台业务接口（账号、支付、额度、后台、内容）与 Agent 服务解耦 |
 
-选型原则：**轻量、可自托管、国内模型可接、保留 DU 的既有算法资产、避免被重型平台锁死。**
+> **关键澄清：Mastra 不是平台底座。** 它只解决“怎么让几个 Agent 调工具、跑工作流”这一层；用不用 Mastra，都不影响平台的账号、内容、交易、后台、数据库。若以后觉得它不合适，可以换掉 `apps/agent`，平台其他部分不受影响。
+
+| Agent 框架候选 | 结论 | 原因 |
+| --- | --- | --- |
+| **Mastra** | **Agent 层选用** | 与 DU 同为 TS/Node；支持 Agent、Workflow、Tool、MCP、Memory、Eval；可自托管；Apache-2.0（`ee/` 目录除外）；能直接复用 DU 的确定性内核和测试 |
+| Dify | 不选 | 完整 AI 应用平台但部署重；会把平台业务带进它的应用模型里 |
+| Coze Studio | 不选 | Go + React 的大体量平台，定制消费级算命体验和深度集成算法不如自建轻 |
+| LangGraph | 备选 | 适合复杂状态流，但 Python 主生态，不如 Mastra 贴合现有 TS 代码 |
 
 > 参考：Mastra 文档 <https://mastra.ai/docs>/<https://mastra.ai/docs/connections/mcp>。
 >
@@ -63,6 +71,19 @@
 8. 抽出带截止日期的可验证断言写入应验簿；生成可分享报告。
 9. 到期提醒用户回填，形成个人校准记录。
 
+### 3.3 平台能力（不只是 Agent）
+
+| 模块 | 具体内容 | 归属 |
+| --- | --- | --- |
+| 用户与档案 | 注册登录、出生档案、隐私授权、导出/注销、设备管理 | 平台底座 |
+| 内容与 SEO | 首页、典籍章节页、术语词条、示例报告、分享页、文章/专题 | 平台底座 |
+| 核心业务 | 问事、排盘、合盘、择日、每日主题、报告、应验簿 | 平台底座 + 内核 |
+| 交易与额度 | 套餐、次数包、订单、支付（支付宝/微信支付适配器）、优惠券、退款、发票信息 | 平台底座 |
+| 运营后台 | 用户/订单/内容管理、模型与供应商、提示词版本、语料版本、安全规则、成本看板、审计日志 | 平台底座 |
+| 消息与任务 | 站内信、邮件/短信通知、到期回填提醒、定时任务、备份任务 | 平台底座 |
+| AI 能力 | 多 Agent 会诊、Workflow、工具调用、RAG、评测 | Agent 模块（Mastra） |
+| 基础设施 | 数据库、缓存、对象存储、日志、监控、备份、部署 | 平台底座 |
+
 ## 4. Agent 设计
 
 ### 4.1 角色
@@ -109,23 +130,24 @@ Mastra 实现方式：
 
 ```text
 ┌─────────────────────────────────────────────────────────────┐
-│ apps/web  Nuxt 4 + Vue 3 + TypeScript                        │
-│ 用户端（SSR/CSR 混合） / 运营后台 / 分享页                     │
+│ apps/web  Nuxt 4 全栈（Vue 3 + Nitro）                        │
+│ 用户端（SSR/CSR） / 运营后台 / 分享页                          │
+│ 账号、档案、订单、额度、内容、后台 API                          │
 └───────────────┬─────────────────────────────────────────────┘
-                │ HTTPS / SSE / JSON
+                │ 内部调用 HTTPS / SSE / JSON
 ┌───────────────▼─────────────────────────────────────────────┐
 │ apps/agent  Mastra + Hono (Node 22)                          │
 │ Orchestrator / Specialist Agents / Workflows / Tools / Evals │
 │ Model Gateway (DeepSeek/Qwen/GLM/Doubao/Ollama)              │
-│ Auth / Rate limit / Usage / Safety                           │
+│ 只负责 AI 会诊；不承载账号/订单/后台权限                        │
 └───────┬──────────────────────┬──────────────────────────────┘
         │                      │
 ┌───────▼────────┐    ┌────────▼──────────────────────────────┐
-│ packages/      │    │ packages/db  Drizzle + SQLite/libSQL   │
+│ packages/      │    │ PostgreSQL + Drizzle                  │
 │ divination-core│    │ users / profiles / threads / readings  │
-│ DU 内核与古籍   │    │ claims / votes / usage_events / corpus │
-│ 100% 本地计算   │    └───────────────────────────────────────┘
-└────────────────┘
+│ DU 内核与古籍   │    │ claims / votes / orders / credits      │
+│ 100% 本地计算   │    │ usage_events / audit_logs / corpus     │
+└────────────────┘    └───────────────────────────────────────┘
 ```
 
 ### 5.1 单仓库目录
@@ -226,7 +248,7 @@ du-platform/
 
 ## 9. 当前决策摘要
 
-1. 选 Mastra 作为 Agent 框架，保留 DU 的 TS 内核与古籍资产；
-2. 前端迁到 Nuxt 4（Vue 3），服务端用 Mastra + Hono + SQLite；
-3. 产品从“本地盲测工具”升级为“问事对话 + 多师会诊 + 古籍引证 + 应验簿”的平台；
+1. 平台底座自己掌控：Nuxt 4 全栈（Vue 3 + Nitro）+ PostgreSQL + Drizzle + Better Auth；账号、内容、交易、后台、档案全部属于平台；
+2. Mastra 只作为可替换的 Agent 编排模块（`apps/agent`），不承担平台职责；
+3. 保留 DU 的 TS 内核与古籍资产，产品从“本地盲测工具”升级为“问事对话 + 多师会诊 + 古籍引证 + 应验簿 + 内容/交易/运营后台”的平台；
 4. 先做 P0 修基线，再按 P1→P5 迁移；每一步都保留可回退和测试门禁。
