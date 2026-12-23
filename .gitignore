@@ -24,3 +24,13 @@ playwright-report/
 .tmp-verify/
 # 工作区级临时区
 .tmp/
+
+# 新平台：环境变量、本地数据库与 Nuxt/Nitro 产物
+.env
+.env.*
+!.env.example
+.data/
+apps/web/.nuxt/
+apps/web/.output/
+apps/web/.nitro/
+apps/web/.data/

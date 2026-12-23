@@ -1,0 +1,51 @@
+export default defineNuxtConfig({
+  compatibilityDate: '2025-07-15',
+  devtools: { enabled: false },
+  css: ['~/assets/css/main.css'],
+  app: {
+    head: {
+      htmlAttrs: { lang: 'zh-CN' },
+      titleTemplate: '%s · 天机台',
+      title: '天机台 · 传统文化研究与自省平台',
+      meta: [
+        { charset: 'utf-8' },
+        { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
+        { name: 'theme-color', content: '#f4efe4' },
+        {
+          name: 'description',
+          content: '天机台是一个以确定性排盘为事实底座的传统文化研究与自省平台：两师独立会诊、古籍原文可核、应验簿长期校准。',
+        },
+        { name: 'format-detection', content: 'telephone=no' },
+      ],
+      link: [{ rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
+    },
+  },
+  runtimeConfig: {
+    public: {
+      siteName: '天机台',
+      siteTagline: '先算事实，再谈选择',
+    },
+  },
+  devServer: {
+    host: '127.0.0.1',
+    port: 3000,
+  },
+  vite: {
+    optimizeDeps: {
+      exclude: ['@tianji/core', '@tianji/shared', '@tianji/db'],
+    },
+  },
+  nitro: {
+    experimental: {
+      // 让 Nitro 只打包服务端实际用到的核心模块；better-sqlite3 作为原生模块外置
+      asyncContext: true,
+    },
+    externals: {
+      external: ['better-sqlite3'],
+    },
+  },
+  typescript: {
+    strict: true,
+    typeCheck: false,
+  },
+})
