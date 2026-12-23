@@ -1,7 +1,7 @@
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: false },
-  css: ['~/assets/css/main.css'],
+  css: ['~/assets/css/main.css', '~/assets/css/mystic.css'],
   app: {
     head: {
       htmlAttrs: { lang: 'zh-CN' },
@@ -10,7 +10,7 @@ export default defineNuxtConfig({
       meta: [
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
-        { name: 'theme-color', content: '#f4efe4' },
+        { name: 'theme-color', content: '#060a16' },
         {
           name: 'description',
           content: '天机台是一个以确定性排盘为事实底座的传统文化研究与自省平台：两师独立会诊、古籍原文可核、应验簿长期校准。',

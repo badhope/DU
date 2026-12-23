@@ -107,6 +107,7 @@ useHead({
     <!-- Hero -->
     <section class="hero">
       <div class="container">
+        <StarMansionRibbon />
         <div class="hero-grid">
           <div class="hero-copy">
             <p class="hero-kicker">传统文化研究 · 自省工具</p>
@@ -183,6 +184,8 @@ useHead({
       </div>
     </section>
 
+    <CloudDivider label="观象 · 定盘 · 会诊 · 校准" />
+
     <!-- 今日一卦 -->
     <section class="section-tight">
       <div class="container">
@@ -253,6 +256,46 @@ useHead({
             <p>{{ item.text }}</p>
             <NuxtLink :to="item.link" class="system-link">{{ item.cta }} →</NuxtLink>
           </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 玄览：八卦与五行 -->
+    <section class="section-tight">
+      <div class="container">
+        <CloudDivider label="玄览 · 八卦与五行" />
+        <div class="section-head">
+          <div>
+            <p class="eyebrow">玄学图谱 · 象数入门</p>
+            <h2 class="section-title">八卦定方位，五行看流转</h2>
+            <p class="section-desc">
+              八卦是空间与处境的八种取象，五行是能量此消彼长的五种状态。点一点卦象或五行，看看古人如何用一套符号把变化说清楚。
+            </p>
+          </div>
+        </div>
+        <div class="mystic-showcase-grid">
+          <div class="mystic-panel">
+            <div class="mystic-panel-head">
+              <div>
+                <p class="eyebrow">先天八卦 · 八方之气</p>
+                <h3>八卦玄览</h3>
+                <p>悬于星穹之上的八种天象：每一卦都有方位、五行与处世提醒。</p>
+              </div>
+              <span class="mystic-seal-note">点击卦象切换</span>
+            </div>
+            <BaguaWheel />
+          </div>
+          <div class="mystic-panel">
+            <div class="mystic-panel-head">
+              <div>
+                <p class="eyebrow">五行生克 · 流转不息</p>
+                <h3>五行轮转</h3>
+                <p>外圈相生，内线相克；万物在生与克之间保持微妙的平衡。</p>
+              </div>
+              <span class="mystic-seal-note">相生 · 相克</span>
+            </div>
+            <FiveElementsOrbit />
+          </div>
         </div>
       </div>
     </section>
@@ -413,6 +456,7 @@ useHead({
     <section class="section">
       <div class="container">
         <div style="text-align: center; padding: 24px 0 8px">
+          <CloudDivider compact />
           <p class="eyebrow" style="justify-content: center">从一个具体的问题开始</p>
           <h2 class="section-title" style="margin-bottom: 14px">把正在权衡的事，写成一句可以检验的话</h2>
           <p class="section-desc" style="margin: 0 auto 24px">
