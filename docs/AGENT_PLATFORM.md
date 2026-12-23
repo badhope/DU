@@ -10,14 +10,15 @@
 | 候选 | 类型 | 结论 | 原因 |
 | --- | --- | --- | --- |
 | **Mastra** | TypeScript Agent 框架 | **选用** | 与 DU 同为 TS/Node；原生支持 Agent、Workflow、Tool、MCP、Memory、Eval；可自托管；Apache-2.0（`ee/` 目录除外）；能直接复用 DU 的确定性内核和测试，不需要重写成 Python |
-| AstrBot | Python 多渠道聊天机器人平台 | 作为后续渠道层，不做主架构 | 渠道能力强（QQ/微信/飞书/钉钉），但 AGPL-3.0-or-later，且偏 IM 机器人；作为主平台会把核心与 Python 生态绑定 |
 | Dify | Python/TS LLM 应用平台 | 不选 | 功能全但部署重（DB/Redis/向量库/多个容器），且会形成第二套平台层；DU 的确定性内核接入成本高 |
 | Coze Studio | 字节开源 Agent 平台 | 不选 | Go + React 的大体量平台，定制页面和深度集成算法不如自建轻 |
 | LangGraph | 状态机 Agent 框架 | 备选 | 适合复杂状态流，但 Python 主生态，不如 Mastra 贴合现有 TS 代码 |
 
 选型原则：**轻量、可自托管、国内模型可接、保留 DU 的既有算法资产、避免被重型平台锁死。**
 
-> 参考：Mastra 文档 <https://mastra.ai/docs>/<https://mastra.ai/docs/connections/mcp>；AstrBot <https://github.com/AstrBotDevs/AstrBot>。
+> 参考：Mastra 文档 <https://mastra.ai/docs>/<https://mastra.ai/docs/connections/mcp>。
+>
+> 项目边界：DU 是独立的 Web 平台，不是 QQ/微信等 IM 机器人；聊天机器人属于另一个项目，不在本方案内。
 
 ## 2. 产品定位
 
@@ -198,7 +199,7 @@ du-platform/
 | **P2 Agent 服务** | 搭 `apps/agent`（Mastra）：工具、readingWorkflow、模型网关、SQLite；先跑通文字 API | 无 Key 走本地降级；有 Key 可流式返回多师会诊 |
 | **P3 新前端** | Nuxt 4：首页、问事、报告、排盘、典籍、应验簿、设置；迁移现有 UI | 主流程在桌面/手机跑通 |
 | **P4 评测与护栏** | golden set：引文、安全、幻觉、门派串词；CI 化；引文守卫 | 评测集通过率达标，不达标不发版 |
-| **P5 运营与渠道** | 登录、配额/计费、后台、备份；按需接 AstrBot/官方机器人做 QQ/微信/飞书渠道 | 可邀请内测，能查看用量和成本 |
+| **P5 运营与发布** | 登录、配额/计费、后台、备份、邀请内测 | 可邀请内测，能查看用量和成本；仅 Web 平台，不接 IM 机器人 |
 
 ### 6.4 近期要补的技术债
 
