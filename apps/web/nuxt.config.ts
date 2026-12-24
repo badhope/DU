@@ -1,7 +1,6 @@
 export default defineNuxtConfig({
   compatibilityDate: '2025-07-15',
   devtools: { enabled: false },
-  css: ['~/assets/css/main.css', '~/assets/css/mystic.css'],
   app: {
     head: {
       htmlAttrs: { lang: 'zh-CN' },
@@ -10,14 +9,26 @@ export default defineNuxtConfig({
       meta: [
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
-        { name: 'theme-color', content: '#060a16' },
+        { name: 'theme-color', content: '#f6f0e3' },
         {
           name: 'description',
           content: '天机台是一个以确定性排盘为事实底座的传统文化研究与自省平台：两师独立会诊、古籍原文可核、应验簿长期校准。',
         },
         { name: 'format-detection', content: 'telephone=no' },
       ],
-      link: [{ rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' }],
+      link: [
+        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+        { rel: 'stylesheet', href: '/main.css' },
+        { rel: 'stylesheet', href: '/day.css' },
+        { rel: 'stylesheet', href: '/theme-dark.css', id: 'theme-dark', media: 'not all' },
+      ],
+      script: [
+        {
+          key: 'tianji-theme-init',
+          innerHTML:
+            "(function(){var d=document.documentElement;var t='light';try{t=localStorage.getItem('tianji-theme')==='dark'?'dark':'light'}catch(e){}d.dataset.theme=t;var l=document.getElementById('theme-dark');if(l&&t==='dark'){l.media='all';}})();",
+        },
+      ],
     },
   },
   runtimeConfig: {

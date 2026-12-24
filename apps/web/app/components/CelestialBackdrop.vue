@@ -1,5 +1,51 @@
 <template>
   <div ref="rootRef" class="celestial-backdrop" aria-hidden="true">
+    <!-- 浅色：宣纸天际、日轮、云带与水墨远山 -->
+    <div class="sky-wash"></div>
+    <div class="sun-orbit">
+      <span class="sun-ring"></span>
+      <span class="sun-disc"></span>
+    </div>
+
+    <svg class="ink-mountains" viewBox="0 0 1440 620" preserveAspectRatio="xMidYMax slice">
+      <defs>
+        <linearGradient id="mtFar" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#b9cdc2" stop-opacity="0.55" />
+          <stop offset="100%" stop-color="#eee6d4" stop-opacity="0" />
+        </linearGradient>
+        <linearGradient id="mtMid" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#8fae9f" stop-opacity="0.55" />
+          <stop offset="100%" stop-color="#e8dfcc" stop-opacity="0.08" />
+        </linearGradient>
+        <linearGradient id="mtNear" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#5f8475" stop-opacity="0.58" />
+          <stop offset="100%" stop-color="#d8d0bb" stop-opacity="0.12" />
+        </linearGradient>
+      </defs>
+      <g class="mountain-layer layer-far">
+        <path d="M0 470 C110 380 190 415 280 330 C360 255 430 300 520 235 C600 180 690 250 780 300 C860 345 950 270 1040 315 C1130 360 1240 280 1330 320 C1380 342 1415 360 1440 370 L1440 620 L0 620 Z" />
+      </g>
+      <g class="mountain-layer layer-mid">
+        <path d="M0 540 C100 470 180 490 270 420 C350 358 420 410 510 365 C600 320 670 390 760 420 C850 450 940 395 1030 430 C1120 465 1220 405 1320 445 C1380 468 1420 490 1440 498 L1440 620 L0 620 Z" />
+      </g>
+      <g class="mountain-layer layer-near">
+        <path d="M0 600 C120 530 220 555 330 510 C440 465 520 520 630 505 C740 490 830 540 940 520 C1050 500 1160 545 1260 530 C1330 520 1390 545 1440 560 L1440 620 L0 620 Z" />
+      </g>
+    </svg>
+
+    <div class="cloud-ribbon cloud-ribbon-a">
+      <svg viewBox="0 0 800 100" fill="none">
+        <path d="M10 74h170c34 0 46-12 46-28 0-15-14-25-30-21-9 2-14 9-11 17 3 8 13 11 22 8M300 68h190c28 0 42-10 42-24 0-12-11-20-23-17-7 2-11 8-8 14 3 6 10 8 17 6M570 78h150c30 0 42-11 42-25 0-12-12-21-25-18" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+        <path d="M60 86h300M420 88h320" stroke="currentColor" stroke-width="0.7" stroke-linecap="round" opacity="0.5" />
+      </svg>
+    </div>
+    <div class="cloud-ribbon cloud-ribbon-b">
+      <svg viewBox="0 0 800 100" fill="none">
+        <path d="M20 60h170c30 0 44-12 44-26 0-13-12-22-26-18-8 2-12 8-9 15 3 7 11 9 19 7M310 72h180c26 0 38-10 38-22 0-11-10-19-21-16-7 2-10 7-7 13 2 5 9 7 15 5M580 64h150c28 0 40-10 40-23 0-11-11-20-24-17" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" />
+      </svg>
+    </div>
+
+    <!-- 暗色：保留玄穹星云、星盘与星点 -->
     <div class="nebula nebula-violet"></div>
     <div class="nebula nebula-teal"></div>
     <div class="nebula nebula-amber"></div>
@@ -14,7 +60,6 @@
 
     <div class="mist-band mist-band-a"></div>
     <div class="mist-band mist-band-b"></div>
-    <div class="cursor-aura"></div>
     <div class="grain-veil"></div>
   </div>
 </template>
@@ -23,7 +68,7 @@
 const rootRef = ref<HTMLDivElement | null>(null)
 const canvasRef = ref<HTMLCanvasElement | null>(null)
 
-interface Star {
+interface Particle {
   x: number
   y: number
   r: number
@@ -47,6 +92,8 @@ interface Meteor {
 let raf = 0
 let resizeHandler: (() => void) | null = null
 let pointerHandler: ((event: PointerEvent) => void) | null = null
+let themeObserver: MutationObserver | null = null
+let darkMode = false
 
 onMounted(() => {
   const canvas = canvasRef.value
@@ -58,26 +105,45 @@ onMounted(() => {
   const cv: HTMLCanvasElement = canvas
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  const palette = ['#fff6df', '#ffe6ae', '#cfe4ff', '#c8bdff', '#a9f3e2']
+  const darkPalette = ['#fff6df', '#ffe6ae', '#cfe4ff', '#c8bdff', '#a9f3e2']
+  const lightPalette = ['#b28a48', '#8b6a36', '#c49a58', '#5f8475', '#b14632']
   let width = 0
   let height = 0
   let dpr = 1
-  let stars: Star[] = []
+  let stars: Particle[] = []
   let meteors: Meteor[] = []
   let nextMeteorAt = performance.now() + 4200
 
+  darkMode = document.documentElement.dataset.theme === 'dark'
+
   function makeStars() {
-    const count = Math.max(46, Math.min(150, Math.round((width * height) / 13500)))
+    if (darkMode) {
+      const count = Math.max(46, Math.min(150, Math.round((width * height) / 13500)))
+      stars = Array.from({ length: count }, () => ({
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: Math.random() < 0.86 ? Math.random() * 1.25 + 0.35 : Math.random() * 2.2 + 1.2,
+        baseAlpha: Math.random() * 0.55 + 0.25,
+        phase: Math.random() * Math.PI * 2,
+        speed: Math.random() * 0.0014 + 0.0005,
+        driftX: Math.random() * 0.016 + 0.004,
+        driftY: (Math.random() - 0.5) * 0.012,
+        color: darkPalette[Math.floor(Math.random() * darkPalette.length)] ?? '#fff6df',
+      }))
+      return
+    }
+    // 浅色：少量缓慢上浮的金色微尘，保持纸面安静
+    const count = Math.max(18, Math.min(42, Math.round((width * height) / 42000)))
     stars = Array.from({ length: count }, () => ({
       x: Math.random() * width,
       y: Math.random() * height,
-      r: Math.random() < 0.86 ? Math.random() * 1.25 + 0.35 : Math.random() * 2.2 + 1.2,
-      baseAlpha: Math.random() * 0.55 + 0.25,
+      r: Math.random() * 1.5 + 0.7,
+      baseAlpha: Math.random() * 0.22 + 0.12,
       phase: Math.random() * Math.PI * 2,
-      speed: Math.random() * 0.0014 + 0.0005,
-      driftX: Math.random() * 0.016 + 0.004,
-      driftY: (Math.random() - 0.5) * 0.012,
-      color: palette[Math.floor(Math.random() * palette.length)] ?? '#fff6df',
+      speed: Math.random() * 0.0007 + 0.0003,
+      driftX: (Math.random() - 0.5) * 0.008,
+      driftY: -(Math.random() * 0.014 + 0.004),
+      color: lightPalette[Math.floor(Math.random() * lightPalette.length)] ?? '#b28a48',
     }))
   }
 
@@ -113,8 +179,7 @@ onMounted(() => {
   function draw(now: number) {
     ctx.clearRect(0, 0, width, height)
 
-    // 星点之间的淡金连线，像一张缓慢呼吸的星图
-    if (!reduceMotion) {
+    if (darkMode && !reduceMotion) {
       ctx.lineWidth = 0.6
       for (let i = 0; i < stars.length; i += 1) {
         const a = stars[i]!
@@ -139,18 +204,19 @@ onMounted(() => {
       if (!reduceMotion) {
         star.x += star.driftX
         star.y += star.driftY
-        if (star.x > width + 4) star.x = -4
-        if (star.y < -4) star.y = height + 4
-        if (star.y > height + 4) star.y = -4
+        if (star.x > width + 6) star.x = -6
+        if (star.x < -6) star.x = width + 6
+        if (star.y < -6) star.y = height + 6
+        if (star.y > height + 6) star.y = -6
       }
-      const pulse = reduceMotion ? 1 : 0.58 + 0.42 * Math.sin(now * star.speed + star.phase)
+      const pulse = reduceMotion ? 1 : 0.55 + 0.45 * Math.sin(now * star.speed + star.phase)
       const alpha = Math.min(1, star.baseAlpha * pulse)
       ctx.globalAlpha = alpha
       ctx.fillStyle = star.color
       ctx.beginPath()
       ctx.arc(star.x, star.y, star.r, 0, Math.PI * 2)
       ctx.fill()
-      if (star.r > 1.6) {
+      if (star.r > 1.7) {
         ctx.globalAlpha = alpha * 0.35
         ctx.beginPath()
         ctx.arc(star.x, star.y, star.r * 2.8, 0, Math.PI * 2)
@@ -159,7 +225,7 @@ onMounted(() => {
     }
     ctx.globalAlpha = 1
 
-    if (!reduceMotion) {
+    if (darkMode && !reduceMotion) {
       if (now > nextMeteorAt) spawnMeteor(now)
       meteors = meteors.filter((meteor) => {
         meteor.life += 16
@@ -194,6 +260,17 @@ onMounted(() => {
     root.style.setProperty('--my', `${event.clientY}px`)
   }
 
+  themeObserver = new MutationObserver(() => {
+    const nextDark = document.documentElement.dataset.theme === 'dark'
+    if (nextDark === darkMode) return
+    darkMode = nextDark
+    meteors = []
+    nextMeteorAt = performance.now() + 4200
+    makeStars()
+    if (reduceMotion) draw(performance.now())
+  })
+  themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })
+
   resizeHandler = () => resize()
   window.addEventListener('resize', resizeHandler, { passive: true })
   window.addEventListener('pointermove', pointerHandler, { passive: true })
@@ -205,5 +282,7 @@ onBeforeUnmount(() => {
   if (raf) window.cancelAnimationFrame(raf)
   if (resizeHandler) window.removeEventListener('resize', resizeHandler)
   if (pointerHandler) window.removeEventListener('pointermove', pointerHandler)
+  themeObserver?.disconnect()
+  themeObserver = null
 })
 </script>

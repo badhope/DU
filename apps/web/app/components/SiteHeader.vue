@@ -1,6 +1,8 @@
 <script setup lang="ts">
 const { user } = useCurrentUser()
 const { refresh } = useCurrentUser()
+const { theme, toggle } = useTheme()
+const themeLabel = computed(() => (theme.value === 'dark' ? '切换到浅色模式' : '切换到暗色模式'))
 onMounted(() => {
   if (!user.value) refresh().catch(() => {})
 })
@@ -33,6 +35,15 @@ const nav = [
       </nav>
 
       <div class="header-actions">
+        <button
+          type="button"
+          class="theme-toggle"
+          :aria-label="themeLabel"
+          :title="themeLabel"
+          @click="toggle"
+        >
+          <TianjiIcon :name="theme === 'dark' ? 'sun' : 'moon'" />
+        </button>
         <NuxtLink v-if="user" to="/me" class="user-pill" title="进入我的">
           <span class="user-avatar">{{ user.name.slice(0, 1) }}</span>
           <span>{{ user.name }}</span>

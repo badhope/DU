@@ -71,6 +71,34 @@ const { data: res, error, refresh } = await useFetch<{ ok: boolean; data: Detail
 })
 const detail = computed(() => res.value?.data ?? null)
 
+// 两师答案长短不一：较短的那张卡片在桌面端滚动时吸附在顶部，便于左右对照
+const answersGrid = ref<HTMLElement | null>(null)
+const shortAnswerIndex = ref(-1)
+let answerObserver: ResizeObserver | null = null
+function measureAnswerCards() {
+  const cards = answersGrid.value?.querySelectorAll<HTMLElement>('.answer-card')
+  if (!cards || cards.length !== 2) {
+    shortAnswerIndex.value = -1
+    return
+  }
+  shortAnswerIndex.value = cards[0]!.offsetHeight <= cards[1]!.offsetHeight ? 0 : 1
+}
+function observeAnswerCards() {
+  answerObserver?.disconnect()
+  const cards = answersGrid.value?.querySelectorAll<HTMLElement>('.answer-card')
+  cards?.forEach((card) => answerObserver?.observe(card))
+  measureAnswerCards()
+}
+onMounted(() => {
+  answerObserver = new ResizeObserver(() => measureAnswerCards())
+  nextTick(observeAnswerCards)
+})
+onBeforeUnmount(() => {
+  answerObserver?.disconnect()
+  answerObserver = null
+})
+watch(() => detail.value?.id, () => nextTick(observeAnswerCards))
+
 useHead({
   title: computed(() => (detail.value ? `${detail.value.question.slice(0, 24)} · 问事报告` : '问事报告')),
   meta: computed(() => [
@@ -264,8 +292,13 @@ function formatAgentNote(note: string) {
             <p class="report-sub">两位不同门派的大师各自解读，保留分歧，不强行合成唯一答案。</p>
           </div>
         </div>
-        <div class="answers-grid">
-          <article v-for="(answer, index) in detail.match.answers" :key="answer.id" class="answer-card">
+        <div ref="answersGrid" class="answers-grid">
+          <article
+            v-for="(answer, index) in detail.match.answers"
+            :key="answer.id"
+            class="answer-card"
+            :class="{ 'sticky-answer': shortAnswerIndex === index }"
+          >
             <div class="answer-card-head">
               <span class="master-glyph" :class="masterMeta(answer.masterId).classKey">{{ masterMeta(answer.masterId).glyph }}</span>
               <div>
