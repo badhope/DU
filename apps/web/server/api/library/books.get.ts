@@ -1,4 +1,4 @@
-import { getManifest } from '@tianjitai/core'
+import { getManifest } from '@augur/core'
 import { installCorpusReader } from '../../utils/corpus'
 import { apiOk } from '../../utils/response'
 

@@ -252,14 +252,14 @@ describe('损坏数据被隔离而不是丢弃', () => {
   it('resetArena 之后加载到非法结构，会先备份原始字节再回退', async () => {
     // 直接测 readState 的隔离分支：把非法内容写进 key，然后重新导入模块
     const bad = JSON.stringify({ stats: {}, matches: [{ broken: true }], claims: [] })
-    localStorage.setItem('tianjitai.arena.v1', bad)
+    localStorage.setItem('augur.arena.v1', bad)
 
     const fresh = await import('@/arena/store?quarantine-test=' + Date.now())
     // 回退到空状态
     expect(fresh.listMatches()).toHaveLength(0)
 
     // 原始字节被搬到隔离区，没有凭空消失
-    const quarantined = localStorage.getItem('tianjitai.arena.quarantine')
+    const quarantined = localStorage.getItem('augur.arena.quarantine')
     expect(quarantined).not.toBeNull()
     expect(quarantined).toContain('broken')
     expect(fresh.hasQuarantinedData()).toBe(true)

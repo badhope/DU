@@ -1,4 +1,4 @@
-import { getDb, profiles, eq, and } from '@tianjitai/db'
+import { getDb, profiles, eq, and } from '@augur/db'
 import { requireUser } from '../../utils/auth'
 import { apiFail, apiOk } from '../../utils/response'
 

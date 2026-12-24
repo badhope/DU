@@ -10,7 +10,7 @@ import {
   type AskRequest,
   type MasterId,
   type ReadingDomain,
-} from '@tianjitai/core'
+} from '@augur/core'
 import { getAdvisorAgent, agentModelId, resolveAdvisorTimeoutMs } from './agents.ts'
 
 const DomainSchema = z.enum(['career', 'love', 'study', 'health', 'wealth', 'family', 'general'])
@@ -185,20 +185,20 @@ const advisorStep = createStep({
       })
       const note = typeof response.text === 'string' ? response.text.trim() : ''
       if (!note) {
-        console.warn('[tianjitai-agent] 模型返回空内容，回退本地规则')
+        console.warn('[augur-agent] 模型返回空内容，回退本地规则')
         return base
       }
       return { ...base, mode: 'mastra' as const, agentNote: note.slice(0, 900) }
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error)
-      console.warn(`[tianjitai-agent] 模型会诊不可用，回退本地规则：${message.slice(0, 240)}`)
+      console.warn(`[augur-agent] 模型会诊不可用，回退本地规则：${message.slice(0, 240)}`)
       return base
     }
   },
 })
 
 export const consultWorkflow = createWorkflow({
-  id: 'tianjitai-consult',
+  id: 'augur-consult',
   description: '天机台会诊工作流：安全网关 → 确定性盲测 → 可选 Mastra 整理',
   inputSchema: ConsultInputSchema,
   outputSchema: WorkflowOutputSchema,

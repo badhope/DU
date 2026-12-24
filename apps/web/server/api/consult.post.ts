@@ -1,15 +1,15 @@
-import { ReadingCreateSchema } from '@tianjitai/shared'
+import { ReadingCreateSchema } from '@augur/shared'
 import { apiFail, apiOk, readJsonBody } from '../utils/response'
 
 /**
  * 可选的 AI 会诊代理。
  *
- * 平台默认用本地确定性内核生成会诊；只有配置了 TIANJITAI_AGENT_URL 时，
+ * 平台默认用本地确定性内核生成会诊；只有配置了 AUGUR_AGENT_URL 时，
  * 才把请求转发给独立的 Mastra 服务（apps/agent）。Agent 服务不可用时
  * 明确返回 503，由界面提示“当前为本地规则模式”，不阻断主流程。
  */
 export default defineEventHandler(async (event) => {
-  const agentUrl = (process.env.TIANJITAI_AGENT_URL || '').replace(/\/$/, '')
+  const agentUrl = (process.env.AUGUR_AGENT_URL || '').replace(/\/$/, '')
   if (!agentUrl) {
     apiFail(503, 'AGENT_UNAVAILABLE', '尚未配置 AI 会诊服务（apps/agent），当前使用本地规则模式', { mode: 'local' })
   }
@@ -18,7 +18,7 @@ export default defineEventHandler(async (event) => {
   if (!parsed.success) apiFail(400, 'INVALID_INPUT', parsed.error.issues[0]?.message ?? '问题内容不完整')
 
   const controller = new AbortController()
-  const configured = Number(process.env.TIANJITAI_AGENT_TIMEOUT_MS)
+  const configured = Number(process.env.AUGUR_AGENT_TIMEOUT_MS)
   const timeoutMs =
     Number.isFinite(configured) && configured > 0 ? Math.min(configured + 15_000, 135_000) : 90_000
   const timer = setTimeout(() => controller.abort(), timeoutMs)

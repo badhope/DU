@@ -4,15 +4,15 @@ export default defineNuxtConfig({
   app: {
     head: {
       htmlAttrs: { lang: 'zh-CN' },
-      titleTemplate: '%s · 天机台',
-      title: '天机台 · 传统文化研究与自省平台',
+      titleTemplate: '%s · Augur 天机台',
+      title: 'Augur（天机台）· 传统文化研究与自省平台',
       meta: [
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
         { name: 'theme-color', content: '#f6f0e3' },
         {
           name: 'description',
-          content: '天机台是一个以确定性排盘为事实底座的传统文化研究与自省平台：两师独立会诊、古籍原文可核、应验簿长期校准。',
+          content: 'Augur（天机台）是一个以确定性排盘为事实底座的传统文化研究与自省平台：两师独立会诊、古籍原文可核、应验簿长期校准。',
         },
         { name: 'format-detection', content: 'telephone=no' },
       ],
@@ -24,16 +24,16 @@ export default defineNuxtConfig({
       ],
       script: [
         {
-          key: 'tianjitai-theme-init',
+          key: 'augur-theme-init',
           innerHTML:
-            "(function(){var d=document.documentElement;var t='light';try{t=localStorage.getItem('tianjitai-theme')==='dark'?'dark':'light'}catch(e){}d.dataset.theme=t;var l=document.getElementById('theme-dark');if(l&&t==='dark'){l.media='all';}})();",
+            "(function(){var d=document.documentElement;var t='light';try{t=localStorage.getItem('augur-theme')==='dark'?'dark':'light'}catch(e){}d.dataset.theme=t;var l=document.getElementById('theme-dark');if(l&&t==='dark'){l.media='all';}})();",
         },
       ],
     },
   },
   runtimeConfig: {
     public: {
-      siteName: '天机台',
+      siteName: 'Augur 天机台',
       siteTagline: '先算事实，再谈选择',
     },
   },
@@ -43,7 +43,7 @@ export default defineNuxtConfig({
   },
   vite: {
     optimizeDeps: {
-      exclude: ['@tianjitai/core', '@tianjitai/shared', '@tianjitai/db'],
+      exclude: ['@augur/core', '@augur/shared', '@augur/db'],
     },
   },
   nitro: {

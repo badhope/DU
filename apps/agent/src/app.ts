@@ -1,5 +1,5 @@
 import { Hono } from 'hono'
-import { checkSafety, isBlocking } from '@tianjitai/core'
+import { checkSafety, isBlocking } from '@augur/core'
 import { ConsultInputSchema, runConsult } from './workflow.ts'
 import { getAdvisorAgent, agentModelId, resolveAgentBaseUrl } from './agents.ts'
 
@@ -9,7 +9,7 @@ app.get('/health', (c) => {
   const ready = Boolean(getAdvisorAgent())
   return c.json({
     ok: true,
-    service: 'tianjitai-agent',
+    service: 'augur-agent',
     version: '0.0.2',
     mode: ready ? 'mastra' : 'local',
     model: ready ? agentModelId : null,
@@ -75,6 +75,6 @@ app.post('/api/consult', async (c) => {
 
 app.notFound((c) => c.json({ ok: false, code: 'NOT_FOUND', message: '接口不存在' }, 404))
 app.onError((error, c) => {
-  console.error('[tianjitai-agent] unhandled error:', error)
+  console.error('[augur-agent] unhandled error:', error)
   return c.json({ ok: false, code: 'INTERNAL_ERROR', message: 'AI 会诊服务内部异常' }, 500)
 })

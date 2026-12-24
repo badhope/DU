@@ -4,8 +4,8 @@
    ========================================================================== */
 
 @font-face {
-  font-family: 'Tianjitai Kai';
-  src: url('/fonts/tianjitai-kai.woff2') format('woff2');
+  font-family: 'Augur Kai';
+  src: url('/fonts/augur-kai.woff2') format('woff2');
   font-style: normal;
   font-weight: 400 700;
   font-display: swap;
@@ -39,7 +39,7 @@
   --radius-lg: 24px;
   --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.35), 0 12px 34px rgba(0, 0, 0, 0.28);
   --shadow: 0 24px 70px rgba(0, 0, 0, 0.55), 0 0 44px rgba(124, 92, 255, 0.1);
-  --font-display: 'Tianjitai Kai', 'STKaiti', 'KaiTi', 'Kaiti SC', 'AR PL UKai CN', 'Noto Serif CJK SC', serif;
+  --font-display: 'Augur Kai', 'STKaiti', 'KaiTi', 'Kaiti SC', 'AR PL UKai CN', 'Noto Serif CJK SC', serif;
   --font-serif: 'Noto Serif CJK SC', 'Source Han Serif SC', 'Songti SC', 'STSong', serif;
   --font-sans: 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans CJK SC', system-ui, sans-serif;
   --header-h: 78px;

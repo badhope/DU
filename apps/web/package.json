@@ -1,10 +1,10 @@
 {
-  "name": "@tianjitai/web",
+  "name": "@augur/web",
   "version": "0.0.2",
   "private": true,
-  "description": "天机台 Nuxt 4 全栈 Web 端：SSR 页面、Nitro API、Better Auth 账号与本地典籍检索",
+  "description": "Augur（天机台）Nuxt 4 全栈 Web 端：SSR 页面、Nitro API、Better Auth 账号与本地典籍检索",
   "keywords": [
-    "tianjitai",
+    "augur",
     "nuxt",
     "vue3",
     "ssr",
@@ -22,7 +22,7 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@tianjitai/core": "0.0.2",
+    "@augur/core": "0.0.2",
     "better-auth": "^1.7.31",
     "better-sqlite3": "^13.2.0",
     "drizzle-orm": "^0.45.4",
@@ -30,8 +30,8 @@
     "vue": "^3.5.43",
     "vue-router": "^4.6.4",
     "zod": "^4.6.7",
-    "@tianjitai/shared": "0.0.2",
-    "@tianjitai/db": "0.0.2"
+    "@augur/shared": "0.0.2",
+    "@augur/db": "0.0.2"
   },
   "devDependencies": {
     "@types/node": "^24.19.2",

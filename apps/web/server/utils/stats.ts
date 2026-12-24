@@ -1,5 +1,5 @@
-import { getManifest } from '@tianjitai/core'
-import { getDb, sql } from '@tianjitai/db'
+import { getManifest } from '@augur/core'
+import { getDb, sql } from '@augur/db'
 import { installCorpusReader } from './corpus'
 
 export async function platformStats() {

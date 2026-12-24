@@ -1,5 +1,5 @@
-import { ProfileSaveSchema } from '@tianjitai/shared'
-import { getDb, profiles } from '@tianjitai/db'
+import { ProfileSaveSchema } from '@augur/shared'
+import { getDb, profiles } from '@augur/db'
 import { requireUser } from '../../utils/auth'
 import { encryptJson, newId } from '../../utils/crypto'
 import { apiFail, apiOk, readJsonBody } from '../../utils/response'

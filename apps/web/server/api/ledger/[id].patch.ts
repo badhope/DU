@@ -1,5 +1,5 @@
-import { ClaimUpdateSchema } from '@tianjitai/shared'
-import { getDb, claims, eq } from '@tianjitai/db'
+import { ClaimUpdateSchema } from '@augur/shared'
+import { getDb, claims, eq } from '@augur/db'
 import { getSessionUser } from '../../utils/auth'
 import { apiFail, apiOk, readJsonBody, voterKeyOf } from '../../utils/response'
 

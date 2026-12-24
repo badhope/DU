@@ -13,7 +13,7 @@ import { emptyStats, leaderboardRows, updateElo, type LeaderboardRow, type Maste
  *     常量辅助函数之前，触发 TDZ 错误被 catch 吞掉，导致每次刷新都静默清空台账。
  */
 
-const KEY = 'tianjitai.arena.v1'
+const KEY = 'augur.arena.v1'
 /** 导出文件带版本号，便于未来迁移；读取时对旧文件保持宽容（版本号可缺省） */
 export const SCHEMA_VERSION = 2
 /** 存储上限：防止单个用户把 localStorage 写爆（约 5 MB 配额） */
@@ -163,7 +163,7 @@ function validImportedState(value: unknown): value is ArenaState {
  * 就会把整份台账写成空状态 —— 用户看到的就是"刷新之后记录全没了"。
  * 真正能保护数据的是先备份，不是一句注释。
  */
-const QUARANTINE_KEY = 'tianjitai.arena.quarantine'
+const QUARANTINE_KEY = 'augur.arena.quarantine'
 
 function quarantine(raw: string, reason: string): void {
   try {

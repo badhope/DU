@@ -103,12 +103,12 @@
 </template>
 
 <script setup lang="ts">
-export type TianjitaiIconName =
+export type AugurIconName =
   | 'sun' | 'moon' | 'compass' | 'chat' | 'book' | 'shield' | 'spark' | 'arrow'
   | 'check' | 'clock' | 'lock' | 'layers' | 'chart' | 'mountain' | 'leaf'
   | 'flame' | 'orbit' | 'scale' | 'heart' | 'pen' | 'search' | 'user' | 'seed'
 
-withDefaults(defineProps<{ name?: TianjitaiIconName }>(), { name: 'spark' })
+withDefaults(defineProps<{ name?: AugurIconName }>(), { name: 'spark' })
 </script>
 
 <style scoped>

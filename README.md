@@ -1,16 +1,16 @@
-# 天机台 · 传统文化研究与问事会诊平台
+# Augur（天机台）· 传统文化研究与问事会诊平台
 
 > 先算事实，再谈选择。
 
-[![CI](https://github.com/badhope/DU/actions/workflows/ci.yml/badge.svg)](https://github.com/badhope/DU/actions/workflows/ci.yml)
-[![Version](https://img.shields.io/badge/version-0.0.2-c0392b)](https://github.com/badhope/DU/releases/tag/v0.0.2)
+[![CI](https://github.com/badhope/augur/actions/workflows/ci.yml/badge.svg)](https://github.com/badhope/augur/actions/workflows/ci.yml)
+[![Version](https://img.shields.io/badge/version-0.0.2-c0392b)](https://github.com/badhope/augur/releases/tag/v0.0.2)
 [![License](https://img.shields.io/badge/license-MIT-2c6e49)](LICENSE)
 [![Nuxt](https://img.shields.io/badge/Nuxt-4.x-00DC82)](https://nuxt.com)
 [![Mastra](https://img.shields.io/badge/Agent-Mastra-111827)](https://mastra.ai)
 
 **当前版本：** `0.0.2` · **运行环境：** Node.js ≥ 22.5 · **当前状态：** 本地开发
 
-天机台是一个**独立 Web 平台**，不是社交软件里的机器人插件，也不只是一个 AI 聊天壳。它以传统文化研究为底座：
+Augur（中文名：天机台）是一个**独立 Web 平台**，不是社交软件里的机器人插件，也不只是一个 AI 聊天壳。Augur 在英语中意为“观兆者、占卜师”，对应平台观象问事、先算事实的定位。它以传统文化研究为底座：
 
 - 用确定性程序排 **子平八字、紫微斗数、梅花易数**，盘面事实由本地内核计算；
 - 让不同门派基于自己的体系与古籍分别作答，保留**分歧与可核引文**；
@@ -46,18 +46,18 @@
 ```
 apps/web                 Nuxt 4 全栈（Vue 3 + Nitro）：SSR 页面 + /api 接口 + Better Auth
 apps/agent               AI 会诊模块（Mastra Agent + Workflow + Hono），可独立部署与替换
-packages/core            @tianjitai/core 确定性内核：八字 / 紫微 / 梅花 / 历法 / 安全网关 / 古籍检索
-packages/shared          @tianjitai/shared 共享 Zod 契约与中文标签
-packages/db              @tianjitai/db Drizzle ORM + better-sqlite3 数据模型与迁移入口
+packages/core            @augur/core 确定性内核：八字 / 紫微 / 梅花 / 历法 / 安全网关 / 古籍检索
+packages/shared          @augur/shared 共享 Zod 契约与中文标签
+packages/db              @augur/db Drizzle ORM + better-sqlite3 数据模型与迁移入口
 scripts                  check-content.mjs（内容门禁）、check-boundaries.mjs（边界门禁）
 docs/PLATFORM.md         平台设计文档
 ```
 
 关键边界：
 
-1. **确定性内核与会诊层分离**：排盘、历法、安全网关、古籍检索都在 `@tianjitai/core`，模型只负责把盘面讲清楚，不能改盘或编引文。
+1. **确定性内核与会诊层分离**：排盘、历法、安全网关、古籍检索都在 `@augur/core`，模型只负责把盘面讲清楚，不能改盘或编引文。
 2. **安全网关前置**：问事创建、Agent HTTP 入口、Mastra 工作流三处都调用 `checkSafety` / `isBlocking`；阻断级问题不排盘、不选断语、不写断言，安全日志只存哈希与分级。
-3. **敏感数据应用层加密**：出生信息、完整会诊报告、个人盘面使用 AES-256-GCM 加密入库（`TIANJITAI_ENCRYPTION_KEY`）。
+3. **敏感数据应用层加密**：出生信息、完整会诊报告、个人盘面使用 AES-256-GCM 加密入库（`AUGUR_ENCRYPTION_KEY`）。
 4. **平台独立于 IM**：新代码禁止引入 QQ / 微信 / 飞书 / Telegram / Discord 等机器人渠道依赖。
 5. **全部面向用户文案为中文**，不接国外社交登录；模型默认国内可选（DeepSeek 等）。
 
@@ -74,7 +74,7 @@ npm install --legacy-peer-deps
 
 # 2. 配置环境变量
 cp .env.example .env
-# 至少修改 BETTER_AUTH_SECRET、TIANJITAI_ENCRYPTION_KEY；生产环境不要使用示例值
+# 至少修改 BETTER_AUTH_SECRET、AUGUR_ENCRYPTION_KEY；生产环境不要使用示例值
 
 # 3. 启动 Web（默认 http://127.0.0.1:3000）
 npm run dev
@@ -86,7 +86,7 @@ npm run dev:agent
 
 首次启动会自动完成：
 
-- 创建 `.data/tianjitai.sqlite`（WAL 模式、外键开启）并补齐表结构；
+- 创建 `.data/augur.sqlite`（WAL 模式、外键开启）并补齐表结构；
 - 写入 7 篇原创文章种子；
 - 注入公版语料读取器（`apps/web/public/corpus`）。
 
@@ -99,21 +99,21 @@ npm run start          # 启动 apps/web（读取 apps/web/.output）
 node apps/agent/dist/server.mjs
 ```
 
-`apps/web` 默认读取仓库根 `.env`；也可由进程管理器（systemd / pm2 / Docker）注入环境变量。数据库与语料路径均可通过 `TIANJITAI_DB_PATH`、`TIANJITAI_PUBLIC_DIR` 覆盖。
+`apps/web` 默认读取仓库根 `.env`；也可由进程管理器（systemd / pm2 / Docker）注入环境变量。数据库与语料路径均可通过 `AUGUR_DB_PATH`、`AUGUR_PUBLIC_DIR` 覆盖。
 
 ### 用 systemd + Nginx 部署
 
 仓库的 `deploy/` 目录提供可用于自托管的部署模板（当前未绑定线上服务器）：
 
-- `deploy/systemd/tianjitai-web.service`、`deploy/systemd/tianjitai-agent.service`：Web 与 Agent 的守护进程配置；
-- `deploy/nginx/tianjitai.conf.example`：HTTPS 反向代理模板（把 `__DOMAIN__` 替换为实际域名）；
-- `deploy/tianjitai.env.example`：生产环境变量模板，密钥字段只留占位符。
+- `deploy/systemd/augur-web.service`、`deploy/systemd/augur-agent.service`：Web 与 Agent 的守护进程配置；
+- `deploy/nginx/augur.conf.example`：HTTPS 反向代理模板（把 `__DOMAIN__` 替换为实际域名）；
+- `deploy/augur.env.example`：生产环境变量模板，密钥字段只留占位符。
 
 部署要点：
 
-1. 在服务器上准备 Node.js 22 运行时，把仓库构建产物放到 `/opt/tianjitai/app`；
-2. 生产环境变量放到 `/opt/tianjitai/config/tianjitai.env`，权限设为 `600`，不要提交到 Git；
-3. 用 systemd 启动 `tianjitai-web`（`127.0.0.1:3200`）与 `tianjitai-agent`（`127.0.0.1:3201`），两者都不直接暴露公网；
+1. 在服务器上准备 Node.js 22 运行时，把仓库构建产物放到 `/opt/augur/app`；
+2. 生产环境变量放到 `/opt/augur/config/augur.env`，权限设为 `600`，不要提交到 Git；
+3. 用 systemd 启动 `augur-web`（`127.0.0.1:3200`）与 `augur-agent`（`127.0.0.1:3201`），两者都不直接暴露公网；
 4. Nginx 负责 80 → 443 跳转、TLS 证书与反代，证书用 certbot 申请并自动续期；
 5. 上线后检查 `/api/health`、`/health`、首页与一次完整的问事 / 注册 / AI 会诊流程。
 
@@ -127,16 +127,16 @@ node apps/agent/dist/server.mjs
 | --- | --- | --- |
 | `BETTER_AUTH_SECRET` | Better Auth 会话签名密钥 | 生产必须设置 |
 | `BETTER_AUTH_URL` | 站点访问地址 | `http://127.0.0.1:3000` |
-| `TIANJITAI_ENCRYPTION_KEY` | 敏感字段 AES-256-GCM 密钥 | 未设置时回退到 `BETTER_AUTH_SECRET` |
-| `TIANJITAI_DB_PATH` | SQLite 文件路径 | `<仓库根>/.data/tianjitai.sqlite` |
-| `TIANJITAI_PUBLIC_DIR` | 静态资源与语料目录 | `apps/web/public` |
-| `TIANJITAI_ADMIN_EMAILS` | 管理员邮箱（逗号分隔） | 会话层自动提升为 admin |
-| `TIANJITAI_AGENT_URL` | Web 调用 Agent 的地址 | 留空则 `/api/consult` 返回 503，平台仍用本地规则 |
-| `TIANJITAI_AGENT_HOST` / `TIANJITAI_AGENT_PORT` | Agent 监听地址与端口 | `127.0.0.1` / `3100` |
-| `TIANJITAI_AGENT_MODEL` | Mastra 模型标识 | 留空时有 `DEEPSEEK_API_KEY` 用 `deepseek/deepseek-chat`，否则纯本地规则 |
-| `TIANJITAI_AGENT_BASE_URL` | OpenAI 兼容网关地址（填到 `/v1`） | 与 `TIANJITAI_AGENT_API_KEY` 搭配使用；配置后强制走 `/chat/completions` |
-| `TIANJITAI_AGENT_API_KEY` | 网关分组令牌 | 也兼容 `OPENAI_API_KEY`；`TIANJITAI_` 变量优先 |
-| `TIANJITAI_AGENT_TIMEOUT_MS` | 单次模型会诊超时 | 默认 `75000`，范围 `5000–120000`；Web 代理会额外多等 15 秒 |
+| `AUGUR_ENCRYPTION_KEY` | 敏感字段 AES-256-GCM 密钥 | 未设置时回退到 `BETTER_AUTH_SECRET` |
+| `AUGUR_DB_PATH` | SQLite 文件路径 | `<仓库根>/.data/augur.sqlite` |
+| `AUGUR_PUBLIC_DIR` | 静态资源与语料目录 | `apps/web/public` |
+| `AUGUR_ADMIN_EMAILS` | 管理员邮箱（逗号分隔） | 会话层自动提升为 admin |
+| `AUGUR_AGENT_URL` | Web 调用 Agent 的地址 | 留空则 `/api/consult` 返回 503，平台仍用本地规则 |
+| `AUGUR_AGENT_HOST` / `AUGUR_AGENT_PORT` | Agent 监听地址与端口 | `127.0.0.1` / `3100` |
+| `AUGUR_AGENT_MODEL` | Mastra 模型标识 | 留空时有 `DEEPSEEK_API_KEY` 用 `deepseek/deepseek-chat`，否则纯本地规则 |
+| `AUGUR_AGENT_BASE_URL` | OpenAI 兼容网关地址（填到 `/v1`） | 与 `AUGUR_AGENT_API_KEY` 搭配使用；配置后强制走 `/chat/completions` |
+| `AUGUR_AGENT_API_KEY` | 网关分组令牌 | 也兼容 `OPENAI_API_KEY`；`AUGUR_` 变量优先 |
+| `AUGUR_AGENT_TIMEOUT_MS` | 单次模型会诊超时 | 默认 `75000`，范围 `5000–120000`；Web 代理会额外多等 15 秒 |
 | `DEEPSEEK_API_KEY` 等 | 模型供应商密钥 | 仅配置模型时需要 |
 
 完整示例见 [`.env.example`](./.env.example)。
@@ -166,12 +166,12 @@ npm run check            # typecheck + boundaries + test + content + build 一�
 ### 边界门禁指标（`scripts/check-boundaries.mjs`）
 
 - 新代码（`apps/`、`packages/`）不得出现机器人 / IM 渠道关键词；
-- `apps/web/app/**` 不得导入数据库、文件系统、加密模块、服务端 utils 或 `@tianjitai/agent`；
+- `apps/web/app/**` 不得导入数据库、文件系统、加密模块、服务端 utils 或 `@augur/agent`；
 - 源码不得含常见密钥形态（`sk-`、`ghp_`、`AKIA`、私钥头）；
 - `createReading`、Agent HTTP 入口、Mastra 工作流必须包含 `checkSafety` / `isBlocking`，问事 POST 必须走 `createReading`；
 - 页面必须含中文内容、标题为中文、`html lang="zh-CN"`；
 - 所有 workspace 版本号匹配 `0.0.x`，且不得提交 `.env`；
-- Agent 模块不得依赖 `@tianjitai/db` / `better-sqlite3` / `drizzle-orm` / Web 内部代码；
+- Agent 模块不得依赖 `@augur/db` / `better-sqlite3` / `drizzle-orm` / Web 内部代码；
 - 公版语料 manifest 至少 12 部、150 万字。
 
 ---
@@ -180,8 +180,8 @@ npm run check            # typecheck + boundaries + test + content + build 一�
 
 `apps/agent` 是一个独立 Hono 服务，内置 Mastra：
 
-- `src/tools.ts`：`baziTool`、`ziweiTool`、`meihuaTool`、`corpusTool`，全部调用 `@tianjitai/core` 确定性函数；
-- `src/agents.ts`：配置模型后创建 `tianjitai-advisor` Agent；未配置时返回 `null`，不阻塞接口；支持 OpenAI 兼容网关（`TIANJITAI_AGENT_BASE_URL` + `TIANJITAI_AGENT_API_KEY`），并强制使用 Chat Completions 兼容免费模型线路；
+- `src/tools.ts`：`baziTool`、`ziweiTool`、`meihuaTool`、`corpusTool`，全部调用 `@augur/core` 确定性函数；
+- `src/agents.ts`：配置模型后创建 `augur-advisor` Agent；未配置时返回 `null`，不阻塞接口；支持 OpenAI 兼容网关（`AUGUR_AGENT_BASE_URL` + `AUGUR_AGENT_API_KEY`），并强制使用 Chat Completions 兼容免费模型线路；
 - `src/workflow.ts`：Mastra Workflow，三步：
   1. `prepare-consult`：安全网关、选择两位不同门派大师、检索古籍片段；
   2. `compose-blind-match`：调用 `composeBlindMatch` 生成两师本地规则回答；
@@ -191,23 +191,23 @@ npm run check            # typecheck + boundaries + test + content + build 一�
   - `POST /api/consult` → 入参 `{ question, domain?, birth?, askedAt? }`，返回 `{ ok: true, data: { match, mode, model, passages, agentNote, engine } }`；
   - 安全阻断返回 `422 { ok: false, code: 'SAFETY_BLOCK', message }`。
 
-Web 端 `/api/consult` 只是可选代理：只有配置 `TIANJITAI_AGENT_URL` 才转发，默认 90 秒超时（跟随 `TIANJITAI_AGENT_TIMEOUT_MS` 再宽限 15 秒）；Agent 不可用时返回 503/502/504 并明确提示“继续使用本地模式”，不影响主问事流程。报告页会展示模型生成的 `agentNote` 与本次核对到的古籍片段。
+Web 端 `/api/consult` 只是可选代理：只有配置 `AUGUR_AGENT_URL` 才转发，默认 90 秒超时（跟随 `AUGUR_AGENT_TIMEOUT_MS` 再宽限 15 秒）；Agent 不可用时返回 503/502/504 并明确提示“继续使用本地模式”，不影响主问事流程。报告页会展示模型生成的 `agentNote` 与本次核对到的古籍片段。
 
 ---
 
 ## 数据库与管理员
 
-- SQLite 文件默认位于 `.data/tianjitai.sqlite`；schema 在 `packages/db/src/schema.ts`，幂等 DDL 在 `packages/db/src/client.ts`。
+- SQLite 文件默认位于 `.data/augur.sqlite`；schema 在 `packages/db/src/schema.ts`，幂等 DDL 在 `packages/db/src/client.ts`。
 - Better Auth 表：`user`、`session`、`account`、`verification`；`user.role` 取值 `user / operator / admin / owner`。
 - 将已注册用户提升为管理员：
 
 ```bash
-npm run promote-admin -w @tianjitai/db -- you@example.com
+npm run promote-admin -w @augur/db -- you@example.com
 ```
 
-或将邮箱加入 `TIANJITAI_ADMIN_EMAILS`（会话层动态提升，无需改库）。后台 `/admin` 当前为只读看板，不提供改权与删库操作。
+或将邮箱加入 `AUGUR_ADMIN_EMAILS`（会话层动态提升，无需改库）。后台 `/admin` 当前为只读看板，不提供改权与删库操作。
 
-- 重置本地数据：停止服务后删除 `.data/tianjitai.sqlite`（及 `-wal` / `-shm` 文件），重新启动即可。
+- 重置本地数据：停止服务后删除 `.data/augur.sqlite`（及 `-wal` / `-shm` 文件），重新启动即可。
 
 ---
 
@@ -227,4 +227,4 @@ npm run promote-admin -w @tianjitai/db -- you@example.com
 - [环境变量示例](./.env.example)
 - [部署模板（systemd / Nginx）](./deploy/)
 - [CI 工作流](./.github/workflows/ci.yml)
-- [版本发布](https://github.com/badhope/DU/releases)
+- [版本发布](https://github.com/badhope/augur/releases)

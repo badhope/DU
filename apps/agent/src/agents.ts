@@ -4,11 +4,11 @@ import { consultTools } from './tools.ts'
 /**
  * 可选的 Mastra 模型层。
  *
- * 配置 TIANJITAI_AGENT_MODEL 后启用（例如 deepseek/deepseek-chat）。
+ * 配置 AUGUR_AGENT_MODEL 后启用（例如 deepseek/deepseek-chat）。
  * 如果使用 OpenAI 兼容网关（如星极/Astra 等），可同时设置：
- *   TIANJITAI_AGENT_BASE_URL=https://your-gateway.example/v1
- *   TIANJITAI_AGENT_API_KEY=...
- *   TIANJITAI_AGENT_MODEL=openai/<模型 ID>
+ *   AUGUR_AGENT_BASE_URL=https://your-gateway.example/v1
+ *   AUGUR_AGENT_API_KEY=...
+ *   AUGUR_AGENT_MODEL=openai/<模型 ID>
  * 也兼容标准的 OPENAI_BASE_URL / OPENAI_API_KEY。此时会强制走 Chat Completions，
  * 因为不少中转网关的免费模型只实现了 /chat/completions，不支持 Responses API。
  *
@@ -23,7 +23,7 @@ export interface AdvisorModelConfig {
 }
 
 export function resolveAgentModel(env: NodeJS.ProcessEnv = process.env): string | null {
-  const explicit = env.TIANJITAI_AGENT_MODEL?.trim()
+  const explicit = env.AUGUR_AGENT_MODEL?.trim()
   if (explicit) return explicit
   if (env.DEEPSEEK_API_KEY?.trim()) return 'deepseek/deepseek-chat'
   if (env.OPENAI_API_KEY?.trim()) return 'openai/gpt-4o-mini'
@@ -31,12 +31,12 @@ export function resolveAgentModel(env: NodeJS.ProcessEnv = process.env): string 
 }
 
 export function resolveAgentBaseUrl(env: NodeJS.ProcessEnv = process.env): string | undefined {
-  const raw = env.TIANJITAI_AGENT_BASE_URL?.trim() || env.OPENAI_BASE_URL?.trim()
+  const raw = env.AUGUR_AGENT_BASE_URL?.trim() || env.OPENAI_BASE_URL?.trim()
   return raw ? raw.replace(/\/+$/, '') : undefined
 }
 
 export function resolveAgentApiKey(env: NodeJS.ProcessEnv = process.env): string | undefined {
-  return env.TIANJITAI_AGENT_API_KEY?.trim() || env.OPENAI_API_KEY?.trim() || undefined
+  return env.AUGUR_AGENT_API_KEY?.trim() || env.OPENAI_API_KEY?.trim() || undefined
 }
 
 export function resolveAdvisorModelConfig(
@@ -57,7 +57,7 @@ export function resolveAdvisorModelConfig(
 }
 
 export function resolveAdvisorTimeoutMs(env: NodeJS.ProcessEnv = process.env): number {
-  const raw = Number(env.TIANJITAI_AGENT_TIMEOUT_MS)
+  const raw = Number(env.AUGUR_AGENT_TIMEOUT_MS)
   if (!Number.isFinite(raw) || raw <= 0) return 75_000
   return Math.min(Math.max(Math.round(raw), 5_000), 120_000)
 }
@@ -85,7 +85,7 @@ export function getAdvisorAgent(): Agent | null {
   }
   try {
     advisorAgent = new Agent({
-      id: 'tianjitai-advisor',
+      id: 'augur-advisor',
       name: '天机台会诊整理员',
       instructions: ADVISOR_INSTRUCTIONS,
       model: advisorModelConfig,
@@ -93,7 +93,7 @@ export function getAdvisorAgent(): Agent | null {
     })
   } catch (error) {
     console.warn(
-      '[tianjitai-agent] 初始化模型失败，回退本地规则：',
+      '[augur-agent] 初始化模型失败，回退本地规则：',
       error instanceof Error ? error.message : String(error),
     )
     advisorAgent = null

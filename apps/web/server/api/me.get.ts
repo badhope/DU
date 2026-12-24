@@ -1,4 +1,4 @@
-import { getDb, readings, claims, profiles, eq, or, sql } from '@tianjitai/db'
+import { getDb, readings, claims, profiles, eq, or, sql } from '@augur/db'
 import { getSessionUser } from '../utils/auth'
 import { apiOk, voterKeyOf } from '../utils/response'
 
