@@ -4030,3 +4030,250 @@ a.stat-card:hover {
     padding: 22px 0;
   }
 }
+/* ---------- 报告页 · 盘面速览 ---------- */
+.report-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  align-items: stretch;
+}
+
+.report-fact-card {
+  min-width: 0;
+  padding: 20px;
+  border-radius: var(--radius);
+  border: 1px solid var(--line-soft);
+  background: var(--card);
+}
+
+.report-fact-card--wide {
+  grid-column: 1 / -1;
+}
+
+.report-fact-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+  padding-bottom: 12px;
+  border-bottom: 1px dashed var(--line-soft);
+}
+
+.report-fact-title {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 20px;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  line-height: 1.3;
+}
+
+.report-fact-summary {
+  margin: 6px 0 0;
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--ink-soft);
+}
+
+.report-facts .pillar-card {
+  background: var(--card-strong, var(--card));
+}
+
+.report-facts .pillar-ganzhi {
+  padding: 14px 4px 6px;
+  font-size: clamp(26px, 3.2vw, 36px);
+  letter-spacing: 0.04em;
+}
+
+.report-facts .pillar-meta {
+  padding: 0 6px 12px;
+  display: grid;
+  gap: 2px;
+}
+
+.gz-char.el-mu { color: #4f7d57; }
+.gz-char.el-huo { color: #b34a38; }
+.gz-char.el-tu { color: #a47d3f; }
+.gz-char.el-jin { color: #8a8168; }
+.gz-char.el-shui { color: #3f6b85; }
+
+[data-theme='dark'] .gz-char.el-mu { color: #7fe0b0; }
+[data-theme='dark'] .gz-char.el-huo { color: #ff9272; }
+[data-theme='dark'] .gz-char.el-tu { color: #edc57d; }
+[data-theme='dark'] .gz-char.el-jin { color: #e2e4f0; }
+[data-theme='dark'] .gz-char.el-shui { color: #7dc2ff; }
+
+.report-facts .wuxing-block {
+  margin-top: 14px;
+  padding: 14px 16px;
+  background: var(--paper-deep);
+}
+
+.wuxing-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.wuxing-head strong {
+  font-family: var(--font-serif);
+  font-size: 16px;
+  letter-spacing: 0.04em;
+}
+
+.wuxing-head .form-hint {
+  font-size: 11px;
+  line-height: 1.5;
+}
+
+.report-fact-chips {
+  margin: 14px 0 0;
+  gap: 8px;
+}
+
+.report-fact-chips .bazi-badge {
+  padding: 7px 11px;
+  background: var(--paper-deep);
+  font-size: 11.5px;
+}
+
+.report-fact-chips .bazi-badge strong {
+  font-size: 14px;
+}
+
+.report-facts .ziwei-board {
+  grid-template-rows: repeat(4, minmax(102px, auto));
+  gap: 6px;
+}
+
+.report-facts .palace-cell {
+  min-height: 0;
+  padding: 8px 9px;
+}
+
+.report-facts .palace-name {
+  font-size: 14px;
+}
+
+.report-facts .palace-center {
+  gap: 4px;
+  padding: 12px;
+}
+
+.report-facts .palace-center .center-title {
+  font-size: 20px;
+}
+
+.report-facts .palace-center .center-sub {
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.report-facts .palace-cell.current-decadal {
+  border-color: var(--gold);
+  box-shadow: inset 0 -3px 0 var(--gold);
+}
+
+.report-ziwei-meta {
+  margin-bottom: 10px;
+  padding: 9px 12px;
+  font-size: 12px;
+  gap: 6px 14px;
+}
+
+.report-facts .meihua-gua-row {
+  gap: 10px;
+}
+
+.report-facts .gua-card {
+  padding: 16px 12px;
+}
+
+.report-facts .gua-name {
+  font-size: 25px;
+}
+
+.report-facts .meihua-facts {
+  margin-top: 12px;
+}
+
+.report-facts .meihua-fact {
+  background: var(--paper-deep);
+}
+
+.report-fact-footnote {
+  margin: 12px 0 0;
+  font-size: 11.5px;
+  line-height: 1.65;
+  color: var(--muted);
+}
+
+@media (max-width: 980px) {
+  .report-facts {
+    grid-template-columns: 1fr;
+  }
+
+  .report-fact-card--wide {
+    grid-column: auto;
+  }
+}
+
+@media (max-width: 560px) {
+  .report-fact-card {
+    padding: 16px 14px;
+  }
+
+  .report-facts .bazi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .report-facts .ziwei-board {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto;
+    gap: 6px;
+  }
+
+  .report-facts .palace-cell {
+    grid-row: auto !important;
+    grid-column: auto !important;
+    padding: 8px 10px;
+  }
+
+  .report-facts .palace-center {
+    grid-column: 1 / -1 !important;
+    grid-row: auto !important;
+    order: -1;
+    padding: 14px;
+  }
+
+  .report-facts .meihua-gua-row {
+    grid-template-columns: 1fr;
+  }
+
+  .report-facts .meihua-facts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .wuxing-head {
+    display: block;
+  }
+
+  .wuxing-head .form-hint {
+    display: block;
+    margin-top: 2px;
+  }
+}
+
+@media print {
+  .report-fact-card {
+    break-inside: avoid;
+  }
+}

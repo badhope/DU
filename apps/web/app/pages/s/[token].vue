@@ -121,22 +121,11 @@ function cleanLine(line: string) {
       <section v-if="uniqueFacts.length" class="report-section">
         <div class="report-section-head">
           <div>
-            <h2 class="report-title">盘面事实</h2>
-            <p class="report-sub">以下由确定性内核计算得出，不包含主观解读；原始出生日期与时刻不在分享范围内。</p>
+            <h2 class="report-title">盘面速览</h2>
+            <p class="report-sub">先把盘面画出来，不急着看断语；原始出生日期与时刻不在分享范围内。</p>
           </div>
         </div>
-        <div class="fact-grid">
-          <article v-for="fact in uniqueFacts" :key="fact.kind" class="fact-card">
-            <h4>{{ kindLabel(fact.kind) }}<span class="fact-kind">{{ fact.kind }}</span></h4>
-            <p class="fact-summary">{{ fact.summary }}</p>
-            <dl class="fact-fields">
-              <div v-for="(value, key) in fact.fields" :key="key" class="fact-field">
-                <dt>{{ fieldLabel(String(key)) }}</dt>
-                <dd>{{ factValueText(value) }}</dd>
-              </div>
-            </dl>
-          </article>
-        </div>
+        <ReportFacts :facts="uniqueFacts" />
       </section>
 
       <section class="report-section">

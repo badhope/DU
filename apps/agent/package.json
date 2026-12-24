@@ -1,6 +1,6 @@
 {
   "name": "@augur/agent",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "private": true,
   "type": "module",
   "description": "Augur AI 会诊模块：Mastra 多 Agent 编排、工具与工作流",
