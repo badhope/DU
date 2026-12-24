@@ -4528,3 +4528,138 @@ a.stat-card:hover {
   flex-shrink: 0;
   white-space: nowrap;
 }
+
+/* ---------- 应验簿：概览、搜索、筛选与排序 ---------- */
+.ledger-stat.rate strong {
+  color: var(--jade);
+}
+
+.ledger-controls {
+  display: grid;
+  gap: 10px;
+}
+
+.ledger-control-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.ledger-control-head h3 {
+  font-family: var(--font-serif);
+  font-size: 18px;
+  letter-spacing: 0.05em;
+  margin: 0;
+}
+
+.ledger-reset-link {
+  border: 0;
+  padding: 2px 4px;
+  background: none;
+  color: var(--red);
+  font-family: inherit;
+  font-size: 12.5px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+.ledger-search-wrap .input {
+  width: 100%;
+  height: 40px;
+  font-size: 13.5px;
+}
+
+.ledger-controls .field-label {
+  margin-bottom: 0;
+}
+
+.ledger-filter-tabs {
+  gap: 6px;
+  margin: 2px 0 4px;
+}
+
+.ledger-filter-tabs .filter-tab {
+  padding: 7px 10px;
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.ledger-filter-tabs .filter-tab.overdue:not(.active) {
+  color: var(--warn);
+}
+
+.ledger-filter-tabs .filter-tab.overdue.active {
+  background: var(--warn);
+  border-color: var(--warn);
+}
+
+.ledger-result-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.claim-card.is-overdue {
+  border-color: rgba(165, 108, 31, 0.4);
+}
+
+.ledger-due-overdue {
+  color: var(--warn) !important;
+  font-weight: 600;
+}
+
+@media (max-width: 780px) {
+  .ledger-layout {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .ledger-side {
+    display: contents;
+  }
+
+  .ledger-controls {
+    order: 1;
+  }
+
+  .ledger-main {
+    order: 2;
+  }
+
+  .ledger-guide {
+    order: 3;
+    margin-top: 0 !important;
+  }
+
+  .ledger-stats {
+    gap: 10px;
+  }
+
+  .ledger-stat {
+    padding: 14px;
+  }
+
+  .ledger-stat strong {
+    font-size: 26px;
+  }
+
+  .ledger-stat span {
+    font-size: 11.5px;
+    line-height: 1.45;
+  }
+
+  .ledger-stats .ledger-stat:last-child {
+    grid-column: 1 / -1;
+  }
+
+  .ledger-result-bar {
+    margin-top: 0;
+  }
+}
