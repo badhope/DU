@@ -1,6 +1,6 @@
 {
   "name": "tianjitai-platform",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "private": true,
   "type": "module",
   "description": "天机台 Web 平台：传统文化研究、确定性术数内核与 AI 会诊",

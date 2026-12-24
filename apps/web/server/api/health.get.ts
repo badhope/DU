@@ -11,7 +11,7 @@ export default defineEventHandler(async () => {
   return {
     ok: dbOk,
     service: '天机台 Web 平台',
-    version: '0.0.1',
+    version: '0.0.2',
     time: new Date().toISOString(),
     db: dbOk ? 'ready' : 'degraded',
     latencyMs: Date.now() - started,

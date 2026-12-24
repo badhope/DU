@@ -1,6 +1,6 @@
 {
   "name": "@tianji/core",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "private": true,
   "type": "module",
   "description": "天机台确定性术数内核：八字、梅花、紫微、古籍检索与盲测流程",
