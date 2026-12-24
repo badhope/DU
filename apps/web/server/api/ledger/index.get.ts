@@ -45,6 +45,7 @@ export default defineEventHandler(async (event) => {
         dueAt: claim.dueAt.toISOString(),
         createdAt: claim.createdAt.toISOString(),
         status: claim.status,
+        overdue: claim.status === 'pending' && claim.dueAt.getTime() < now,
         resolvedAt: claim.resolvedAt ? claim.resolvedAt.toISOString() : null,
       }
     }),

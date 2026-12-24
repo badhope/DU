@@ -13,6 +13,7 @@ import {
 import { ORACLE_SIGNS, analyzeOracleQuestion, drawOracle } from '../server/utils/oracle'
 import { sanitizeSharedMatch } from '../server/utils/readings'
 import { assignableRoles, checkRoleChange } from '../server/utils/admin'
+import { filterLedgerRows, queryLedgerRows, sortLedgerRows, type LedgerRowLike } from '../app/utils/ledger'
 
 describe('平台服务端加密工具', () => {
   beforeEach(() => {
@@ -354,5 +355,33 @@ describe('运营后台 · 角色调整规则', () => {
       expect(res.ok).toBe(false)
     }
     expect(checkRoleChange({ ...owner, nextRole: 'owner' }).ok).toBe(false)
+  })
+})
+
+
+describe('应验簿筛选与排序', () => {
+  const rows: LedgerRowLike[] = [
+    { id: 'c1', masterName: '观星女主', text: '项目上线前会有一次返工', question: '下月项目能否顺利上线', horizon: 'short', createdAt: '2025-01-02T00:00:00.000Z', dueAt: '2025-02-01T00:00:00.000Z', status: 'pending', overdue: true },
+    { id: 'c2', masterName: '梅雪', text: '团队里会有一次人事调整', question: '要不要换工作', horizon: 'mid', createdAt: '2025-03-02T00:00:00.000Z', dueAt: '2025-06-01T00:00:00.000Z', status: 'hit', overdue: false },
+    { id: 'c3', masterName: '青岚', text: '预算会有小幅追加', question: '这个季度项目预算够不够', horizon: 'short', createdAt: '2025-02-02T00:00:00.000Z', dueAt: '2025-04-01T00:00:00.000Z', status: 'unknown', overdue: false },
+  ]
+
+  it('按状态与关键词筛选，关键词覆盖断言、问事与先生名', () => {
+    expect(filterLedgerRows(rows, 'overdue', '').map((row) => row.id)).toEqual(['c1'])
+    expect(filterLedgerRows(rows, 'pending', '').map((row) => row.id)).toEqual(['c1'])
+    expect(filterLedgerRows(rows, 'hit', '').map((row) => row.id)).toEqual(['c2'])
+    expect(filterLedgerRows(rows, 'all', '人事').map((row) => row.id)).toEqual(['c2'])
+    expect(filterLedgerRows(rows, 'all', '观星').map((row) => row.id)).toEqual(['c1'])
+    expect(filterLedgerRows(rows, 'all', '预算').map((row) => row.id)).toEqual(['c3'])
+    expect(filterLedgerRows(rows, 'all', '  ').map((row) => row.id)).toEqual(['c1', 'c2', 'c3'])
+  })
+
+  it('按应验窗口与登记时间排序，不修改原数组', () => {
+    expect(sortLedgerRows(rows, 'dueAsc').map((row) => row.id)).toEqual(['c1', 'c3', 'c2'])
+    expect(sortLedgerRows(rows, 'dueDesc').map((row) => row.id)).toEqual(['c2', 'c3', 'c1'])
+    expect(sortLedgerRows(rows, 'newest').map((row) => row.id)).toEqual(['c2', 'c3', 'c1'])
+    expect(sortLedgerRows(rows, 'oldest').map((row) => row.id)).toEqual(['c1', 'c3', 'c2'])
+    expect(rows.map((row) => row.id)).toEqual(['c1', 'c2', 'c3'])
+    expect(queryLedgerRows(rows, { filter: 'all', query: '项目', sort: 'newest' }).map((row) => row.id)).toEqual(['c3', 'c1'])
   })
 })
