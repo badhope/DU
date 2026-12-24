@@ -1,4 +1,4 @@
-import { getManifest, searchCorpus, resolveBooks } from '@tianji/core'
+import { getManifest, searchCorpus, resolveBooks } from '@tianjitai/core'
 import { installCorpusReader } from '../../utils/corpus'
 import { apiFail, apiOk } from '../../utils/response'
 

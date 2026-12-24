@@ -14,9 +14,9 @@ describe('Agent 模型配置解析', () => {
 
   it('兼容 OpenAI 兼容网关的 Base URL 与 Key，并强制 Chat Completions', () => {
     const config = resolveAdvisorModelConfig({
-      TIANJI_AGENT_MODEL: 'deepseek-v4.1-flash-CH',
-      TIANJI_AGENT_BASE_URL: 'https://astra.example/v1/',
-      TIANJI_AGENT_API_KEY: 'test-key',
+      TIANJITAI_AGENT_MODEL: 'deepseek-v4.1-flash-CH',
+      TIANJITAI_AGENT_BASE_URL: 'https://astra.example/v1/',
+      TIANJITAI_AGENT_API_KEY: 'test-key',
     })
     expect(config).toEqual({
       providerId: 'openai',
@@ -29,7 +29,7 @@ describe('Agent 模型配置解析', () => {
 
   it('已带 provider 前缀的模型 ID 不重复添加 openai/', () => {
     const config = resolveAdvisorModelConfig({
-      TIANJI_AGENT_MODEL: 'openai/glm-5.3-flash-BI',
+      TIANJITAI_AGENT_MODEL: 'openai/glm-5.3-flash-BI',
       OPENAI_BASE_URL: 'https://gateway.example/v1',
       OPENAI_API_KEY: 'test-key',
     })
@@ -51,8 +51,8 @@ describe('Agent 模型配置解析', () => {
 
   it('会诊超时在合理范围内并支持环境变量配置', () => {
     expect(resolveAdvisorTimeoutMs({})).toBe(75_000)
-    expect(resolveAdvisorTimeoutMs({ TIANJI_AGENT_TIMEOUT_MS: '30000' })).toBe(30_000)
-    expect(resolveAdvisorTimeoutMs({ TIANJI_AGENT_TIMEOUT_MS: '1' })).toBe(5_000)
-    expect(resolveAdvisorTimeoutMs({ TIANJI_AGENT_TIMEOUT_MS: '999999' })).toBe(120_000)
+    expect(resolveAdvisorTimeoutMs({ TIANJITAI_AGENT_TIMEOUT_MS: '30000' })).toBe(30_000)
+    expect(resolveAdvisorTimeoutMs({ TIANJITAI_AGENT_TIMEOUT_MS: '1' })).toBe(5_000)
+    expect(resolveAdvisorTimeoutMs({ TIANJITAI_AGENT_TIMEOUT_MS: '999999' })).toBe(120_000)
   })
 })

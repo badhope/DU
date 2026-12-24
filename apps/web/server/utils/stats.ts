@@ -1,5 +1,5 @@
-import { getManifest } from '@tianji/core'
-import { getDb, sql } from '@tianji/db'
+import { getManifest } from '@tianjitai/core'
+import { getDb, sql } from '@tianjitai/db'
 import { installCorpusReader } from './corpus'
 
 export async function platformStats() {

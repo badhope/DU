@@ -63,7 +63,7 @@ async function loadSeedArticles() {
       {
         name: 'stub-db',
         setup(build) {
-          build.onResolve({ filter: /^@tianji\/db$/ }, () => ({ path: 'stub-db', namespace: 'stub' }))
+          build.onResolve({ filter: /^@tianjitai\/db$/ }, () => ({ path: 'stub-db', namespace: 'stub' }))
           build.onLoad({ filter: /.*/, namespace: 'stub' }, () => ({
             contents: 'export const eq = () => ({}); export const getDb = () => ({}); export const articles = {};',
             loader: 'js',

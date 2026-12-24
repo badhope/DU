@@ -1,5 +1,5 @@
-import { MASTERS, masterById, emptyStats, leaderboardRows, updateElo, type MasterStats, type MasterId } from '@tianji/core'
-import { getDb, votes, claims, sql } from '@tianji/db'
+import { MASTERS, masterById, emptyStats, leaderboardRows, updateElo, type MasterStats, type MasterId } from '@tianjitai/core'
+import { getDb, votes, claims, sql } from '@tianjitai/db'
 
 export default defineEventHandler(() => {
   const db = getDb()

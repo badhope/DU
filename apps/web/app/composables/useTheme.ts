@@ -1,9 +1,9 @@
-export type TianjiTheme = 'light' | 'dark'
+export type TianjitaiTheme = 'light' | 'dark'
 
-const STORAGE_KEY = 'tianji-theme'
+const STORAGE_KEY = 'tianjitai-theme'
 const DARK_CSS_ID = 'theme-dark'
 
-function syncThemeStylesheet(theme: TianjiTheme) {
+function syncThemeStylesheet(theme: TianjitaiTheme) {
   if (!import.meta.client) return
   const existing = document.getElementById(DARK_CSS_ID)
   if (existing) {
@@ -21,9 +21,9 @@ function syncThemeStylesheet(theme: TianjiTheme) {
 }
 
 export function useTheme() {
-  const theme = useState<TianjiTheme>('tianji-theme', () => 'light')
+  const theme = useState<TianjitaiTheme>('tianjitai-theme', () => 'light')
 
-  function apply(next: TianjiTheme, persist = true) {
+  function apply(next: TianjitaiTheme, persist = true) {
     theme.value = next
     if (!import.meta.client) return
     document.documentElement.dataset.theme = next
@@ -39,7 +39,7 @@ export function useTheme() {
 
   function init() {
     if (!import.meta.client) return
-    let saved: TianjiTheme = 'light'
+    let saved: TianjitaiTheme = 'light'
     try {
       saved = localStorage.getItem(STORAGE_KEY) === 'dark' ? 'dark' : 'light'
     } catch {

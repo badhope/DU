@@ -6,12 +6,12 @@ import {
   type BlindMatch,
   type MasterId,
 } from './core-bridge'
-import { getDb, readings, claims, votes, safetyEvents, usageEvents, eq, or, desc } from '@tianji/db'
+import { getDb, readings, claims, votes, safetyEvents, usageEvents, eq, or, desc } from '@tianjitai/db'
 import type { H3Event } from 'h3'
 import { decryptJson, encryptJson, hashIdentity, newId } from './crypto'
 import { getSessionUser, isAdminRole, type SessionUser } from './auth'
 import { apiFail, getVisitorId, voterKeyOf } from './response'
-import type { ReadingCreateInput } from '@tianji/shared'
+import type { ReadingCreateInput } from '@tianjitai/shared'
 
 /** 依据是否提供生辰，选择不同门派的组合；同一问题 + 日期得到稳定结果，便于复盘 */
 export function pickMasterPair(request: AskRequest, dateKey = new Date().toISOString().slice(0, 10)): [MasterId, MasterId] {
@@ -72,7 +72,7 @@ export async function buildReadingDetail(event: H3Event, id: string): Promise<Re
   try {
     match = decryptJson<BlindMatch>(row.matchEnc)
   } catch {
-    apiFail(500, 'DECRYPT_FAILED', '报告内容无法解密，请检查 TIANJI_ENCRYPTION_KEY 是否变更')
+    apiFail(500, 'DECRYPT_FAILED', '报告内容无法解密，请检查 TIANJITAI_ENCRYPTION_KEY 是否变更')
   }
   const claimRows = db
     .select()

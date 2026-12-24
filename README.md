@@ -1,4 +1,4 @@
-# 天机台（Tianji Tai）· 传统文化研究与问事会诊平台
+# 天机台 · 传统文化研究与问事会诊平台
 
 > 先算事实，再谈选择。
 
@@ -8,7 +8,7 @@
 [![Nuxt](https://img.shields.io/badge/Nuxt-4.x-00DC82)](https://nuxt.com)
 [![Mastra](https://img.shields.io/badge/Agent-Mastra-111827)](https://mastra.ai)
 
-**在线体验：** <https://tianji.83.229.127.54.sslip.io> · **当前版本：** `0.0.2` · **运行环境：** Node.js ≥ 22.5
+**当前版本：** `0.0.2` · **运行环境：** Node.js ≥ 22.5 · **当前状态：** 本地开发
 
 天机台是一个**独立 Web 平台**，不是社交软件里的机器人插件，也不只是一个 AI 聊天壳。它以传统文化研究为底座：
 
@@ -18,20 +18,7 @@
 - 收录 **12 部公版古籍全文（约 187 万字）**，支持繁简归一检索与章节阅读；
 - AI 会诊（Mastra）只是**可替换模块**（`apps/agent`），未配置模型密钥时全站使用本地规则照常运行。
 
-当前版本：`0.0.2`。仓库只保留天机台新平台代码，旧 DU 实现、旧静态站和旧发布均已移除。
-
----
-
-## 在线实例
-
-线上已经部署完整的新平台，任何设备都可以直接访问：
-
-- 站点：<https://tianji.83.229.127.54.sslip.io>
-- 链路：Nginx（HTTPS）→ `apps/web`（`127.0.0.1:3200`）→ `apps/agent`（`127.0.0.1:3201`）
-- 进程：systemd 托管 `tianji-web` / `tianji-agent`，异常自动重启并开机自启
-- 数据：SQLite `/opt/tianji/data/tianji.sqlite`，生产库不保留测试账号和测试报告
-- 模型：Mastra 接入 OpenAI 兼容网关（当前 `deepseek-v4.1-flash-CH`），不可用时自动回退本地规则
-- 健康检查：Web `/api/health`，Agent `/health`
+当前版本：`0.0.2`。仓库只保留天机台平台代码，旧版实现、旧静态站和旧发布均已移除。项目当前在本地开发，待明确指定服务器后再做对外部署。
 
 ---
 
@@ -59,18 +46,18 @@
 ```
 apps/web                 Nuxt 4 全栈（Vue 3 + Nitro）：SSR 页面 + /api 接口 + Better Auth
 apps/agent               AI 会诊模块（Mastra Agent + Workflow + Hono），可独立部署与替换
-packages/core            @tianji/core 确定性内核：八字 / 紫微 / 梅花 / 历法 / 安全网关 / 古籍检索
-packages/shared          @tianji/shared 共享 Zod 契约与中文标签
-packages/db              @tianji/db Drizzle ORM + better-sqlite3 数据模型与迁移入口
+packages/core            @tianjitai/core 确定性内核：八字 / 紫微 / 梅花 / 历法 / 安全网关 / 古籍检索
+packages/shared          @tianjitai/shared 共享 Zod 契约与中文标签
+packages/db              @tianjitai/db Drizzle ORM + better-sqlite3 数据模型与迁移入口
 scripts                  check-content.mjs（内容门禁）、check-boundaries.mjs（边界门禁）
 docs/PLATFORM.md         平台设计文档
 ```
 
 关键边界：
 
-1. **确定性内核与会诊层分离**：排盘、历法、安全网关、古籍检索都在 `@tianji/core`，模型只负责把盘面讲清楚，不能改盘或编引文。
+1. **确定性内核与会诊层分离**：排盘、历法、安全网关、古籍检索都在 `@tianjitai/core`，模型只负责把盘面讲清楚，不能改盘或编引文。
 2. **安全网关前置**：问事创建、Agent HTTP 入口、Mastra 工作流三处都调用 `checkSafety` / `isBlocking`；阻断级问题不排盘、不选断语、不写断言，安全日志只存哈希与分级。
-3. **敏感数据应用层加密**：出生信息、完整会诊报告、个人盘面使用 AES-256-GCM 加密入库（`TIANJI_ENCRYPTION_KEY`）。
+3. **敏感数据应用层加密**：出生信息、完整会诊报告、个人盘面使用 AES-256-GCM 加密入库（`TIANJITAI_ENCRYPTION_KEY`）。
 4. **平台独立于 IM**：新代码禁止引入 QQ / 微信 / 飞书 / Telegram / Discord 等机器人渠道依赖。
 5. **全部面向用户文案为中文**，不接国外社交登录；模型默认国内可选（DeepSeek 等）。
 
@@ -87,7 +74,7 @@ npm install --legacy-peer-deps
 
 # 2. 配置环境变量
 cp .env.example .env
-# 至少修改 BETTER_AUTH_SECRET、TIANJI_ENCRYPTION_KEY；生产环境不要使用示例值
+# 至少修改 BETTER_AUTH_SECRET、TIANJITAI_ENCRYPTION_KEY；生产环境不要使用示例值
 
 # 3. 启动 Web（默认 http://127.0.0.1:3000）
 npm run dev
@@ -99,7 +86,7 @@ npm run dev:agent
 
 首次启动会自动完成：
 
-- 创建 `.data/tianji.sqlite`（WAL 模式、外键开启）并补齐表结构；
+- 创建 `.data/tianjitai.sqlite`（WAL 模式、外键开启）并补齐表结构；
 - 写入 7 篇原创文章种子；
 - 注入公版语料读取器（`apps/web/public/corpus`）。
 
@@ -112,21 +99,21 @@ npm run start          # 启动 apps/web（读取 apps/web/.output）
 node apps/agent/dist/server.mjs
 ```
 
-`apps/web` 默认读取仓库根 `.env`；也可由进程管理器（systemd / pm2 / Docker）注入环境变量。数据库与语料路径均可通过 `TIANJI_DB_PATH`、`TIANJI_PUBLIC_DIR` 覆盖。
+`apps/web` 默认读取仓库根 `.env`；也可由进程管理器（systemd / pm2 / Docker）注入环境变量。数据库与语料路径均可通过 `TIANJITAI_DB_PATH`、`TIANJITAI_PUBLIC_DIR` 覆盖。
 
 ### 用 systemd + Nginx 部署
 
-仓库的 `deploy/` 目录提供与线上实例一致的部署模板：
+仓库的 `deploy/` 目录提供可用于自托管的部署模板（当前未绑定线上服务器）：
 
-- `deploy/systemd/tianji-web.service`、`deploy/systemd/tianji-agent.service`：Web 与 Agent 的守护进程配置；
-- `deploy/nginx/tianji.conf.example`：HTTPS 反向代理模板（把 `__DOMAIN__` 替换为实际域名）；
-- `deploy/tianji.env.example`：生产环境变量模板，密钥字段只留占位符。
+- `deploy/systemd/tianjitai-web.service`、`deploy/systemd/tianjitai-agent.service`：Web 与 Agent 的守护进程配置；
+- `deploy/nginx/tianjitai.conf.example`：HTTPS 反向代理模板（把 `__DOMAIN__` 替换为实际域名）；
+- `deploy/tianjitai.env.example`：生产环境变量模板，密钥字段只留占位符。
 
 部署要点：
 
-1. 在服务器上准备 Node.js 22 运行时，把仓库构建产物放到 `/opt/tianji/app`；
-2. 生产环境变量放到 `/opt/tianji/config/tianji.env`，权限设为 `600`，不要提交到 Git；
-3. 用 systemd 启动 `tianji-web`（`127.0.0.1:3200`）与 `tianji-agent`（`127.0.0.1:3201`），两者都不直接暴露公网；
+1. 在服务器上准备 Node.js 22 运行时，把仓库构建产物放到 `/opt/tianjitai/app`；
+2. 生产环境变量放到 `/opt/tianjitai/config/tianjitai.env`，权限设为 `600`，不要提交到 Git；
+3. 用 systemd 启动 `tianjitai-web`（`127.0.0.1:3200`）与 `tianjitai-agent`（`127.0.0.1:3201`），两者都不直接暴露公网；
 4. Nginx 负责 80 → 443 跳转、TLS 证书与反代，证书用 certbot 申请并自动续期；
 5. 上线后检查 `/api/health`、`/health`、首页与一次完整的问事 / 注册 / AI 会诊流程。
 
@@ -140,16 +127,16 @@ node apps/agent/dist/server.mjs
 | --- | --- | --- |
 | `BETTER_AUTH_SECRET` | Better Auth 会话签名密钥 | 生产必须设置 |
 | `BETTER_AUTH_URL` | 站点访问地址 | `http://127.0.0.1:3000` |
-| `TIANJI_ENCRYPTION_KEY` | 敏感字段 AES-256-GCM 密钥 | 未设置时回退到 `BETTER_AUTH_SECRET` |
-| `TIANJI_DB_PATH` | SQLite 文件路径 | `<仓库根>/.data/tianji.sqlite` |
-| `TIANJI_PUBLIC_DIR` | 静态资源与语料目录 | `apps/web/public` |
-| `TIANJI_ADMIN_EMAILS` | 管理员邮箱（逗号分隔） | 会话层自动提升为 admin |
-| `TIANJI_AGENT_URL` | Web 调用 Agent 的地址 | 留空则 `/api/consult` 返回 503，平台仍用本地规则 |
-| `TIANJI_AGENT_HOST` / `TIANJI_AGENT_PORT` | Agent 监听地址与端口 | `127.0.0.1` / `3100` |
-| `TIANJI_AGENT_MODEL` | Mastra 模型标识 | 留空时有 `DEEPSEEK_API_KEY` 用 `deepseek/deepseek-chat`，否则纯本地规则 |
-| `TIANJI_AGENT_BASE_URL` | OpenAI 兼容网关地址（填到 `/v1`） | 与 `TIANJI_AGENT_API_KEY` 搭配使用；配置后强制走 `/chat/completions` |
-| `TIANJI_AGENT_API_KEY` | 网关分组令牌 | 也兼容 `OPENAI_API_KEY`；`TIANJI_` 变量优先 |
-| `TIANJI_AGENT_TIMEOUT_MS` | 单次模型会诊超时 | 默认 `75000`，范围 `5000–120000`；Web 代理会额外多等 15 秒 |
+| `TIANJITAI_ENCRYPTION_KEY` | 敏感字段 AES-256-GCM 密钥 | 未设置时回退到 `BETTER_AUTH_SECRET` |
+| `TIANJITAI_DB_PATH` | SQLite 文件路径 | `<仓库根>/.data/tianjitai.sqlite` |
+| `TIANJITAI_PUBLIC_DIR` | 静态资源与语料目录 | `apps/web/public` |
+| `TIANJITAI_ADMIN_EMAILS` | 管理员邮箱（逗号分隔） | 会话层自动提升为 admin |
+| `TIANJITAI_AGENT_URL` | Web 调用 Agent 的地址 | 留空则 `/api/consult` 返回 503，平台仍用本地规则 |
+| `TIANJITAI_AGENT_HOST` / `TIANJITAI_AGENT_PORT` | Agent 监听地址与端口 | `127.0.0.1` / `3100` |
+| `TIANJITAI_AGENT_MODEL` | Mastra 模型标识 | 留空时有 `DEEPSEEK_API_KEY` 用 `deepseek/deepseek-chat`，否则纯本地规则 |
+| `TIANJITAI_AGENT_BASE_URL` | OpenAI 兼容网关地址（填到 `/v1`） | 与 `TIANJITAI_AGENT_API_KEY` 搭配使用；配置后强制走 `/chat/completions` |
+| `TIANJITAI_AGENT_API_KEY` | 网关分组令牌 | 也兼容 `OPENAI_API_KEY`；`TIANJITAI_` 变量优先 |
+| `TIANJITAI_AGENT_TIMEOUT_MS` | 单次模型会诊超时 | 默认 `75000`，范围 `5000–120000`；Web 代理会额外多等 15 秒 |
 | `DEEPSEEK_API_KEY` 等 | 模型供应商密钥 | 仅配置模型时需要 |
 
 完整示例见 [`.env.example`](./.env.example)。
@@ -179,12 +166,12 @@ npm run check            # typecheck + boundaries + test + content + build 一�
 ### 边界门禁指标（`scripts/check-boundaries.mjs`）
 
 - 新代码（`apps/`、`packages/`）不得出现机器人 / IM 渠道关键词；
-- `apps/web/app/**` 不得导入数据库、文件系统、加密模块、服务端 utils 或 `@tianji/agent`；
+- `apps/web/app/**` 不得导入数据库、文件系统、加密模块、服务端 utils 或 `@tianjitai/agent`；
 - 源码不得含常见密钥形态（`sk-`、`ghp_`、`AKIA`、私钥头）；
 - `createReading`、Agent HTTP 入口、Mastra 工作流必须包含 `checkSafety` / `isBlocking`，问事 POST 必须走 `createReading`；
 - 页面必须含中文内容、标题为中文、`html lang="zh-CN"`；
 - 所有 workspace 版本号匹配 `0.0.x`，且不得提交 `.env`；
-- Agent 模块不得依赖 `@tianji/db` / `better-sqlite3` / `drizzle-orm` / Web 内部代码；
+- Agent 模块不得依赖 `@tianjitai/db` / `better-sqlite3` / `drizzle-orm` / Web 内部代码；
 - 公版语料 manifest 至少 12 部、150 万字。
 
 ---
@@ -193,8 +180,8 @@ npm run check            # typecheck + boundaries + test + content + build 一�
 
 `apps/agent` 是一个独立 Hono 服务，内置 Mastra：
 
-- `src/tools.ts`：`baziTool`、`ziweiTool`、`meihuaTool`、`corpusTool`，全部调用 `@tianji/core` 确定性函数；
-- `src/agents.ts`：配置模型后创建 `tianji-advisor` Agent；未配置时返回 `null`，不阻塞接口；支持 OpenAI 兼容网关（`TIANJI_AGENT_BASE_URL` + `TIANJI_AGENT_API_KEY`），并强制使用 Chat Completions 兼容免费模型线路；
+- `src/tools.ts`：`baziTool`、`ziweiTool`、`meihuaTool`、`corpusTool`，全部调用 `@tianjitai/core` 确定性函数；
+- `src/agents.ts`：配置模型后创建 `tianjitai-advisor` Agent；未配置时返回 `null`，不阻塞接口；支持 OpenAI 兼容网关（`TIANJITAI_AGENT_BASE_URL` + `TIANJITAI_AGENT_API_KEY`），并强制使用 Chat Completions 兼容免费模型线路；
 - `src/workflow.ts`：Mastra Workflow，三步：
   1. `prepare-consult`：安全网关、选择两位不同门派大师、检索古籍片段；
   2. `compose-blind-match`：调用 `composeBlindMatch` 生成两师本地规则回答；
@@ -204,23 +191,23 @@ npm run check            # typecheck + boundaries + test + content + build 一�
   - `POST /api/consult` → 入参 `{ question, domain?, birth?, askedAt? }`，返回 `{ ok: true, data: { match, mode, model, passages, agentNote, engine } }`；
   - 安全阻断返回 `422 { ok: false, code: 'SAFETY_BLOCK', message }`。
 
-Web 端 `/api/consult` 只是可选代理：只有配置 `TIANJI_AGENT_URL` 才转发，默认 90 秒超时（跟随 `TIANJI_AGENT_TIMEOUT_MS` 再宽限 15 秒）；Agent 不可用时返回 503/502/504 并明确提示“继续使用本地模式”，不影响主问事流程。报告页会展示模型生成的 `agentNote` 与本次核对到的古籍片段。
+Web 端 `/api/consult` 只是可选代理：只有配置 `TIANJITAI_AGENT_URL` 才转发，默认 90 秒超时（跟随 `TIANJITAI_AGENT_TIMEOUT_MS` 再宽限 15 秒）；Agent 不可用时返回 503/502/504 并明确提示“继续使用本地模式”，不影响主问事流程。报告页会展示模型生成的 `agentNote` 与本次核对到的古籍片段。
 
 ---
 
 ## 数据库与管理员
 
-- SQLite 文件默认位于 `.data/tianji.sqlite`；schema 在 `packages/db/src/schema.ts`，幂等 DDL 在 `packages/db/src/client.ts`。
+- SQLite 文件默认位于 `.data/tianjitai.sqlite`；schema 在 `packages/db/src/schema.ts`，幂等 DDL 在 `packages/db/src/client.ts`。
 - Better Auth 表：`user`、`session`、`account`、`verification`；`user.role` 取值 `user / operator / admin / owner`。
 - 将已注册用户提升为管理员：
 
 ```bash
-npm run promote-admin -w @tianji/db -- you@example.com
+npm run promote-admin -w @tianjitai/db -- you@example.com
 ```
 
-或将邮箱加入 `TIANJI_ADMIN_EMAILS`（会话层动态提升，无需改库）。后台 `/admin` 当前为只读看板，不提供改权与删库操作。
+或将邮箱加入 `TIANJITAI_ADMIN_EMAILS`（会话层动态提升，无需改库）。后台 `/admin` 当前为只读看板，不提供改权与删库操作。
 
-- 重置本地数据：停止服务后删除 `.data/tianji.sqlite`（及 `-wal` / `-shm` 文件），重新启动即可。
+- 重置本地数据：停止服务后删除 `.data/tianjitai.sqlite`（及 `-wal` / `-shm` 文件），重新启动即可。
 
 ---
 

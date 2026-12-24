@@ -1,5 +1,5 @@
-import { VoteSchema } from '@tianji/shared'
-import { getDb, votes, eq } from '@tianji/db'
+import { VoteSchema } from '@tianjitai/shared'
+import { getDb, votes, eq } from '@tianjitai/db'
 import { buildReadingDetail, getOwnedReading } from '../../../utils/readings'
 import { apiFail, apiOk, readJsonBody, voterKeyOf } from '../../../utils/response'
 import { newId } from '../../../utils/crypto'

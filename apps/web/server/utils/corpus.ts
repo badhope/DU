@@ -2,14 +2,14 @@ import { existsSync } from 'node:fs'
 import { readFile } from 'node:fs/promises'
 import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { setCorpusReader } from '@tianji/core'
+import { setCorpusReader } from '@tianjitai/core'
 
 let installed = false
 let cachedRoot: string | null = null
 
 function findPublicRoot(): string {
   const candidates: string[] = []
-  if (process.env.TIANJI_PUBLIC_DIR) candidates.push(resolve(process.env.TIANJI_PUBLIC_DIR))
+  if (process.env.TIANJITAI_PUBLIC_DIR) candidates.push(resolve(process.env.TIANJITAI_PUBLIC_DIR))
 
   // 从 cwd 与当前模块位置分别向上找，覆盖 dev / workspace / .output 三种启动方式
   const starts = [process.cwd()]
@@ -34,7 +34,7 @@ function findPublicRoot(): string {
   for (const candidate of candidates) {
     if (existsSync(join(candidate, 'corpus', 'manifest.json'))) return candidate
   }
-  throw new Error('找不到古籍语料目录：请确认 apps/web/public/corpus 存在，或设置 TIANJI_PUBLIC_DIR')
+  throw new Error('找不到古籍语料目录：请确认 apps/web/public/corpus 存在，或设置 TIANJITAI_PUBLIC_DIR')
 }
 
 export function getPublicRoot(): string {
@@ -42,7 +42,7 @@ export function getPublicRoot(): string {
   return cachedRoot
 }
 
-/** Nitro 启动时调用一次：让 @tianji/core 的检索、章节阅读走服务端文件读取 */
+/** Nitro 启动时调用一次：让 @tianjitai/core 的检索、章节阅读走服务端文件读取 */
 export function installCorpusReader(): void {
   if (installed) return
   const root = getPublicRoot()

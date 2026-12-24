@@ -1,4 +1,4 @@
-import { getDb, sql, readings, safetyEvents, auditLogs, usageEvents, eq, desc } from '@tianji/db'
+import { getDb, sql, readings, safetyEvents, auditLogs, usageEvents, eq, desc } from '@tianjitai/db'
 import { requireAdmin } from '../../utils/auth'
 import { apiOk } from '../../utils/response'
 import { platformStats } from '../../utils/stats'

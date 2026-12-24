@@ -1,17 +1,17 @@
 import { betterAuth } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { fromNodeHeaders } from 'better-auth/node'
-import { getDb, schema } from '@tianji/db'
+import { getDb, schema } from '@tianjitai/db'
 import type { H3Event } from 'h3'
 
-const DEV_SECRET = 'tianji-local-dev-auth-secret-change-me-in-production-32'
+const DEV_SECRET = 'tianjitai-local-dev-auth-secret-change-me-in-production-32'
 
 function resolveSecret(): string {
-  return process.env.BETTER_AUTH_SECRET || process.env.TIANJI_AUTH_SECRET || DEV_SECRET
+  return process.env.BETTER_AUTH_SECRET || process.env.TIANJITAI_AUTH_SECRET || DEV_SECRET
 }
 
 function adminEmails(): string[] {
-  return (process.env.TIANJI_ADMIN_EMAILS || process.env.TIANJI_ADMIN_EMAIL || '')
+  return (process.env.TIANJITAI_ADMIN_EMAILS || process.env.TIANJITAI_ADMIN_EMAIL || '')
     .split(',')
     .map((email) => email.trim().toLowerCase())
     .filter(Boolean)
@@ -50,7 +50,7 @@ export const auth = betterAuth({
     updateAge: 60 * 60 * 24,
   },
   advanced: {
-    cookiePrefix: 'tianji',
+    cookiePrefix: 'tianjitai',
   },
 })
 

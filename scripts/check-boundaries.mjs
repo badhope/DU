@@ -56,12 +56,12 @@ async function main() {
   const appDir = resolve(root, 'apps/web/app')
   const appFiles = (await walk(appDir)).filter((file) => ['.vue', '.ts'].includes(extname(file)))
   const FORBIDDEN_CLIENT = [
-    { pattern: /from\s+['"]@tianji\/db['"]/, label: '导入数据库包 @tianji/db' },
+    { pattern: /from\s+['"]@tianjitai\/db['"]/, label: '导入数据库包 @tianjitai/db' },
     { pattern: /from\s+['"]better-sqlite3['"]/, label: '导入 better-sqlite3' },
     { pattern: /from\s+['"]drizzle-orm/, label: '导入 drizzle-orm' },
     { pattern: /from\s+['"]node:(fs|fs\/promises|crypto|child_process)['"]/, label: '导入 Node 文件/加密/子进程模块' },
     { pattern: /from\s+['"][^'"]*\/server\/utils\//, label: '直接导入服务端 utils' },
-    { pattern: /from\s+['"]@tianji\/agent['"]/, label: '前端直接导入会诊模块' },
+    { pattern: /from\s+['"]@tianjitai\/agent['"]/, label: '前端直接导入会诊模块' },
   ]
   for (const file of appFiles) {
     const rel = relative(root, file)
@@ -164,7 +164,7 @@ async function main() {
     if (!['.ts', '.js', '.mjs'].includes(extname(file))) continue
     const rel = relative(root, file)
     const text = await readFile(file, 'utf8')
-    if (/@tianji\/db|better-sqlite3|drizzle-orm|apps\/web\/server/.test(text)) {
+    if (/@tianjitai\/db|better-sqlite3|drizzle-orm|apps\/web\/server/.test(text)) {
       errors.push(`${rel}: Agent 模块必须保持可独立替换，不得依赖平台数据库或 Web 内部代码`)
     }
   }

@@ -1,4 +1,4 @@
-import { ReadingCreateSchema } from '@tianji/shared'
+import { ReadingCreateSchema } from '@tianjitai/shared'
 import { apiFail, apiOk, readJsonBody } from '../../utils/response'
 import { createReading } from '../../utils/readings'
 

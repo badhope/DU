@@ -12,7 +12,7 @@ import {
 
 describe('平台服务端加密工具', () => {
   beforeEach(() => {
-    process.env.TIANJI_ENCRYPTION_KEY = 'unit-test-encryption-key-for-tianji'
+    process.env.TIANJITAI_ENCRYPTION_KEY = 'unit-test-encryption-key-for-tianjitai'
   })
 
   it('AES-256-GCM 加解密可逆且每次密文不同', () => {

@@ -195,7 +195,7 @@ const bookSeals = ['三', '滴', '紫', '梅']
         <StarMansionRibbon />
         <div class="home-hero-grid">
           <div class="home-hero-copy">
-            <p class="home-kicker"><TianjiIcon name="spark" /> 传统文化 · 自省工具</p>
+            <p class="home-kicker"><TianjitaiIcon name="spark" /> 传统文化 · 自省工具</p>
             <h1 class="home-title">
               先算<em>事实</em>，<br />
               再谈<span class="brush">选择</span>。
@@ -242,9 +242,9 @@ const bookSeals = ['三', '滴', '紫', '梅']
             </div>
 
             <div class="home-trust-row">
-              <span><TianjiIcon name="clock" /> 约 30 秒</span>
-              <span><TianjiIcon name="lock" /> 无需注册</span>
-              <span><TianjiIcon name="user" /> 出生信息可选</span>
+              <span><TianjitaiIcon name="clock" /> 约 30 秒</span>
+              <span><TianjitaiIcon name="lock" /> 无需注册</span>
+              <span><TianjitaiIcon name="user" /> 出生信息可选</span>
             </div>
           </div>
 
@@ -256,21 +256,21 @@ const bookSeals = ['三', '滴', '紫', '梅']
             </div>
 
             <div class="floating-note note-a">
-              <span class="floating-note-icon"><TianjiIcon name="compass" /></span>
+              <span class="floating-note-icon"><TianjitaiIcon name="compass" /></span>
               <div>
                 <strong>排盘事实</strong>
                 <span>四柱 · 十二宫 · 卦象</span>
               </div>
             </div>
             <div class="floating-note note-b">
-              <span class="floating-note-icon jade"><TianjiIcon name="chat" /></span>
+              <span class="floating-note-icon jade"><TianjitaiIcon name="chat" /></span>
               <div>
                 <strong>两师会诊</strong>
                 <span>独立视角，不互相串词</span>
               </div>
             </div>
             <div class="floating-note note-c">
-              <span class="floating-note-icon gold"><TianjiIcon name="book" /></span>
+              <span class="floating-note-icon gold"><TianjitaiIcon name="book" /></span>
               <div>
                 <strong>古籍可查</strong>
                 <span>每条引文回到原文</span>
@@ -325,18 +325,18 @@ const bookSeals = ['三', '滴', '紫', '梅']
               <strong>{{ step.label }}</strong>
               <span>{{ step.sub }}</span>
             </span>
-            <TianjiIcon name="arrow" class="how-step-arrow" />
+            <TianjitaiIcon name="arrow" class="how-step-arrow" />
           </button>
         </div>
 
         <div class="how-stage" role="tabpanel">
           <div class="how-stage-inner">
             <div class="how-stage-copy">
-              <span class="stage-no"><TianjiIcon :name="currentStep.icon" /> 第 {{ activeStep + 1 }} 步 / {{ currentStep.no }}</span>
+              <span class="stage-no"><TianjitaiIcon :name="currentStep.icon" /> 第 {{ activeStep + 1 }} 步 / {{ currentStep.no }}</span>
               <h3>{{ currentStep.title }}</h3>
               <p>{{ currentStep.text }}</p>
               <div class="how-points">
-                <span v-for="point in currentStep.points" :key="point"><TianjiIcon name="check" /> {{ point }}</span>
+                <span v-for="point in currentStep.points" :key="point"><TianjitaiIcon name="check" /> {{ point }}</span>
               </div>
             </div>
 
@@ -387,7 +387,7 @@ const bookSeals = ['三', '滴', '紫', '梅']
                 <p>日主得月令之助，宜守其常；动则有变，变则须观其所往。</p>
                 <footer>
                   <span>《滴天髓》 · 卷一</span>
-                  <span class="verified-badge"><TianjiIcon name="check" /> 已回到原文</span>
+                  <span class="verified-badge"><TianjitaiIcon name="check" /> 已回到原文</span>
                 </footer>
               </div>
             </div>
@@ -484,7 +484,7 @@ const bookSeals = ['三', '滴', '紫', '梅']
                 <g v-for="(col, i) in baziStems" :key="col.label">
                   <rect class="art-cell" :x="18 + i * 62" y="24" width="48" height="72" rx="12" />
                   <text :x="42 + i * 62" y="40" text-anchor="middle" font-size="10" class="art-label">{{ col.label }}</text>
-                  <text :x="42 + i * 62" y="70" text-anchor="middle" font-size="30" font-family="'Tianji Kai', serif" class="art-glyph">{{ col.value }}</text>
+                  <text :x="42 + i * 62" y="70" text-anchor="middle" font-size="30" font-family="'Tianjitai Kai', serif" class="art-glyph">{{ col.value }}</text>
                   <text :x="42 + i * 62" y="88" text-anchor="middle" font-size="10" class="art-accent">{{ col.element }}</text>
                 </g>
               </svg>
@@ -492,7 +492,7 @@ const bookSeals = ['三', '滴', '紫', '梅']
               <svg v-else-if="item.art === 'ziwei'" viewBox="0 0 280 120">
                 <g v-for="(palace, i) in ziweiPalaces" :key="palace">
                   <rect class="art-cell" :x="12 + (i % 4) * 64" :y="10 + Math.floor(i / 4) * 34" width="54" height="26" rx="8" />
-                  <text :x="39 + (i % 4) * 64" :y="27 + Math.floor(i / 4) * 34" text-anchor="middle" font-size="12" font-family="'Tianji Kai', serif" class="art-glyph-soft">{{ palace }}</text>
+                  <text :x="39 + (i % 4) * 64" :y="27 + Math.floor(i / 4) * 34" text-anchor="middle" font-size="12" font-family="'Tianjitai Kai', serif" class="art-glyph-soft">{{ palace }}</text>
                 </g>
               </svg>
               <!-- 梅花：卦象 -->
@@ -521,7 +521,7 @@ const bookSeals = ['三', '滴', '紫', '梅']
               <summary>它到底看什么</summary>
               <p>{{ item.detail }}</p>
             </details>
-            <NuxtLink :to="item.link" class="system-link">{{ item.cta }} <TianjiIcon name="arrow" /></NuxtLink>
+            <NuxtLink :to="item.link" class="system-link">{{ item.cta }} <TianjitaiIcon name="arrow" /></NuxtLink>
           </article>
         </div>
       </div>
@@ -609,7 +609,7 @@ const bookSeals = ['三', '滴', '紫', '梅']
                 </div>
               </NuxtLink>
             </div>
-            <p class="library-foot"><TianjiIcon name="search" /> 全部公版原文，支持繁简归一与去标点检索。</p>
+            <p class="library-foot"><TianjitaiIcon name="search" /> 全部公版原文，支持繁简归一与去标点检索。</p>
           </div>
 
           <div class="home-articles-card">
@@ -627,7 +627,7 @@ const bookSeals = ['三', '滴', '紫', '梅']
                   <strong>{{ item.title }}</strong>
                   <span>{{ item.category }} · {{ item.readMinutes }} 分钟</span>
                 </div>
-                <TianjiIcon name="arrow" />
+                <TianjitaiIcon name="arrow" />
               </NuxtLink>
             </div>
           </div>
@@ -647,19 +647,19 @@ const bookSeals = ['三', '滴', '紫', '梅']
           </div>
           <div class="boundary-list">
             <div class="boundary-item">
-              <strong><TianjiIcon name="shield" /> 自伤与他伤</strong>
+              <strong><TianjitaiIcon name="shield" /> 自伤与他伤</strong>
               <span>停止生成，提供 12356 心理援助热线与 110 / 120 指引。</span>
             </div>
             <div class="boundary-item">
-              <strong><TianjiIcon name="heart" /> 医疗决策</strong>
+              <strong><TianjitaiIcon name="heart" /> 医疗决策</strong>
               <span>不参与诊断与用药；只谈作息、压力与陪伴。</span>
             </div>
             <div class="boundary-item">
-              <strong><TianjiIcon name="scale" /> 法律与投资</strong>
+              <strong><TianjitaiIcon name="scale" /> 法律与投资</strong>
               <span>不替律师与持牌机构判断；只梳理时间与风险。</span>
             </div>
             <div class="boundary-item">
-              <strong><TianjiIcon name="user" /> 未成年人</strong>
+              <strong><TianjitaiIcon name="user" /> 未成年人</strong>
               <span>未满 18 岁不单独排盘，建议与信任的成年人一起阅读。</span>
             </div>
           </div>

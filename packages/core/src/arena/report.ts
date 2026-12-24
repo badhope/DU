@@ -132,7 +132,7 @@ export function renderMatchReport(match: BlindMatch): string {
 <body>
 <div class="wrap">
 <header>
-  <p class="kicker">TIANJI / READING REPORT</p>
+  <p class="kicker">TIANJITAI / READING REPORT</p>
   <h1>天机台 · 读取报告</h1>
   <p class="sub">${escapeHtml(match.request.question)}</p>
   <div class="meta">
@@ -184,7 +184,7 @@ export function renderLedgerReport(claims: Claim[]): string {
 <body>
 <div class="wrap">
 <header>
-  <p class="kicker">TIANJI / CLAIM LEDGER</p>
+  <p class="kicker">TIANJITAI / CLAIM LEDGER</p>
   <h1>天机台 · 应验簿</h1>
   <p class="sub">共 ${sorted.length} 条断言 · 待回填 ${pending} · 已判定 ${resolved}${resolved ? ` · 其中应验 ${hit}` : ''}</p>
 </header>

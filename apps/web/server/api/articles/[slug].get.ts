@@ -1,4 +1,4 @@
-import { getDb, articles, eq, and, ne, asc } from '@tianji/db'
+import { getDb, articles, eq, and, ne, asc } from '@tianjitai/db'
 import { seedArticlesIfNeeded } from '../../utils/articles'
 import { apiFail, apiOk } from '../../utils/response'
 

@@ -103,12 +103,12 @@
 </template>
 
 <script setup lang="ts">
-export type TianjiIconName =
+export type TianjitaiIconName =
   | 'sun' | 'moon' | 'compass' | 'chat' | 'book' | 'shield' | 'spark' | 'arrow'
   | 'check' | 'clock' | 'lock' | 'layers' | 'chart' | 'mountain' | 'leaf'
   | 'flame' | 'orbit' | 'scale' | 'heart' | 'pen' | 'search' | 'user' | 'seed'
 
-withDefaults(defineProps<{ name?: TianjiIconName }>(), { name: 'spark' })
+withDefaults(defineProps<{ name?: TianjitaiIconName }>(), { name: 'spark' })
 </script>
 
 <style scoped>

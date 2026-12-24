@@ -24,9 +24,9 @@ export default defineNuxtConfig({
       ],
       script: [
         {
-          key: 'tianji-theme-init',
+          key: 'tianjitai-theme-init',
           innerHTML:
-            "(function(){var d=document.documentElement;var t='light';try{t=localStorage.getItem('tianji-theme')==='dark'?'dark':'light'}catch(e){}d.dataset.theme=t;var l=document.getElementById('theme-dark');if(l&&t==='dark'){l.media='all';}})();",
+            "(function(){var d=document.documentElement;var t='light';try{t=localStorage.getItem('tianjitai-theme')==='dark'?'dark':'light'}catch(e){}d.dataset.theme=t;var l=document.getElementById('theme-dark');if(l&&t==='dark'){l.media='all';}})();",
         },
       ],
     },
@@ -43,7 +43,7 @@ export default defineNuxtConfig({
   },
   vite: {
     optimizeDeps: {
-      exclude: ['@tianji/core', '@tianji/shared', '@tianji/db'],
+      exclude: ['@tianjitai/core', '@tianjitai/shared', '@tianjitai/db'],
     },
   },
   nitro: {

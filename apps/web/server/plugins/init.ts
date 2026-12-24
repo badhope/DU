@@ -19,12 +19,12 @@ export default defineNitroPlugin((nitroApp) => {
   if (
     process.env.NODE_ENV === 'production' &&
     !process.env.BETTER_AUTH_SECRET &&
-    !process.env.TIANJI_AUTH_SECRET
+    !process.env.TIANJITAI_AUTH_SECRET
   ) {
     console.warn('[天机台] 警告：生产环境未设置 BETTER_AUTH_SECRET，请立即配置强随机密钥。')
   }
-  if (process.env.NODE_ENV === 'production' && !process.env.TIANJI_ENCRYPTION_KEY) {
-    console.warn('[天机台] 警告：生产环境未设置 TIANJI_ENCRYPTION_KEY，出生信息与报告仍在使用开发默认密钥。')
+  if (process.env.NODE_ENV === 'production' && !process.env.TIANJITAI_ENCRYPTION_KEY) {
+    console.warn('[天机台] 警告：生产环境未设置 TIANJITAI_ENCRYPTION_KEY，出生信息与报告仍在使用开发默认密钥。')
   }
 
   nitroApp.hooks.hook('error', (error) => {

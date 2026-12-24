@@ -1,5 +1,5 @@
-import { eq } from '@tianji/db'
-import { getDb, articles as articlesTable } from '@tianji/db'
+import { eq } from '@tianjitai/db'
+import { getDb, articles as articlesTable } from '@tianjitai/db'
 
 export interface SeedArticle {
   slug: string

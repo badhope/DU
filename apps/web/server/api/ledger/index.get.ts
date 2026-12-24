@@ -1,5 +1,5 @@
-import { getDb, claims, readings, eq, or, asc } from '@tianji/db'
-import { masterById } from '@tianji/core'
+import { getDb, claims, readings, eq, or, asc } from '@tianjitai/db'
+import { masterById } from '@tianjitai/core'
 import { getSessionUser } from '../../utils/auth'
 import { apiOk, voterKeyOf } from '../../utils/response'
 

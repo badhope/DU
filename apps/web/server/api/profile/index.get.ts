@@ -1,4 +1,4 @@
-import { getDb, profiles, eq } from '@tianji/db'
+import { getDb, profiles, eq } from '@tianjitai/db'
 import { requireUser } from '../../utils/auth'
 import { decryptJson } from '../../utils/crypto'
 import { apiOk } from '../../utils/response'
