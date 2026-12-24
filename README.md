@@ -2,6 +2,14 @@
 
 > 先算事实，再谈选择。
 
+[![CI](https://github.com/badhope/DU/actions/workflows/ci.yml/badge.svg)](https://github.com/badhope/DU/actions/workflows/ci.yml)
+[![Version](https://img.shields.io/badge/version-0.0.2-c0392b)](https://github.com/badhope/DU/releases/tag/v0.0.2)
+[![License](https://img.shields.io/badge/license-MIT-2c6e49)](LICENSE)
+[![Nuxt](https://img.shields.io/badge/Nuxt-4.x-00DC82)](https://nuxt.com)
+[![Mastra](https://img.shields.io/badge/Agent-Mastra-111827)](https://mastra.ai)
+
+**在线体验：** <https://tianji.83.229.127.54.sslip.io> · **当前版本：** `0.0.2` · **运行环境：** Node.js ≥ 22.5
+
 天机台是一个**独立 Web 平台**，不是社交软件里的机器人插件，也不只是一个 AI 聊天壳。它以传统文化研究为底座：
 
 - 用确定性程序排 **子平八字、紫微斗数、梅花易数**，盘面事实由本地内核计算；
@@ -10,7 +18,20 @@
 - 收录 **12 部公版古籍全文（约 187 万字）**，支持繁简归一检索与章节阅读；
 - AI 会诊（Mastra）只是**可替换模块**（`apps/agent`），未配置模型密钥时全站使用本地规则照常运行。
 
-当前版本：`0.0.2`。仓库只保留天机台新平台代码，旧 DU 实现已移除。
+当前版本：`0.0.2`。仓库只保留天机台新平台代码，旧 DU 实现、旧静态站和旧发布均已移除。
+
+---
+
+## 在线实例
+
+线上已经部署完整的新平台，任何设备都可以直接访问：
+
+- 站点：<https://tianji.83.229.127.54.sslip.io>
+- 链路：Nginx（HTTPS）→ `apps/web`（`127.0.0.1:3200`）→ `apps/agent`（`127.0.0.1:3201`）
+- 进程：systemd 托管 `tianji-web` / `tianji-agent`，异常自动重启并开机自启
+- 数据：SQLite `/opt/tianji/data/tianji.sqlite`，生产库不保留测试账号和测试报告
+- 模型：Mastra 接入 OpenAI 兼容网关（当前 `deepseek-v4.1-flash-CH`），不可用时自动回退本地规则
+- 健康检查：Web `/api/health`，Agent `/health`
 
 ---
 
@@ -92,6 +113,24 @@ node apps/agent/dist/server.mjs
 ```
 
 `apps/web` 默认读取仓库根 `.env`；也可由进程管理器（systemd / pm2 / Docker）注入环境变量。数据库与语料路径均可通过 `TIANJI_DB_PATH`、`TIANJI_PUBLIC_DIR` 覆盖。
+
+### 用 systemd + Nginx 部署
+
+仓库的 `deploy/` 目录提供与线上实例一致的部署模板：
+
+- `deploy/systemd/tianji-web.service`、`deploy/systemd/tianji-agent.service`：Web 与 Agent 的守护进程配置；
+- `deploy/nginx/tianji.conf.example`：HTTPS 反向代理模板（把 `__DOMAIN__` 替换为实际域名）；
+- `deploy/tianji.env.example`：生产环境变量模板，密钥字段只留占位符。
+
+部署要点：
+
+1. 在服务器上准备 Node.js 22 运行时，把仓库构建产物放到 `/opt/tianji/app`；
+2. 生产环境变量放到 `/opt/tianji/config/tianji.env`，权限设为 `600`，不要提交到 Git；
+3. 用 systemd 启动 `tianji-web`（`127.0.0.1:3200`）与 `tianji-agent`（`127.0.0.1:3201`），两者都不直接暴露公网；
+4. Nginx 负责 80 → 443 跳转、TLS 证书与反代，证书用 certbot 申请并自动续期；
+5. 上线后检查 `/api/health`、`/health`、首页与一次完整的问事 / 注册 / AI 会诊流程。
+
+详细设计见 [`docs/PLATFORM.md`](./docs/PLATFORM.md)。
 
 ---
 
@@ -192,3 +231,13 @@ npm run promote-admin -w @tianji/db -- you@example.com
 - 安全事件只记等级、分类与哈希，不存问题原文。
 - 平台不承诺“必应验”“100% 准确”，不提供医疗诊断、法律意见、投资建议；涉及自伤 / 他伤的问题直接阻断并给出求助渠道（12356 等）。
 - 所有术数内容仅供传统文化研究、阅读与个人反思，不能预测未来，也不替代专业意见。
+
+---
+
+## 相关文档
+
+- [平台设计文档](./docs/PLATFORM.md)
+- [环境变量示例](./.env.example)
+- [部署模板（systemd / Nginx）](./deploy/)
+- [CI 工作流](./.github/workflows/ci.yml)
+- [版本发布](https://github.com/badhope/DU/releases)

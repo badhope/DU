@@ -2,6 +2,16 @@
   "name": "@tianji/web",
   "version": "0.0.2",
   "private": true,
+  "description": "天机台 Nuxt 4 全栈 Web 端：SSR 页面、Nitro API、Better Auth 账号与本地典籍检索",
+  "keywords": [
+    "tianji",
+    "nuxt",
+    "vue3",
+    "ssr",
+    "better-auth",
+    "sqlite",
+    "chinese-metaphysics"
+  ],
   "type": "module",
   "scripts": {
     "dev": "nuxt dev --host 127.0.0.1 --port 3000",

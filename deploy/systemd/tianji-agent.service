@@ -1,0 +1,20 @@
+[Unit]
+Description=Tianji AI Agent
+After=network.target
+
+[Service]
+Type=simple
+User=tianji
+Group=tianji
+WorkingDirectory=/opt/tianji/app
+EnvironmentFile=/opt/tianji/config/tianji.env
+ExecStart=/opt/tianji/runtime/bin/node /opt/tianji/app/apps/agent/dist/server.mjs
+Restart=always
+RestartSec=3
+StandardOutput=append:/opt/tianji/logs/agent.log
+StandardError=append:/opt/tianji/logs/agent.log
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
