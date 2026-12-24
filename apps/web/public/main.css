@@ -1556,6 +1556,12 @@ ol {
   flex-wrap: wrap;
 }
 
+.reading-share-hint {
+  margin: 10px 0 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+
 .report-section {
   padding: 38px 0;
   border-bottom: 1px solid var(--line-soft);

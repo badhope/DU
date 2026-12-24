@@ -11,6 +11,7 @@ import {
   VoteSchema,
 } from '../../../packages/shared/src/index'
 import { ORACLE_SIGNS, analyzeOracleQuestion, drawOracle } from '../server/utils/oracle'
+import { sanitizeSharedMatch } from '../server/utils/readings'
 
 describe('平台服务端加密工具', () => {
   beforeEach(() => {
@@ -209,5 +210,101 @@ describe('摇签 · 问题意图与回响', () => {
       seen.add(result.sign.no)
     }
     expect(seen.size).toBeGreaterThanOrEqual(3)
+  })
+})
+
+
+describe('只读分享脱敏', () => {
+  it('移除出生日期与时刻，保留四柱与卦象等可公开盘面', () => {
+    const match = {
+      id: 'match-test',
+      createdAt: 1,
+      masterIds: ['ziping', 'ziwei'],
+      request: {
+        question: '下个月换工作要注意什么？',
+        domain: 'career',
+        askedAt: 1,
+        birth: { date: '1995-08-16', time: '14:30', gender: 'female', longitude: 116.6 },
+      },
+      answers: [
+        {
+          id: 'a',
+          masterId: 'ziping',
+          mode: 'local',
+          text: '## 盘\n盘面事实：乙亥 · 甲申 · 己卯 · 辛未，日主己土\n- 公历：1995-08-16\n- 出生时间：14:30\n- 真太阳时：1995-08-16 14:00（-28 分钟）\n- 四柱：年柱乙亥、月柱甲申、日柱己卯、时柱辛未\n## 断\n- 断语正常保留',
+          sections: [
+            {
+              key: 'pan',
+              title: '盘面事实',
+              lines: [
+                '盘面事实：乙亥 · 甲申 · 己卯 · 辛未，日主己土',
+                '- 公历：1995-08-16',
+                '- 出生时间：14:30',
+                '- 真太阳时：1995-08-16 14:00（-28 分钟）',
+                '- 四柱：年柱乙亥、月柱甲申、日柱己卯、时柱辛未',
+              ],
+            },
+          ],
+          citations: [],
+          claims: [],
+          statementIds: [],
+          generatedAt: 1,
+          facts: [
+            {
+              kind: 'bazi',
+              title: '子平四柱事实层',
+              summary: '乙亥 · 甲申 · 己卯 · 辛未，日主己土',
+              fields: {
+                date: '1995-08-16',
+                time: '14:30',
+                trueSolarTime: '1995-08-16 14:00（-28 分钟）',
+                dayMaster: '己',
+                pillars: ['年乙亥', '月甲申', '日己卯', '时辛未'],
+              },
+            },
+            {
+              kind: 'ziwei',
+              title: '紫微斗数事实层',
+              summary: '土五局，命宫在子，12 宫',
+              fields: {
+                solarDate: '1995-08-16',
+                lunarDate: '一九九五年七月廿一',
+                fourPillars: '乙亥 甲申 己卯 辛未',
+                soul: '子',
+              },
+            },
+          ],
+        },
+      ],
+      vote: 'a',
+      votedAt: 1,
+    } as unknown as Parameters<typeof sanitizeSharedMatch>[0]
+    match.answers = [match.answers[0]!, match.answers[0]!]
+
+    const shared = sanitizeSharedMatch(match)
+    expect('birth' in shared.request).toBe(false)
+    expect('vote' in shared).toBe(false)
+    expect('votedAt' in shared).toBe(false)
+    const bazi = shared.answers[0]!.facts[0]!
+    expect(bazi.fields).not.toHaveProperty('date')
+    expect(bazi.fields).not.toHaveProperty('time')
+    expect(bazi.fields).not.toHaveProperty('trueSolarTime')
+    expect(bazi.fields.dayMaster).toBe('己')
+    expect(bazi.fields.pillars).toEqual(['年乙亥', '月甲申', '日己卯', '时辛未'])
+    expect(bazi.summary).toContain('乙亥')
+    const answer = shared.answers[0]!
+    expect(answer.text).not.toContain('1995-08-16')
+    expect(answer.text).not.toContain('14:30')
+    expect(answer.text).not.toContain('公历')
+    expect(answer.text).toContain('断语正常保留')
+    expect(answer.text).toContain('年柱乙亥')
+    expect(answer.sections[0]!.lines).toEqual([
+      '盘面事实：乙亥 · 甲申 · 己卯 · 辛未，日主己土',
+      '- 四柱：年柱乙亥、月柱甲申、日柱己卯、时柱辛未',
+    ])
+    const ziwei = shared.answers[0]!.facts[1]!
+    expect(ziwei.fields).not.toHaveProperty('solarDate')
+    expect(ziwei.fields).not.toHaveProperty('lunarDate')
+    expect(ziwei.fields.fourPillars).toBe('乙亥 甲申 己卯 辛未')
   })
 })

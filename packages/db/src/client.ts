@@ -86,6 +86,12 @@ CREATE INDEX IF NOT EXISTS "readings_visitor_idx" ON "readings" ("visitor_id", "
 CREATE INDEX IF NOT EXISTS "readings_user_idx" ON "readings" ("user_id", "created_at");
 CREATE INDEX IF NOT EXISTS "readings_created_idx" ON "readings" ("created_at");
 
+CREATE TABLE IF NOT EXISTS "reading_shares" (
+  "token" text PRIMARY KEY NOT NULL,
+  "reading_id" text NOT NULL UNIQUE REFERENCES "readings"("id") ON DELETE cascade,
+  "created_at" integer NOT NULL
+);
+
 CREATE TABLE IF NOT EXISTS "claims" (
   "id" text PRIMARY KEY NOT NULL,
   "reading_id" text NOT NULL REFERENCES "readings"("id") ON DELETE cascade,

@@ -1,7 +1,10 @@
 <script setup lang="ts">
 useHead({
   title: '我的 · 档案与问事记录',
-  meta: [{ name: 'description', content: '个人中心：查看问事报告、应验回填进度、加密保存的出生档案与已存盘面。' }],
+  meta: [
+    { name: 'robots', content: 'noindex, nofollow' },
+    { name: 'description', content: '个人中心：查看问事报告、应验回填进度、加密保存的出生档案与已存盘面。' },
+  ],
 })
 
 interface MeStats {

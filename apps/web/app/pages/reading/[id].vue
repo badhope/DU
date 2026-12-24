@@ -62,6 +62,8 @@ interface DetailView {
   claims: ClaimView[]
   vote: { choice: 'a' | 'b' | 'draw' | null; counts: { a: number; b: number; draw: number } }
   owner: boolean
+  canShare: boolean
+  share: { token: string; path: string } | null
 }
 
 const route = useRoute()
@@ -131,13 +133,48 @@ const allCitations = computed(() => {
 })
 
 const copied = ref(false)
-async function copyLink() {
+const sharing = ref(false)
+const shareError = ref('')
+async function copyShareLink() {
+  if (!detail.value || sharing.value) return
+  sharing.value = true
+  shareError.value = ''
   try {
-    await navigator.clipboard.writeText(window.location.href)
-    copied.value = true
-    setTimeout(() => (copied.value = false), 1800)
-  } catch {
+    let path = detail.value.share?.path
+    if (!path) {
+      const payload = await $fetch<{ ok: boolean; data: { token: string; path: string } }>(`/api/readings/${id}/share`, {
+        method: 'POST',
+      })
+      detail.value.share = { token: payload.data.token, path: payload.data.path }
+      path = payload.data.path
+    }
+    const url = new URL(path, window.location.origin).href
+    try {
+      await navigator.clipboard.writeText(url)
+      copied.value = true
+      setTimeout(() => (copied.value = false), 1800)
+    } catch {
+      window.prompt('请复制这份只读分享链接', url)
+    }
+  } catch (error) {
+    shareError.value = errorMessage(error, '生成分享链接失败，请稍后再试')
+  } finally {
+    sharing.value = false
+  }
+}
+
+async function revokeShare() {
+  if (!detail.value || sharing.value) return
+  sharing.value = true
+  shareError.value = ''
+  try {
+    await $fetch(`/api/readings/${id}/share`, { method: 'DELETE' })
+    detail.value.share = null
     copied.value = false
+  } catch (error) {
+    shareError.value = errorMessage(error, '停止分享失败，请稍后再试')
+  } finally {
+    sharing.value = false
   }
 }
 
@@ -252,10 +289,19 @@ function formatAgentNote(note: string) {
           <span v-else>未提供生辰，仅按提问时刻起梅花卦</span>
         </div>
         <div class="reading-actions no-print" style="margin-top: 18px">
-          <button type="button" class="btn btn-outline btn-sm" @click="copyLink">{{ copied ? '链接已复制' : '复制分享链接' }}</button>
+          <button v-if="detail.canShare" type="button" class="btn btn-outline btn-sm" :disabled="sharing" @click="copyShareLink">
+            {{ copied ? '只读链接已复制' : detail.share ? '复制只读链接' : '生成只读分享' }}
+          </button>
+          <button v-if="detail.canShare && detail.share" type="button" class="btn btn-ghost btn-sm" :disabled="sharing" @click="revokeShare">
+            停止分享
+          </button>
           <button type="button" class="btn btn-outline btn-sm" @click="printReport">打印 / 存为 PDF</button>
           <NuxtLink to="/divine" class="btn btn-outline btn-sm">再问一件事</NuxtLink>
         </div>
+        <p v-if="detail.canShare" class="reading-share-hint no-print">
+          只读链接可发给他人查看；出生日期与时刻不会出现在分享页，撤销后旧链接立即失效。
+        </p>
+        <div v-if="shareError" class="status-message error no-print" style="margin-top: 10px">{{ shareError }}</div>
       </header>
 
       <div v-if="notice" class="notice-box" style="margin-top: 24px">
