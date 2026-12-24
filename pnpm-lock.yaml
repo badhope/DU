@@ -12,8 +12,8 @@ importers:
         specifier: ^1.32.2
         version: 1.32.2(zod@4.6.7)
       iztro:
-        specifier: ^2.6.4
-        version: 2.6.4
+        specifier: ^2.7.1
+        version: 2.7.1(typescript@5.9.3)
       lunar-typescript:
         specifier: ^1.8.8
         version: 1.8.8
@@ -69,10 +69,6 @@ packages:
     resolution: {integrity: sha512-WJ7JBp/Q4+z/ImydtI7jS6NVco5++632ExBemSX+Ysb+G1lCwQ5BVo3SY+jGGOcZXI4ZccbZSUSJLNBW6eEpJg==}
     engines: {node: '>=6.0.0'}
     hasBin: true
-
-  '@babel/runtime@7.29.10':
-    resolution: {integrity: sha512-NpugTzbKgGrNe45Ui32cN8vCFFMxVtP/9rtfwv0nP5FRDAjvYBxJcLVpYA9mr1jxP6cnIT7x9LUzuDTbWYYNRA==}
-    engines: {node: '>=6.9.0'}
 
   '@babel/types@7.29.11':
     resolution: {integrity: sha512-WCsemW40Cpc6gouC1SrY6PBaZ+oLRlEVY9XBvZBI7il/HyUrb2nJ505wE1MHEFyDZNnrWDEuy4jL50WVHfTTSQ==}
@@ -774,8 +770,13 @@ packages:
     resolution: {integrity: sha512-4FbRdAX+bSdmo4AUFuS0WNiPz8NgFt+r8ThgNWmlrjQjt1Q7ZR9+zTlce2859x4KSXrwIsaeTqDoKQmtP8pLmQ==}
     engines: {node: '>= 0.8'}
 
-  i18next@23.16.8:
-    resolution: {integrity: sha512-06r/TitrM88Mg5FdUXAKL96dJMzgqLE5dv3ryBAra4KCwD9mJ4ndOTS95ZuymIGoE+2hzfdaMak2X11/es7ZWg==}
+  i18next@26.7.2:
+    resolution: {integrity: sha512-RsOY3BeaCDdkk52NeJSFAXELQ2rQXBO/tOub6L8ue2ICPfR/FRDWDOfEDg4xMPd1SqO5goVYQ6i72qWEUB/PPw==}
+    peerDependencies:
+      typescript: ^5 || ^6 || ^7
+    peerDependenciesMeta:
+      typescript:
+        optional: true
 
   iconv-lite@0.7.3:
     resolution: {integrity: sha512-IKXpvIzjnC9XTAUbVBcMfGS0EPaIXtW6v+zr+RRp+hqULEpo0owZax6wyRwPOJbWbzjYspQwusTsfVr0ifh4uQ==}
@@ -801,8 +802,8 @@ packages:
   isexe@2.0.0:
     resolution: {integrity: sha512-RHxMLp9lnKHGHRng9QFhRCMbYAcVpn69smSGcq3f36xjgVVWThj4qqLbTLlq7Ssj8B+fIQ1EuCEGI2lKsyQeIw==}
 
-  iztro@2.6.4:
-    resolution: {integrity: sha512-uXDjFVAc+4zwikgaPEqu1JkwvAYDUyLiOPzCgdPSMs3ykG0OvAo2WfZfGgmuPEYq41mqrlGFFlDj4uVIUbllTQ==}
+  iztro@2.7.1:
+    resolution: {integrity: sha512-VFVt+flARu7sA+yL0Uv+gkzVkuv1+EJIn3h6YxotIpBRaSPWJ0yYXiUCb7RS3xReIMCAY0AM1MLRFESar70u4A==}
 
   jose@6.2.15:
     resolution: {integrity: sha512-qdF6ewcZARtef63fJ9AKKZPgxw+t7USH6HLXYcD4CrdmSvDp79rpJSPFEKc90QBeGS63u1KQtN2MZQHC0yDIzA==}
@@ -825,8 +826,8 @@ packages:
     resolution: {integrity: sha512-U4N8FgzmWxc8k1VH8Kr6lQg18U7Fjvby6wXHVRX/ZZ7IwWbRMgrRbP0Wrb5q5NVinryp4SQampHKdvtecItxUg==}
     engines: {node: 20 || >=22}
 
-  lunar-lite@0.2.8:
-    resolution: {integrity: sha512-Y4tba4RaIFI0ikImJhgoEsyqtDE64lJIM3yFwRX01dbmagCDq7rNmpDQFrSFFy4WXeuywdRVFpIBoT1GGCEizw==}
+  lunar-lite@0.2.9:
+    resolution: {integrity: sha512-yBME4vIT3nohm3yLy0M7zT/yqMNexS3OW3ds1IE4kgcx2JKPO7jOVOC9MOPiAZeyG0XRY/DFI8OkMP3Ol2CAiw==}
 
   lunar-typescript@1.8.8:
     resolution: {integrity: sha512-KMLiurfeDz0Bto8JteflZJocrp4wyDAtYn5hNUaU8PZ3EfIg+JBCev2NlkFxfd9g26Q7T7LS9sQMCpoUKrO6Bw==}
@@ -1227,8 +1228,6 @@ snapshots:
   '@babel/parser@7.29.12':
     dependencies:
       '@babel/types': 7.29.11
-
-  '@babel/runtime@7.29.10': {}
 
   '@babel/types@7.29.11':
     dependencies:
@@ -1863,9 +1862,9 @@ snapshots:
       statuses: 2.0.2
       toidentifier: 1.0.1
 
-  i18next@23.16.8:
-    dependencies:
-      '@babel/runtime': 7.29.10
+  i18next@26.7.2(typescript@5.9.3):
+    optionalDependencies:
+      typescript: 5.9.3
 
   iconv-lite@0.7.3:
     dependencies:
@@ -1883,12 +1882,14 @@ snapshots:
 
   isexe@2.0.0: {}
 
-  iztro@2.6.4:
+  iztro@2.7.1(typescript@5.9.3):
     dependencies:
       dayjs: 1.11.23
-      i18next: 23.16.8
-      lunar-lite: 0.2.8
+      i18next: 26.7.2(typescript@5.9.3)
+      lunar-lite: 0.2.9
       lunar-typescript: 1.8.8
+    transitivePeerDependencies:
+      - typescript
 
   jose@6.2.15: {}
 
@@ -1908,7 +1909,7 @@ snapshots:
 
   lru-cache@11.5.3: {}
 
-  lunar-lite@0.2.8:
+  lunar-lite@0.2.9:
     dependencies:
       lunar-typescript: 1.8.8
 
