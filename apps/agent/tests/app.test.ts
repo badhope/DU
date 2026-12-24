@@ -7,7 +7,7 @@ describe('天机台 AI 会诊模块 HTTP 接口', () => {
     expect(res.status).toBe(200)
     const body = (await res.json()) as { ok: boolean; service: string; version: string; mode: string }
     expect(body.ok).toBe(true)
-    expect(body.service).toBe('tianji-agent')
+    expect(body.service).toBe('tianjitai-agent')
     expect(body.version).toBe('0.0.2')
     expect(['local', 'mastra']).toContain(body.mode)
   })

@@ -1,4 +1,4 @@
-import { getDb, user, desc, sql } from '@tianji/db'
+import { getDb, user, desc, sql } from '@tianjitai/db'
 import { requireAdmin } from '../../utils/auth'
 import { apiOk } from '../../utils/response'
 

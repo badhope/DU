@@ -1,5 +1,5 @@
-import { calculateZiwei } from '@tianji/core'
-import { ChartBaziSchema } from '@tianji/shared'
+import { calculateZiwei } from '@tianjitai/core'
+import { ChartBaziSchema } from '@tianjitai/shared'
 import { apiFail, apiOk, readJsonBody } from '../../utils/response'
 
 export default defineEventHandler(async (event) => {

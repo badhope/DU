@@ -23,7 +23,7 @@ const nav = [
         <span class="brand-seal">天</span>
         <span class="brand-text">
           <span class="brand-name">天机台</span>
-          <span class="brand-sub">TIANJI TOWER</span>
+          <span class="brand-sub">TIANJITAI</span>
         </span>
       </NuxtLink>
 
@@ -42,7 +42,7 @@ const nav = [
           :title="themeLabel"
           @click="toggle"
         >
-          <TianjiIcon :name="theme === 'dark' ? 'sun' : 'moon'" />
+          <TianjitaiIcon :name="theme === 'dark' ? 'sun' : 'moon'" />
         </button>
         <NuxtLink v-if="user" to="/me" class="user-pill" title="进入我的">
           <span class="user-avatar">{{ user.name.slice(0, 1) }}</span>

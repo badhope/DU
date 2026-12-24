@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "description": "天机台 Web 平台：传统文化研究、确定性术数内核与 AI 会诊",
-  "homepage": "https://tianji.83.229.127.54.sslip.io",
+  "homepage": "https://github.com/badhope/DU",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/badhope/DU.git"
@@ -13,7 +13,7 @@
     "url": "https://github.com/badhope/DU/issues"
   },
   "keywords": [
-    "tianji",
+    "tianjitai",
     "bazi",
     "ziwei",
     "meihua",
@@ -40,12 +40,12 @@
     "node": ">=22.5.0"
   },
   "scripts": {
-    "dev": "npm run dev -w @tianji/web",
-    "dev:agent": "npm run dev -w @tianji/agent",
-    "build": "npm run build -w @tianji/web && npm run build -w @tianji/agent",
-    "start": "npm run start -w @tianji/web",
-    "typecheck": "npm run typecheck -w @tianji/core && npm run typecheck -w @tianji/shared && npm run typecheck -w @tianji/db && npm run typecheck -w @tianji/agent && npm run typecheck -w @tianji/web",
-    "test": "npm run test -w @tianji/core && npm run test -w @tianji/web && npm run test -w @tianji/agent",
+    "dev": "npm run dev -w @tianjitai/web",
+    "dev:agent": "npm run dev -w @tianjitai/agent",
+    "build": "npm run build -w @tianjitai/web && npm run build -w @tianjitai/agent",
+    "start": "npm run start -w @tianjitai/web",
+    "typecheck": "npm run typecheck -w @tianjitai/core && npm run typecheck -w @tianjitai/shared && npm run typecheck -w @tianjitai/db && npm run typecheck -w @tianjitai/agent && npm run typecheck -w @tianjitai/web",
+    "test": "npm run test -w @tianjitai/core && npm run test -w @tianjitai/web && npm run test -w @tianjitai/agent",
     "check:content": "node scripts/check-content.mjs",
     "check:boundaries": "node scripts/check-boundaries.mjs",
     "check": "npm run typecheck && npm run check:boundaries && npm run test && npm run check:content && npm run build"

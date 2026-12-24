@@ -8,7 +8,7 @@ const stacks = [
   { label: '平台底座', value: 'Nuxt 4 全栈（Vue 3 + Nitro）', note: 'SSR 首屏、文件路由与一体化 API，不依赖独立后端服务即可部署' },
   { label: '数据层', value: 'SQLite + Drizzle ORM', note: '开箱即用；契约层可迁移至 PostgreSQL / libSQL' },
   { label: '账号体系', value: 'Better Auth', note: '邮箱密码、会话管理与角色字段，无需第三方登录' },
-  { label: '排盘内核', value: '@tianji/core 本地计算', note: '八字、紫微、梅花与历法/安全网关，纯确定性 TypeScript' },
+  { label: '排盘内核', value: '@tianjitai/core 本地计算', note: '八字、紫微、梅花与历法/安全网关，纯确定性 TypeScript' },
   { label: '会诊模块', value: 'Mastra Agent（可替换）', note: '可选服务；未配置模型密钥时使用本地规则回答，平台照常工作' },
   { label: '内容底座', value: '12 部公版古籍全文', note: '约 187 万字，支持繁简归一检索与章节引文回查' },
 ]

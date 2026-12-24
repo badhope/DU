@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { getDb, savedCharts, eq, and, desc } from '@tianji/db'
+import { getDb, savedCharts, eq, and, desc } from '@tianjitai/db'
 import { requireUser } from '../utils/auth'
 import { decryptJson, encryptJson, newId } from '../utils/crypto'
 import { apiFail, apiOk, readJsonBody } from '../utils/response'

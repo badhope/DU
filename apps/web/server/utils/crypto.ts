@@ -4,13 +4,13 @@ import { createCipheriv, createDecipheriv, createHash, randomBytes, timingSafeEq
  * 应用层字段加密。
  *
  * 出生信息、盘面与报告正文都是可识别到个人的敏感数据：数据库文件即使被拷走，
- * 也不应该直接读出内容。密钥来自 TIANJI_ENCRYPTION_KEY；本地开发允许回退到
+ * 也不应该直接读出内容。密钥来自 TIANJITAI_ENCRYPTION_KEY；本地开发允许回退到
  * BETTER_AUTH_SECRET 或显式开发默认值，并在启动日志里提示。
  */
-const DEV_FALLBACK = 'tianji-local-dev-encryption-key-change-me-in-production'
+const DEV_FALLBACK = 'tianjitai-local-dev-encryption-key-change-me-in-production'
 
 function keyBytes(): Buffer {
-  const source = process.env.TIANJI_ENCRYPTION_KEY || process.env.BETTER_AUTH_SECRET || DEV_FALLBACK
+  const source = process.env.TIANJITAI_ENCRYPTION_KEY || process.env.BETTER_AUTH_SECRET || DEV_FALLBACK
   return createHash('sha256').update(source).digest()
 }
 
@@ -40,7 +40,7 @@ export function decryptJson<T>(payload: string): T {
 
 /** 只用于统计/安全事件关联，不可逆，避免把邮箱或 IP 明文写进日志 */
 export function hashIdentity(value: string): string {
-  return createHash('sha256').update(`${value}|tianji`).digest('hex').slice(0, 32)
+  return createHash('sha256').update(`${value}|tianjitai`).digest('hex').slice(0, 32)
 }
 
 export function safeEqual(a: string, b: string): boolean {

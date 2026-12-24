@@ -4,7 +4,7 @@ import { existsSync, mkdirSync, readFileSync } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
 import { schema } from './schema'
 
-export type TianjiDb = BetterSQLite3Database<typeof schema>
+export type TianjitaiDb = BetterSQLite3Database<typeof schema>
 
 const DDL = `
 CREATE TABLE IF NOT EXISTS "user" (
@@ -176,14 +176,14 @@ CREATE INDEX IF NOT EXISTS "audit_created_idx" ON "audit_logs" ("created_at");
 
 /** 从当前目录向上寻找 monorepo 根，保证 dev / 构建 / 启动落在同一个数据库文件 */
 export function resolveDbPath(): string {
-  if (process.env.TIANJI_DB_PATH) return resolve(process.env.TIANJI_DB_PATH)
+  if (process.env.TIANJITAI_DB_PATH) return resolve(process.env.TIANJITAI_DB_PATH)
   let dir = process.cwd()
   for (let depth = 0; depth < 7; depth++) {
     const pkg = join(dir, 'package.json')
     if (existsSync(pkg)) {
       try {
         const parsed = JSON.parse(readFileSync(pkg, 'utf8')) as { name?: string }
-        if (parsed.name === 'tianjitai-platform') return join(dir, '.data', 'tianji.sqlite')
+        if (parsed.name === 'tianjitai-platform') return join(dir, '.data', 'tianjitai.sqlite')
       } catch {
         /* 忽略无权限或非 JSON 的 package.json */
       }
@@ -192,7 +192,7 @@ export function resolveDbPath(): string {
     if (parent === dir) break
     dir = parent
   }
-  return resolve(process.cwd(), '.data', 'tianji.sqlite')
+  return resolve(process.cwd(), '.data', 'tianjitai.sqlite')
 }
 
 export function applySchema(sqlite: Database.Database): void {
@@ -201,7 +201,7 @@ export function applySchema(sqlite: Database.Database): void {
   sqlite.exec(DDL)
 }
 
-export function createDb(path: string = resolveDbPath()): { db: TianjiDb; sqlite: Database.Database; path: string } {
+export function createDb(path: string = resolveDbPath()): { db: TianjitaiDb; sqlite: Database.Database; path: string } {
   if (path !== ':memory:') mkdirSync(dirname(path), { recursive: true })
   const sqlite = new Database(path)
   applySchema(sqlite)
@@ -209,9 +209,9 @@ export function createDb(path: string = resolveDbPath()): { db: TianjiDb; sqlite
   return { db, sqlite, path }
 }
 
-let singleton: { db: TianjiDb; sqlite: Database.Database; path: string } | null = null
+let singleton: { db: TianjitaiDb; sqlite: Database.Database; path: string } | null = null
 
-export function getDb(): TianjiDb {
+export function getDb(): TianjitaiDb {
   singleton ??= createDb()
   return singleton.db
 }

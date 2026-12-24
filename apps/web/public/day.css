@@ -4,8 +4,8 @@
    ========================================================================== */
 
 @font-face {
-  font-family: 'Tianji Kai';
-  src: url('/fonts/tianji-kai.woff2') format('woff2');
+  font-family: 'Tianjitai Kai';
+  src: url('/fonts/tianjitai-kai.woff2') format('woff2');
   font-style: normal;
   font-weight: 400 700;
   font-display: swap;
@@ -50,7 +50,7 @@ html[data-theme='light'] {
   --glass-strong: rgba(255, 252, 245, 0.94);
   --shadow-sm: 0 1px 2px rgba(72, 48, 20, 0.05), 0 8px 24px rgba(72, 48, 20, 0.06);
   --shadow: 0 20px 52px rgba(72, 48, 20, 0.12);
-  --font-display: 'Tianji Kai', 'Songti SC', 'STSong', 'Noto Serif CJK SC', serif;
+  --font-display: 'Tianjitai Kai', 'Songti SC', 'STSong', 'Noto Serif CJK SC', serif;
   --header-h: 76px;
   color-scheme: light;
 }
@@ -91,7 +91,7 @@ html[data-theme='dark'] {
   --glass-strong: rgba(20, 29, 56, 0.94);
   --shadow-sm: 0 8px 24px rgba(0, 0, 0, 0.3);
   --shadow: 0 22px 58px rgba(0, 0, 0, 0.45);
-  --font-display: 'Tianji Kai', 'Songti SC', 'STSong', 'Noto Serif CJK SC', serif;
+  --font-display: 'Tianjitai Kai', 'Songti SC', 'STSong', 'Noto Serif CJK SC', serif;
   --header-h: 76px;
   color-scheme: dark;
 }

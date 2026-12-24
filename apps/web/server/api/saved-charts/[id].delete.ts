@@ -1,4 +1,4 @@
-import { getDb, savedCharts, eq, and } from '@tianji/db'
+import { getDb, savedCharts, eq, and } from '@tianjitai/db'
 import { requireUser } from '../../utils/auth'
 import { apiFail, apiOk } from '../../utils/response'
 
