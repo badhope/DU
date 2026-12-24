@@ -61,7 +61,7 @@
   },
   "dependencies": {
     "@modelcontextprotocol/sdk": "^1.32.2",
-    "iztro": "^2.6.4",
+    "iztro": "^2.7.1",
     "lunar-typescript": "^1.8.8",
     "vue": "^3.5.48",
     "vue-router": "^4.6.5"
