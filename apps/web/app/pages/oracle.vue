@@ -54,6 +54,27 @@ interface OracleDraw {
   question: string | null
 }
 
+const oracleSticks = [
+  { angle: -24, top: 74, tone: 'deep' },
+  { angle: -18, top: 64, tone: 'mid' },
+  { angle: -12, top: 72, tone: 'deep' },
+  { angle: -6, top: 60, tone: 'light' },
+  { angle: 0, top: 50, tone: 'light' },
+  { angle: 6, top: 62, tone: 'light' },
+  { angle: 12, top: 70, tone: 'mid' },
+  { angle: 18, top: 60, tone: 'mid' },
+  { angle: 24, top: 76, tone: 'deep' },
+] as const
+
+const orbitMarks = Array.from({ length: 12 }, (_, i) => {
+  const angle = (i * Math.PI) / 6 - Math.PI / 2
+  return {
+    x: Number((160 + Math.cos(angle) * 124).toFixed(2)),
+    y: Number((208 + Math.sin(angle) * 124).toFixed(2)),
+    major: i % 3 === 0,
+  }
+})
+
 const themes = [
   { value: 'general', label: '随缘', hint: '不设主题，只看此刻气象' },
   { value: 'career', label: '前程', hint: '工作、选择与行动' },
@@ -182,78 +203,142 @@ async function copyShare() {
       <div class="oracle-layout">
         <div class="oracle-stage panel">
           <div class="tube-stage" :class="{ shaking, revealed: !!result }">
-            <svg class="tube-svg" viewBox="0 0 300 360" role="img" aria-label="Augur 签筒">
+            <svg class="tube-svg" viewBox="0 0 320 430" role="img" aria-label="Augur 青玉签筒与签枝">
               <defs>
-                <linearGradient id="oracleTubeWood" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0" stop-color="#b78f57" />
-                  <stop offset="0.42" stop-color="#e4c890" />
-                  <stop offset="0.72" stop-color="#caa56c" />
-                  <stop offset="1" stop-color="#a57d48" />
-                </linearGradient>
-                <linearGradient id="oracleStickWood" x1="0" y1="0" x2="1" y2="0">
-                  <stop offset="0" stop-color="#d3b17a" />
-                  <stop offset="0.5" stop-color="#f1dfb8" />
-                  <stop offset="1" stop-color="#c8a36b" />
-                </linearGradient>
-                <radialGradient id="oracleGlow" cx="50%" cy="45%" r="50%">
-                  <stop offset="0" stop-color="#aa8547" stop-opacity="0.32" />
-                  <stop offset="0.6" stop-color="#aa8547" stop-opacity="0.1" />
-                  <stop offset="1" stop-color="#aa8547" stop-opacity="0" />
+                <radialGradient id="oracleAura" cx="50%" cy="48%" r="50%">
+                  <stop offset="0" stop-color="#e4be7c" stop-opacity="0.32" />
+                  <stop offset="0.58" stop-color="#c9a05a" stop-opacity="0.1" />
+                  <stop offset="1" stop-color="#c9a05a" stop-opacity="0" />
                 </radialGradient>
+                <linearGradient id="oracleStickLight" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#cfa96d" />
+                  <stop offset="0.45" stop-color="#f3dfb6" />
+                  <stop offset="1" stop-color="#c49b5c" />
+                </linearGradient>
+                <linearGradient id="oracleStickMid" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#b98d52" />
+                  <stop offset="0.48" stop-color="#e2c48e" />
+                  <stop offset="1" stop-color="#ab8046" />
+                </linearGradient>
+                <linearGradient id="oracleStickDeep" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#9f7640" />
+                  <stop offset="0.5" stop-color="#cdaa6f" />
+                  <stop offset="1" stop-color="#8e6735" />
+                </linearGradient>
+                <linearGradient id="oracleTubeJade" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#12332e" />
+                  <stop offset="0.28" stop-color="#2b6257" />
+                  <stop offset="0.56" stop-color="#3b7b6a" />
+                  <stop offset="0.8" stop-color="#204c44" />
+                  <stop offset="1" stop-color="#0e2925" />
+                </linearGradient>
+                <linearGradient id="oracleRimGold" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#8b652f" />
+                  <stop offset="0.36" stop-color="#f2d9a2" />
+                  <stop offset="0.68" stop-color="#c69a55" />
+                  <stop offset="1" stop-color="#7e5928" />
+                </linearGradient>
+                <linearGradient id="oracleGoldLine" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#99743b" />
+                  <stop offset="0.45" stop-color="#f3d9a2" />
+                  <stop offset="1" stop-color="#9b753c" />
+                </linearGradient>
+                <linearGradient id="oracleMist" x1="0" y1="0" x2="1" y2="0">
+                  <stop offset="0" stop-color="#c9a05a" stop-opacity="0" />
+                  <stop offset="0.45" stop-color="#e0c38c" stop-opacity="0.6" />
+                  <stop offset="1" stop-color="#c9a05a" stop-opacity="0" />
+                </linearGradient>
+                <filter id="oracleBlur" x="-60%" y="-60%" width="220%" height="220%">
+                  <feGaussianBlur stdDeviation="7" />
+                </filter>
               </defs>
-              <circle cx="150" cy="188" r="138" fill="url(#oracleGlow)" />
-              <circle
-                cx="150"
-                cy="188"
-                r="112"
-                fill="none"
-                stroke="#aa8547"
-                stroke-width="1"
-                stroke-dasharray="2 8"
-                opacity="0.55"
-              />
-              <g class="tube-sticks">
-                <g
-                  v-for="(_, i) in 7"
-                  :key="i"
-                  :transform="`rotate(${(i - 3) * 5} 150 300) translate(${(i - 3) * 15} ${-20 - (i % 3) * 14})`"
-                >
-                  <rect
-                    x="143"
-                    y="40"
-                    width="14"
-                    height="242"
-                    rx="7"
-                    fill="url(#oracleStickWood)"
-                    stroke="#8c6738"
-                    stroke-width="1"
+
+              <circle class="tube-aura" cx="160" cy="208" r="146" fill="url(#oracleAura)" />
+              <g class="tube-orbit" aria-hidden="true">
+                <circle cx="160" cy="208" r="136" fill="none" stroke="#c9a05a" stroke-width="0.9" stroke-dasharray="44 18 6 18" opacity="0.26" />
+                <circle cx="160" cy="208" r="124" fill="none" stroke="#c9a05a" stroke-width="1" stroke-dasharray="1 7" opacity="0.5" />
+                <circle cx="160" cy="208" r="106" fill="none" stroke="#c9a05a" stroke-width="0.8" opacity="0.2" />
+                <g v-for="(mark, i) in orbitMarks" :key="i">
+                  <path
+                    v-if="mark.major"
+                    :d="`M${mark.x} ${mark.y - 4} L${mark.x + 3} ${mark.y} L${mark.x} ${mark.y + 4} L${mark.x - 3} ${mark.y} Z`"
+                    fill="#c9a05a"
+                    opacity="0.68"
                   />
-                  <rect x="143" y="52" width="14" height="17" rx="4" fill="#a43a2c" opacity="0.9" />
-                  <text x="150" y="64.5" text-anchor="middle" font-size="9" fill="#fbf8f1" font-family="serif">签</text>
+                  <circle v-else :cx="mark.x" :cy="mark.y" r="1.5" fill="#c9a05a" opacity="0.46" />
                 </g>
               </g>
-              <path
-                d="M94 242 Q96 338 150 348 Q204 338 206 242 Z"
-                fill="url(#oracleTubeWood)"
-                stroke="#8a6435"
-                stroke-width="2"
-              />
-              <ellipse cx="150" cy="242" rx="56" ry="13" fill="#6e4f2c" />
-              <ellipse cx="150" cy="241" rx="47" ry="9" fill="#3d2b19" />
-              <path d="M116 268 Q150 276 184 268" fill="none" stroke="#f7ecd4" stroke-width="1.3" opacity="0.62" />
-              <rect x="122" y="282" width="56" height="34" rx="5" fill="#a43a2c" opacity="0.92" />
-              <text
-                x="150"
-                y="304"
-                text-anchor="middle"
-                font-size="15"
-                fill="#fbf8f1"
-                font-family="serif"
-                letter-spacing="1.5"
-              >
-                Augur
-              </text>
-              <path d="M112 332 Q150 342 188 332" fill="none" stroke="#7f5a2d" stroke-width="1.2" opacity="0.45" />
+
+              <g class="tube-mist" aria-hidden="true">
+                <path d="M26 332 C60 314 86 346 122 330 C154 316 182 348 220 334 C252 322 274 336 296 326" fill="none" stroke="url(#oracleMist)" stroke-width="1.5" />
+                <path d="M18 356 C60 342 92 364 132 354 C170 344 200 364 238 354 C264 347 282 354 302 348" fill="none" stroke="url(#oracleMist)" stroke-width="1.1" opacity="0.7" />
+              </g>
+
+              <g class="tube-sparks" aria-hidden="true">
+                <path class="tube-spark" d="M44 118 l2.4 6.6 6.6 2.4 -6.6 2.4 -2.4 6.6 -2.4 -6.6 -6.6 -2.4 6.6 -2.4 Z" fill="#e1c083" />
+                <path class="tube-spark" d="M274 156 l2 5.4 5.4 2 -5.4 2 -2 5.4 -2 -5.4 -5.4 -2 5.4 -2 Z" fill="#e1c083" />
+                <path class="tube-spark" d="M74 300 l1.6 4.2 4.2 1.6 -4.2 1.6 -1.6 4.2 -1.6 -4.2 -4.2 -1.6 4.2 -1.6 Z" fill="#f0d8a5" />
+                <circle class="tube-spark" cx="250" cy="96" r="1.8" fill="#e1c083" />
+                <circle class="tube-spark" cx="34" cy="210" r="1.5" fill="#e1c083" />
+                <circle class="tube-spark" cx="286" cy="256" r="1.6" fill="#f0d8a5" />
+                <circle class="tube-spark" cx="98" cy="72" r="1.3" fill="#e1c083" />
+              </g>
+
+              <ellipse cx="160" cy="374" rx="88" ry="15" fill="#1f1a12" opacity="0.2" filter="url(#oracleBlur)" />
+              <ellipse cx="160" cy="362" rx="58" ry="9" fill="#c9a05a" opacity="0.12" />
+
+              <g class="tube-sticks">
+                <g
+                  v-for="(stick, i) in oracleSticks"
+                  :key="i"
+                  :transform="`rotate(${stick.angle} 160 334)`"
+                >
+                  <rect
+                    x="154.5"
+                    :y="stick.top"
+                    width="11"
+                    :height="334 - stick.top"
+                    rx="5.5"
+                    :fill="stick.tone === 'deep' ? 'url(#oracleStickDeep)' : stick.tone === 'mid' ? 'url(#oracleStickMid)' : 'url(#oracleStickLight)'"
+                    stroke="#7d5a31"
+                    stroke-width="0.7"
+                    opacity="0.98"
+                  />
+                  <line x1="160" :y1="stick.top + 22" x2="160" y2="320" stroke="#fff6de" stroke-width="0.7" opacity="0.26" />
+                  <rect x="154.5" :y="stick.top" width="11" height="17" rx="4" fill="#a93628" />
+                  <rect x="154.5" :y="stick.top + 15.5" width="11" height="1.6" fill="#e7c98f" opacity="0.9" />
+                  <path :d="`M160 ${stick.top + 5.5} l2.1 2.4 -2.1 2.4 -2.1 -2.4 Z`" fill="#f8e8c8" opacity="0.9" />
+                  <rect x="154.5" :y="stick.top + 31" width="11" height="1" fill="#7d5a31" opacity="0.24" />
+                </g>
+              </g>
+
+              <g class="tube-body">
+                <path
+                  d="M99 242 C101 286 105 328 117 348 C133 363 187 363 203 348 C215 328 219 286 221 242 Z"
+                  fill="url(#oracleTubeJade)"
+                  stroke="#0d2723"
+                  stroke-width="1.6"
+                />
+                <path d="M117 256 C119 292 123 322 134 344" fill="none" stroke="#9be2d2" stroke-width="1.8" opacity="0.16" />
+                <path d="M102 258 Q160 274 218 258" fill="none" stroke="url(#oracleGoldLine)" stroke-width="2.4" opacity="0.88" />
+                <path d="M104 266 Q160 281 216 266" fill="none" stroke="#e5c483" stroke-width="0.8" opacity="0.38" />
+                <path d="M114 341 Q160 355 206 341" fill="none" stroke="url(#oracleGoldLine)" stroke-width="2.6" opacity="0.84" />
+                <path d="M120 333 Q160 345 200 333" fill="none" stroke="#e5c483" stroke-width="0.8" opacity="0.34" />
+                <path d="M128 300 C135 292 142 297 137 303 C133 307 128 304 130 300" fill="none" stroke="#e7c98f" stroke-width="1.1" opacity="0.4" />
+                <path d="M192 300 C185 292 178 297 183 303 C187 307 192 304 190 300" fill="none" stroke="#e7c98f" stroke-width="1.1" opacity="0.4" />
+                <ellipse cx="160" cy="242" rx="61" ry="14" fill="url(#oracleRimGold)" stroke="#89622e" stroke-width="1" />
+                <ellipse cx="160" cy="242" rx="51" ry="10" fill="#0b1e1c" />
+                <path d="M111 242 Q160 253 209 242" fill="none" stroke="#e7c98f" stroke-width="0.8" opacity="0.3" />
+                <rect x="145" y="278" width="30" height="48" rx="7" fill="#8d2d23" stroke="#e1bd77" stroke-width="1.3" />
+                <text x="160" y="310" text-anchor="middle" font-size="20" fill="#f8e9cc" font-family="serif" font-weight="600">签</text>
+                <circle cx="160" cy="285" r="1.2" fill="#f0d39a" opacity="0.82" />
+                <circle cx="160" cy="320" r="1.2" fill="#f0d39a" opacity="0.82" />
+                <path d="M114 352 Q160 367 206 352" fill="none" stroke="#0d2723" stroke-width="3" opacity="0.5" />
+              </g>
+
+              <g class="tube-mist tube-mist-front" aria-hidden="true">
+                <path d="M42 368 C78 360 102 376 138 368 C172 361 198 374 232 366 C256 360 272 366 290 362" fill="none" stroke="url(#oracleMist)" stroke-width="1.2" opacity="0.55" />
+              </g>
             </svg>
           </div>
           <div class="tube-caption">
@@ -586,23 +671,63 @@ async function copyShare() {
 }
 
 .tube-svg {
-  width: min(100%, 322px);
+  width: min(100%, 348px);
   height: auto;
-  filter: drop-shadow(0 22px 26px rgba(93, 66, 28, 0.16));
+  overflow: visible;
+  filter: drop-shadow(0 26px 32px rgba(40, 31, 18, 0.18));
   transition: transform 0.4s ease, filter 0.4s ease;
 }
 
+.tube-aura {
+  opacity: 0.72;
+  transition: opacity 0.7s ease;
+}
+
+.tube-orbit {
+  transform-box: view-box;
+  transform-origin: 160px 208px;
+  animation: oracle-orbit 64s linear infinite;
+}
+
+.tube-mist {
+  animation: oracle-mist 8s ease-in-out infinite alternate;
+}
+
+.tube-spark {
+  animation: oracle-twinkle 3.6s ease-in-out infinite;
+}
+
+.tube-spark:nth-child(2n) {
+  animation-delay: -1.3s;
+}
+
+.tube-spark:nth-child(3n) {
+  animation-delay: -2.4s;
+}
+
 .tube-stage.revealed .tube-svg {
-  filter: drop-shadow(0 22px 34px rgba(170, 133, 71, 0.3));
+  filter: drop-shadow(0 26px 38px rgba(170, 133, 71, 0.34));
+}
+
+.tube-stage.revealed .tube-aura {
+  opacity: 1;
+}
+
+.tube-stage.revealed .tube-orbit {
+  animation-duration: 38s;
 }
 
 .tube-stage.shaking .tube-svg {
-  animation: oracle-shake 0.42s ease-in-out infinite;
+  animation: oracle-shake 0.34s ease-in-out infinite;
+}
+
+.tube-sticks {
+  transform-box: view-box;
+  transform-origin: 160px 334px;
 }
 
 .tube-stage.shaking .tube-sticks {
-  transform-origin: 150px 300px;
-  animation: oracle-sticks 0.42s ease-in-out infinite;
+  animation: oracle-sticks 0.34s ease-in-out infinite;
 }
 
 .tube-caption {
@@ -1166,13 +1291,29 @@ async function copyShare() {
 }
 
 @keyframes oracle-shake {
-  0%, 100% { transform: rotate(-3.5deg) translateY(0); }
-  50% { transform: rotate(3.5deg) translateY(-5px); }
+  0%, 100% { transform: rotate(-3deg) translateY(0); }
+  25% { transform: rotate(2.2deg) translateY(-4px); }
+  50% { transform: rotate(3.2deg) translateY(-2px); }
+  75% { transform: rotate(-2.2deg) translateY(-5px); }
 }
 
 @keyframes oracle-sticks {
-  0%, 100% { transform: rotate(-3deg) translateY(0); }
-  50% { transform: rotate(3deg) translateY(-6px); }
+  0%, 100% { transform: rotate(-2.6deg) translateY(0); }
+  50% { transform: rotate(2.8deg) translateY(-5px); }
+}
+
+@keyframes oracle-orbit {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes oracle-mist {
+  from { transform: translateX(-6px); opacity: 0.62; }
+  to { transform: translateX(6px); opacity: 0.9; }
+}
+
+@keyframes oracle-twinkle {
+  0%, 100% { opacity: 0.25; }
+  50% { opacity: 0.9; }
 }
 
 @keyframes oracle-reveal {
@@ -1197,7 +1338,7 @@ async function copyShare() {
   }
 
   .tube-svg {
-    width: min(100%, 280px);
+    width: min(100%, 292px);
   }
 }
 
@@ -1230,6 +1371,9 @@ async function copyShare() {
 @media (prefers-reduced-motion: reduce) {
   .tube-stage.shaking .tube-svg,
   .tube-stage.shaking .tube-sticks,
+  .tube-orbit,
+  .tube-mist,
+  .tube-spark,
   .oracle-result {
     animation: none;
   }
