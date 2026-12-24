@@ -38,6 +38,17 @@ interface OracleDraw {
     lunar: string
   }
   relationHint: string
+  insight: {
+    theme: string
+    themeLabel: string
+    intent: string
+    intentLabel: string
+    stance: string
+    echo: string
+    reading: string
+    nextStep: string
+    note: string
+  }
   drawnAt: string
   theme: string
   question: string | null
@@ -64,7 +75,8 @@ const reversedLines = computed(() => (result.value ? [...result.value.hexagram.l
 const shareText = computed(() => {
   if (!result.value) return ''
   const s = result.value.sign
-  return `Augur 摇签 · 第 ${s.no} 签「${s.title}」\n${s.poem.join('\n')}\n\n${s.reading}\n\n宜：${s.yi.join('、')}\n忌：${s.ji.join('、')}\n\n仅供娱乐与自省，不作现实决策依据。`
+  const insight = result.value.insight
+  return `Augur 摇签 · 第 ${s.no} 签「${s.title}」\n${s.poem.join('\n')}\n\n${insight.echo}\n倾向：${insight.stance}\n${insight.reading}\n下一步：${insight.nextStep}\n\n签文原意：${s.reading}\n\n宜：${s.yi.join('、')}\n忌：${s.ji.join('、')}\n\n仅供娱乐与自省，不作现实决策依据。`
 })
 
 function themeLabel(value: string): string {
@@ -326,8 +338,19 @@ async function copyShare() {
           <div class="sign-poem">
             <p v-for="line in result.sign.poem" :key="line">{{ line }}</p>
           </div>
+          <div class="sign-insight">
+            <div class="sign-insight-head">
+              <span class="sign-label">落到你这件事 · {{ result.insight.intentLabel }}</span>
+              <span class="insight-stance">{{ result.insight.stance }}</span>
+            </div>
+            <p class="insight-echo">{{ result.insight.echo }}</p>
+            <p class="insight-reading">{{ result.insight.reading }}</p>
+            <p class="insight-step"><strong>下一步</strong>{{ result.insight.nextStep }}</p>
+            <p class="insight-note">{{ result.insight.note }}</p>
+          </div>
+
           <div class="sign-reading">
-            <span class="sign-label">解曰</span>
+            <span class="sign-label">签文原意</span>
             <p>{{ result.sign.reading }}</p>
           </div>
           <div class="sign-actions">
@@ -406,7 +429,7 @@ async function copyShare() {
           <ol>
             <li>选一个此刻最接近的主题，问题可不写。</li>
             <li>点一下“摇一签”，等签筒落定。</li>
-            <li>先读签诗与解签，再看梅花卦象；把它当作一面镜子，而不是答案。</li>
+            <li>先读签诗与「落到你这件事」，再看签文原意与梅花卦象；把它当作一面镜子，而不是答案。</li>
           </ol>
         </div>
         <div class="tip-card">
@@ -836,6 +859,81 @@ async function copyShare() {
   line-height: 2;
   letter-spacing: 0.08em;
   color: var(--ink);
+}
+
+.sign-insight {
+  position: relative;
+  z-index: 1;
+  text-align: left;
+  padding: 15px 16px;
+  margin-bottom: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--line);
+  background: var(--gold-soft);
+}
+
+.sign-insight-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+.sign-insight-head .sign-label {
+  margin-bottom: 0;
+}
+
+.insight-stance {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 11px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--red-soft);
+  color: var(--red-deep);
+  font-family: var(--font-serif);
+  font-size: 12.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.insight-echo {
+  margin: 0 0 6px;
+  font-size: 12px;
+  line-height: 1.7;
+  color: var(--muted);
+  word-break: break-word;
+}
+
+.insight-reading {
+  margin: 0 0 9px;
+  font-size: 14.5px;
+  line-height: 1.9;
+  color: var(--ink);
+}
+
+.insight-step {
+  margin: 0;
+  padding-top: 8px;
+  border-top: 1px dashed var(--line);
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--ink-soft);
+}
+
+.insight-step strong {
+  margin-right: 6px;
+  font-family: var(--font-serif);
+  color: var(--red-deep);
+}
+
+.insight-note {
+  margin: 6px 0 0;
+  font-size: 11px;
+  line-height: 1.65;
+  color: var(--muted);
 }
 
 .sign-reading {
