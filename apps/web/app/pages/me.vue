@@ -292,7 +292,16 @@ function domainText(domain: string) {
                 <div class="list-row-title">{{ row.name }} · {{ genderLabel[row.gender] ?? row.gender }}</div>
                 <div class="list-row-sub">{{ row.date && row.time ? `${row.date} ${row.time}` : '信息不完整' }}{{ row.longitude !== null ? ` · 经度 ${row.longitude}°` : '' }}</div>
               </div>
-              <button type="button" class="btn btn-ghost btn-sm" @click="removeProfile(row)">删除</button>
+              <div class="profile-row-actions">
+                <NuxtLink
+                  v-if="row.date && row.time"
+                  :to="{ path: '/divine', query: { profile: row.id } }"
+                  class="btn btn-outline btn-sm"
+                >
+                  用此档案问事 →
+                </NuxtLink>
+                <button type="button" class="btn btn-ghost btn-sm" @click="removeProfile(row)">删除</button>
+              </div>
             </div>
           </div>
         </template>

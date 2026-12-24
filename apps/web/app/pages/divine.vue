@@ -6,6 +6,21 @@ useHead({
 
 const route = useRoute()
 const router = useRouter()
+const { user, refresh: refreshUser } = useCurrentUser()
+
+interface ProfileItem {
+  id: string
+  name: string
+  gender: string
+  date: string | null
+  time: string | null
+  longitude: number | null
+}
+
+const profiles = ref<ProfileItem[]>([])
+const selectedProfileId = ref('')
+const profileNotice = ref('')
+const profilesReady = ref(false)
 
 const question = ref(String(route.query.q ?? ''))
 const domain = ref<string>(String(route.query.domain ?? 'general'))
@@ -37,6 +52,59 @@ function useExample(text: string) {
   question.value = text
   safetyText.value = ''
 }
+
+function applySelectedProfile() {
+  const profile = profiles.value.find((item) => item.id === selectedProfileId.value)
+  if (!profile || !profile.date || !profile.time) {
+    profileNotice.value = ''
+    return
+  }
+  includeBirth.value = true
+  birthDate.value = profile.date
+  birthTime.value = profile.time
+  gender.value = profile.gender === 'female' || profile.gender === 'male' ? profile.gender : 'unknown'
+  longitude.value = profile.longitude !== null ? String(profile.longitude) : ''
+  profileNotice.value = `已带入档案「${profile.name}」，如信息有变化可直接修改。`
+}
+
+function applyProfileFromQuery() {
+  const id = String(route.query.profile ?? '')
+  if (!id) return
+  const profile = profiles.value.find((item) => item.id === id && item.date && item.time)
+  if (!profile) return
+  selectedProfileId.value = profile.id
+  applySelectedProfile()
+}
+
+async function loadProfiles() {
+  if (!user.value) {
+    try {
+      await refreshUser()
+    } catch {
+      /* 未登录时照常使用匿名问事 */
+    }
+  }
+  if (!user.value) {
+    profiles.value = []
+    profilesReady.value = true
+    return
+  }
+  try {
+    const res = await $fetch<{ ok: boolean; data: { items: ProfileItem[] } }>('/api/profile')
+    profiles.value = res.data.items.filter((item) => Boolean(item.date && item.time))
+    applyProfileFromQuery()
+  } catch {
+    profiles.value = []
+  } finally {
+    profilesReady.value = true
+  }
+}
+
+onMounted(loadProfiles)
+watch(
+  () => route.query.profile,
+  () => applyProfileFromQuery(),
+)
 
 async function submit() {
   errorText.value = ''
@@ -145,6 +213,25 @@ async function submit() {
           </p>
 
           <div v-if="includeBirth" class="birth-box">
+            <div v-if="profilesReady && user && profiles.length" class="profile-picker">
+              <label class="field-label" for="divine-profile">从已保存的出生档案带入<small>仅自己可见</small></label>
+              <div class="profile-picker-row">
+                <select id="divine-profile" v-model="selectedProfileId" class="select" @change="applySelectedProfile">
+                  <option value="">选择一份档案…</option>
+                  <option v-for="item in profiles" :key="item.id" :value="item.id">
+                    {{ item.name }} · {{ item.date }} {{ item.time }}
+                  </option>
+                </select>
+                <NuxtLink to="/me" class="btn btn-ghost btn-sm">管理档案</NuxtLink>
+              </div>
+              <p v-if="profileNotice" class="status-message success" style="margin-top: 8px">{{ profileNotice }}</p>
+            </div>
+            <p v-else-if="profilesReady && user && !profiles.length" class="form-hint" style="margin-bottom: 12px">
+              还没有保存过出生档案。<NuxtLink to="/me" style="color: var(--red); text-decoration: underline">去「我的」加密保存一份</NuxtLink>，下次问事可以直接带入。
+            </p>
+            <p v-else-if="profilesReady && !user" class="form-hint" style="margin-bottom: 12px">
+              <NuxtLink to="/login" style="color: var(--red); text-decoration: underline">登录</NuxtLink>后可在「我的」加密保存出生档案，下次问事直接带入。
+            </p>
             <div class="form-grid form-grid-3">
               <label class="field">
                 <span class="field-label">出生日期</span>

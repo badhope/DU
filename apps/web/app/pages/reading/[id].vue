@@ -132,6 +132,16 @@ const allCitations = computed(() => {
   return list
 })
 
+const tocItems = computed(() => {
+  const items: Array<{ id: string; label: string }> = []
+  if (uniqueFacts.value.length) items.push({ id: 'facts', label: '盘面速览' })
+  items.push({ id: 'masters', label: '两师会诊' })
+  if (allCitations.value.length) items.push({ id: 'citations', label: '古籍引文' })
+  items.push({ id: 'claims', label: '可验证断言' })
+  items.push({ id: 'vote', label: '投票' })
+  return items
+})
+
 const copied = ref(false)
 const sharing = ref(false)
 const shareError = ref('')
@@ -304,12 +314,17 @@ function formatAgentNote(note: string) {
         <div v-if="shareError" class="status-message error no-print" style="margin-top: 10px">{{ shareError }}</div>
       </header>
 
+      <nav class="report-toc no-print" aria-label="报告目录">
+        <span class="report-toc-label">目录</span>
+        <a v-for="item in tocItems" :key="item.id" :href="`#${item.id}`">{{ item.label }}</a>
+      </nav>
+
       <div v-if="notice" class="notice-box" style="margin-top: 24px">
         <div><strong>边界提醒：</strong>{{ notice }}</div>
       </div>
 
       <!-- 盘面速览 -->
-      <section v-if="uniqueFacts.length" class="report-section">
+      <section v-if="uniqueFacts.length" id="facts" class="report-section">
         <div class="report-section-head">
           <div>
             <h2 class="report-title">盘面速览</h2>
@@ -320,7 +335,7 @@ function formatAgentNote(note: string) {
       </section>
 
       <!-- 两师会诊 -->
-      <section class="report-section">
+      <section id="masters" class="report-section">
         <div class="report-section-head">
           <div>
             <h2 class="report-title">两师会诊</h2>
@@ -358,7 +373,7 @@ function formatAgentNote(note: string) {
       </section>
 
       <!-- 引文 -->
-      <section v-if="allCitations.length" class="report-section">
+      <section v-if="allCitations.length" id="citations" class="report-section">
         <div class="report-section-head">
           <div>
             <h2 class="report-title">古籍引文与核验</h2>
@@ -384,7 +399,7 @@ function formatAgentNote(note: string) {
       </section>
 
       <!-- 应验簿 -->
-      <section class="report-section">
+      <section id="claims" class="report-section">
         <div class="report-section-head">
           <div>
             <h2 class="report-title">可验证断言</h2>
@@ -415,7 +430,7 @@ function formatAgentNote(note: string) {
       </section>
 
       <!-- 投票 -->
-      <section class="report-section no-print">
+      <section id="vote" class="report-section no-print">
         <div class="vote-card">
           <div class="vote-head">
             <div>

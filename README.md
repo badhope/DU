@@ -3,12 +3,12 @@
 > 先算事实，再谈选择。
 
 [![CI](https://github.com/badhope/augur/actions/workflows/ci.yml/badge.svg)](https://github.com/badhope/augur/actions/workflows/ci.yml)
-[![Version](https://img.shields.io/badge/version-0.0.5-c0392b)](https://github.com/badhope/augur/releases/tag/v0.0.5)
+[![Version](https://img.shields.io/badge/version-0.0.6-c0392b)](https://github.com/badhope/augur/releases/tag/v0.0.6)
 [![License](https://img.shields.io/badge/license-MIT-2c6e49)](LICENSE)
 [![Nuxt](https://img.shields.io/badge/Nuxt-4.x-00DC82)](https://nuxt.com)
 [![Mastra](https://img.shields.io/badge/Agent-Mastra-111827)](https://mastra.ai)
 
-**当前版本：** `0.0.5` · **运行环境：** Node.js ≥ 22.5 · **当前状态：** 已上线（https://augur.badhope.top）
+**当前版本：** `0.0.6` · **运行环境：** Node.js ≥ 22.5 · **当前状态：** 已上线（https://augur.badhope.top）
 
 Augur 是一个**独立 Web 平台**。名字取自古罗马的“观兆者、占卜师”，对应平台观象问事、先算事实的定位；它不是社交软件里的机器人插件，也不只是一个 AI 聊天壳。平台以传统文化研究为底座：
 
@@ -18,7 +18,7 @@ Augur 是一个**独立 Web 平台**。名字取自古罗马的“观兆者、�
 - 收录 **12 部公版古籍全文（约 187 万字）**，支持繁简归一检索与章节阅读；
 - AI 会诊（Mastra）只是**可替换模块**（`apps/agent`），未配置模型密钥时全站使用本地规则照常运行。
 
-当前版本：`0.0.5`。仓库只保留 Augur 平台代码，旧版实现、旧静态站和旧发布均已移除。正式入口为 **https://augur.badhope.top**：应用与 SQLite 运行在腾讯云轻量应用服务器，香港节点做 TLS 终结与反代；裸 IP `http://119.29.75.145` 保留为应急入口。
+当前版本：`0.0.6`。仓库只保留 Augur 平台代码，旧版实现、旧静态站和旧发布均已移除。正式入口为 **https://augur.badhope.top**：应用与 SQLite 运行在腾讯云轻量应用服务器，香港节点做 TLS 终结与反代；裸 IP `http://119.29.75.145` 保留为应急入口。
 
 ---
 
@@ -27,16 +27,16 @@ Augur 是一个**独立 Web 平台**。名字取自古罗马的“观兆者、�
 | 路由 | 说明 |
 | --- | --- |
 | `/` | 首页：今日一卦、摇签入口、三师、核心流程、精选文章与典籍入口 |
-| `/divine` | 问事：填写问题、领域与可选生辰，进入两师盲测会诊 |
+| `/divine` | 问事：填写问题、领域与可选生辰，支持从已保存的加密出生档案一键带入；进入两师盲测会诊 |
 | `/oracle` | 摇签小玩：16 支原创签文 + 梅花报数起卦，按问题主题与问法匹配签池并生成玄学口吻的「签落你事」回响、气机落点与可行一步；娱乐向、不登录、不存记录 |
-| `/reading/:id` | 报告：盘面事实、两师回答、引文、应验断言、投票、AI 补充；本人可生成/撤销只读分享链接（脱敏出生日期与时刻） |
+| `/reading/:id` | 报告：盘面事实、两师回答、引文、应验断言、投票、AI 补充，附吸顶目录快速跳转；本人可生成/撤销只读分享链接（脱敏出生日期与时刻） |
 | `/s/:token` | 报告只读分享页：凭不可猜测令牌查看盘面、会诊与引文，不开放投票与修改 |
 | `/chart` | 排盘工作台：八字 / 紫微 / 梅花，支持保存盘面与载入 |
 | `/library`、`/library/:book`、`/library/:book/:chapter` | 典籍阅览室：十二部古籍检索与分章阅读 |
 | `/masters` | 三师介绍与公开榜单（ELO + 威尔逊下界，样本不足明确标注） |
 | `/articles`、`/articles/:slug` | 方法论文章（7 篇原创，经内容门禁检查） |
 | `/ledger` | 应验簿：断言列表与命中 / 未中 / 说不清回填 |
-| `/me` | 个人中心：问事记录、加密出生档案、统计与账号 |
+| `/me` | 个人中心：问事记录、加密出生档案（可直接「用此档案问事」）、统计与账号 |
 | `/login` | 邮箱密码注册 / 登录（Better Auth） |
 | `/admin` | 运营后台：用量、报告、安全命中、用户搜索与角色管理、审计日志 |
 | `/about` | 平台定位、流程、架构与边界声明 |
