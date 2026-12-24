@@ -460,7 +460,10 @@ const bookSeals = ['三', '滴', '紫', '梅']
                 <dd>{{ today.yong }}</dd>
               </div>
             </div>
-            <NuxtLink to="/chart?tab=meihua" class="btn btn-outline btn-sm">自己起一卦 →</NuxtLink>
+            <div class="today-actions">
+              <NuxtLink to="/chart?tab=meihua" class="btn btn-outline btn-sm">自己起一卦 →</NuxtLink>
+              <NuxtLink to="/oracle" class="btn btn-primary btn-sm">摇一签玩玩 →</NuxtLink>
+            </div>
           </div>
         </div>
       </div>

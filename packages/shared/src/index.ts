@@ -67,6 +67,22 @@ export const ChartMeihuaSchema = z.object({
   at: z.number().int().optional(),
 })
 
+export const ORACLE_THEMES = [
+  { value: 'general', label: '随缘', hint: '不设主题，只看此刻气象' },
+  { value: 'career', label: '前程', hint: '工作、选择与行动' },
+  { value: 'study', label: '学业', hint: '考试、专注与积累' },
+  { value: 'love', label: '缘分', hint: '关系、沟通与心意' },
+  { value: 'inspire', label: '灵感', hint: '创作、点子与破局' },
+] as const
+
+export type OracleThemeId = (typeof ORACLE_THEMES)[number]['value']
+
+export const OracleDrawSchema = z.object({
+  theme: z.enum(['general', 'career', 'study', 'love', 'inspire']).default('general'),
+  question: z.string().trim().max(60, '心里那件事请控制在 60 字以内').optional(),
+  seed: z.number().int().min(1).max(99999999).optional(),
+})
+
 export const ClaimUpdateSchema = z.object({
   status: z.enum(['pending', 'hit', 'miss', 'unknown']),
 })

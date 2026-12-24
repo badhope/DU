@@ -33,6 +33,26 @@ export function questionNumbers(question: string): [number, number] {
   return [Math.max(1, (a % 97) + 1), Math.max(1, (b % 89) + 1)]
 }
 
+function buildMeihuaFact(cast: Cast, lunarText: string, hourZhi: number): MeihuaFact {
+  const fact: ChartFact = {
+    kind: 'meihua',
+    title: '梅花易数起例事实层',
+    summary: `本卦${cast.ben.name}，互卦${cast.hu.name}，变卦${cast.bian.name}，${ZHI[hourZhi - 1]}时第${cast.moving}爻动`,
+    fields: {
+      lunar: lunarText,
+      numbers: cast.numbers.map(String),
+      ben: cast.ben.name,
+      hu: cast.hu.name,
+      bian: cast.bian.name,
+      moving: cast.moving,
+      ti: cast.ti.name,
+      yong: cast.yong.name,
+      relation: TIYONG_LABEL[cast.relation],
+    },
+  }
+  return { cast, fact }
+}
+
 export async function calculateMeihua(at: Date, options: MeihuaOptions = {}): Promise<MeihuaFact | { error: string }> {
   if (Number.isNaN(at.getTime())) return { error: '起卦时间不合法。' }
   try {
@@ -50,29 +70,28 @@ export async function calculateMeihua(at: Date, options: MeihuaOptions = {}): Pr
       options.question && options.question.trim()
         ? castByNumbers(...questionNumbers(options.question.trim()))
         : castByTime(yearZhi, month, day, hourZhi)
-    const fact: ChartFact = {
-      kind: 'meihua',
-      title: '梅花易数起例事实层',
-      summary: `本卦${cast.ben.name}，互卦${cast.hu.name}，变卦${cast.bian.name}，${ZHI[hourZhi - 1]}时第${cast.moving}爻动`,
-      fields: {
-        lunar: lunar.toString(),
-        numbers: cast.numbers.map(String),
-        ben: cast.ben.name,
-        hu: cast.hu.name,
-        bian: cast.bian.name,
-        moving: cast.moving,
-        ti: cast.ti.name,
-        yong: cast.yong.name,
-        /*
-         * ChartFact.fields 是给人看的盘面事实，值也必须是人的语言。
-         * 这里原来直接写 cast.relation（'yongShengTi' 这样的枚举），
-         * 界面于是出现「体用关系：yongShengTi」。TIYONG_LABEL 早就有，
-         * 只是没在这个出口用上 —— 枚举值属于代码，不属于盘面。
-         */
-        relation: TIYONG_LABEL[cast.relation],
-      },
-    }
-    return { cast, fact }
+    return buildMeihuaFact(cast, lunar.toString(), hourZhi)
+  } catch (error) {
+    return { error: error instanceof Error ? `起卦失败：${error.message}` : '起卦失败。' }
+  }
+}
+
+/**
+ * 报数起卦事实层：供摇签 / 小玩等需要每次独立起卦的场景使用。
+ * 两数定上下卦，两数之和定动爻；时间只用于展示当下农历与时辰。
+ */
+export async function calculateMeihuaByNumbers(
+  a: number,
+  b: number,
+  at: Date = new Date(),
+): Promise<MeihuaFact | { error: string }> {
+  if (Number.isNaN(at.getTime())) return { error: '起卦时间不合法。' }
+  try {
+    const { Solar } = await import('lunar-typescript')
+    const lunar = Solar.fromDate(at).getLunar()
+    const hourZhi = lunar.getTimeZhiIndex() + 1
+    const cast = castByNumbers(a, b)
+    return buildMeihuaFact(cast, lunar.toString(), hourZhi)
   } catch (error) {
     return { error: error instanceof Error ? `起卦失败：${error.message}` : '起卦失败。' }
   }

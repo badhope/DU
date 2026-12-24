@@ -178,3 +178,22 @@ describe('因事起卦：不同问题得到不同卦', () => {
     expect(a.cast.ben.name).toBe(b.cast.ben.name)
   })
 })
+
+describe('报数起卦事实层（摇签 / 小玩）', () => {
+  it('两数定卦并可复核：3、8 → 火地晋，和定动爻', async () => {
+    const { calculateMeihuaByNumbers } = await import('@/core/meihuaFacts')
+    const result = await calculateMeihuaByNumbers(3, 8, new Date(2026, 10, 6, 10, 0, 0))
+    if ('error' in result) throw new Error(result.error)
+    expect(result.cast.ben.name).toBe('火地晋')
+    expect(result.cast.moving).toBe(5)
+    expect(result.fact.fields.numbers).toEqual(['3', '8'])
+    expect(result.fact.fields.relation).toMatch(/体用比和|用生体|体生用|体克用|用克体/)
+    expect(result.fact.summary).toMatch(/本卦火地晋/)
+  })
+
+  it('非法报数返回错误而不抛异常', async () => {
+    const { calculateMeihuaByNumbers } = await import('@/core/meihuaFacts')
+    const bad = await calculateMeihuaByNumbers(0, -2)
+    expect('error' in bad).toBe(true)
+  })
+})
