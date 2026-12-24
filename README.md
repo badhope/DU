@@ -109,6 +109,9 @@ node apps/agent/dist/server.mjs
 | `TIANJI_AGENT_URL` | Web 调用 Agent 的地址 | 留空则 `/api/consult` 返回 503，平台仍用本地规则 |
 | `TIANJI_AGENT_HOST` / `TIANJI_AGENT_PORT` | Agent 监听地址与端口 | `127.0.0.1` / `3100` |
 | `TIANJI_AGENT_MODEL` | Mastra 模型标识 | 留空时有 `DEEPSEEK_API_KEY` 用 `deepseek/deepseek-chat`，否则纯本地规则 |
+| `TIANJI_AGENT_BASE_URL` | OpenAI 兼容网关地址（填到 `/v1`） | 与 `TIANJI_AGENT_API_KEY` 搭配使用；配置后强制走 `/chat/completions` |
+| `TIANJI_AGENT_API_KEY` | 网关分组令牌 | 也兼容 `OPENAI_API_KEY`；`TIANJI_` 变量优先 |
+| `TIANJI_AGENT_TIMEOUT_MS` | 单次模型会诊超时 | 默认 `75000`，范围 `5000–120000`；Web 代理会额外多等 15 秒 |
 | `DEEPSEEK_API_KEY` 等 | 模型供应商密钥 | 仅配置模型时需要 |
 
 完整示例见 [`.env.example`](./.env.example)。
@@ -119,7 +122,7 @@ node apps/agent/dist/server.mjs
 
 ```bash
 npm run typecheck        # core / shared / db / agent / web 全部类型检查
-npm run test             # core（276+ 用例）+ web 单元测试 + agent（5 个 HTTP/工作流用例）
+npm run test             # core（276+ 用例）+ web 单元测试 + agent（HTTP/工作流/模型配置用例）
 npm run check:content    # 文章内容门禁：字数 ≥ 900、至少 3 个二级标题、禁用绝对承诺/恐吓词、边界说明、行动建议
 npm run check:boundaries # 架构/安全门禁：禁止 IM 机器人回流、客户端越权、硬编码密钥、绕过安全网关、版本号 0.0.x
 npm run check            # typecheck + boundaries + test + content + build 一条龙
@@ -153,17 +156,17 @@ npm run check            # typecheck + boundaries + test + content + build 一�
 `apps/agent` 是一个独立 Hono 服务，内置 Mastra：
 
 - `src/tools.ts`：`baziTool`、`ziweiTool`、`meihuaTool`、`corpusTool`，全部调用 `@tianji/core` 确定性函数；
-- `src/agents.ts`：配置模型后创建 `tianji-advisor` Agent；未配置时返回 `null`，不阻塞接口；
+- `src/agents.ts`：配置模型后创建 `tianji-advisor` Agent；未配置时返回 `null`，不阻塞接口；支持 OpenAI 兼容网关（`TIANJI_AGENT_BASE_URL` + `TIANJI_AGENT_API_KEY`），并强制使用 Chat Completions 兼容免费模型线路；
 - `src/workflow.ts`：Mastra Workflow，三步：
   1. `prepare-consult`：安全网关、选择两位不同门派大师、检索古籍片段；
   2. `compose-blind-match`：调用 `composeBlindMatch` 生成两师本地规则回答；
-  3. `advisor-note`：若配置模型，补充 260 字以内的“会诊补充”；否则保持纯本地结果。
+  3. `advisor-note`：若配置模型，补充 260 字以内的“会诊补充”；模型超时、空返回或报错时记录日志并回退本地结果。
 - HTTP：
-  - `GET /health` → 服务版本、当前模式（`local` / `mastra`）与模型名；
+  - `GET /health` → 服务版本、当前模式（`local` / `mastra`）、模型名与是否配置自定义网关；
   - `POST /api/consult` → 入参 `{ question, domain?, birth?, askedAt? }`，返回 `{ ok: true, data: { match, mode, model, passages, agentNote, engine } }`；
   - 安全阻断返回 `422 { ok: false, code: 'SAFETY_BLOCK', message }`。
 
-Web 端 `/api/consult` 只是可选代理：只有配置 `TIANJI_AGENT_URL` 才转发，45 秒超时；Agent 不可用时返回 503/502/504 并明确提示“继续使用本地模式”，不影响主问事流程。
+Web 端 `/api/consult` 只是可选代理：只有配置 `TIANJI_AGENT_URL` 才转发，默认 90 秒超时（跟随 `TIANJI_AGENT_TIMEOUT_MS` 再宽限 15 秒）；Agent 不可用时返回 503/502/504 并明确提示“继续使用本地模式”，不影响主问事流程。报告页会展示模型生成的 `agentNote` 与本次核对到的古籍片段。
 
 ---
 

@@ -1,20 +1,22 @@
 import { Hono } from 'hono'
 import { checkSafety, isBlocking } from '@tianji/core'
 import { ConsultInputSchema, runConsult } from './workflow.ts'
-import { agentModelId } from './agents.ts'
+import { getAdvisorAgent, agentModelId, resolveAgentBaseUrl } from './agents.ts'
 
 export const app = new Hono()
 
-app.get('/health', (c) =>
-  c.json({
+app.get('/health', (c) => {
+  const ready = Boolean(getAdvisorAgent())
+  return c.json({
     ok: true,
     service: 'tianji-agent',
     version: '0.0.1',
-    mode: agentModelId ? 'mastra' : 'local',
-    model: agentModelId,
+    mode: ready ? 'mastra' : 'local',
+    model: ready ? agentModelId : null,
+    baseUrlConfigured: Boolean(resolveAgentBaseUrl()),
     timestamp: Date.now(),
-  }),
-)
+  })
+})
 
 app.post('/api/consult', async (c) => {
   let raw: unknown

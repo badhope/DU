@@ -18,7 +18,10 @@ export default defineEventHandler(async (event) => {
   if (!parsed.success) apiFail(400, 'INVALID_INPUT', parsed.error.issues[0]?.message ?? '问题内容不完整')
 
   const controller = new AbortController()
-  const timer = setTimeout(() => controller.abort(), 45_000)
+  const configured = Number(process.env.TIANJI_AGENT_TIMEOUT_MS)
+  const timeoutMs =
+    Number.isFinite(configured) && configured > 0 ? Math.min(configured + 15_000, 135_000) : 90_000
+  const timer = setTimeout(() => controller.abort(), timeoutMs)
   try {
     const response = await fetch(`${agentUrl}/api/consult`, {
       method: 'POST',

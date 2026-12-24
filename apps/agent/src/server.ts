@@ -5,6 +5,7 @@ import { fileURLToPath } from 'node:url'
 import { serve } from '@hono/node-server'
 import { setCorpusReader } from '@tianji/core'
 import { app } from './app.ts'
+import { getAdvisorAgent, agentModelId } from './agents.ts'
 
 function findPublicDir(): string | null {
   const envDir = process.env.TIANJI_PUBLIC_DIR?.trim()
@@ -42,5 +43,6 @@ const host = process.env.TIANJI_AGENT_HOST || '127.0.0.1'
 
 serve({ fetch: app.fetch, port, hostname: host }, (info) => {
   console.log(`[tianji-agent] 天机台 AI 会诊模块已启动：http://${host}:${info.port}`)
-  console.log(`[tianji-agent] 模式：${process.env.TIANJI_AGENT_MODEL ? `Mastra (${process.env.TIANJI_AGENT_MODEL})` : '本地规则（未配置模型）'}`)
+  const ready = Boolean(getAdvisorAgent())
+  console.log(`[tianji-agent] 模式：${ready ? `Mastra (${agentModelId})` : '本地规则（未配置模型）'}`)
 })

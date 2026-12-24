@@ -11,7 +11,7 @@ import {
   type MasterId,
   type ReadingDomain,
 } from '@tianji/core'
-import { getAdvisorAgent, agentModelId } from './agents.ts'
+import { getAdvisorAgent, agentModelId, resolveAdvisorTimeoutMs } from './agents.ts'
 
 const DomainSchema = z.enum(['career', 'love', 'study', 'health', 'wealth', 'family', 'general'])
 const MasterSchema = z.enum(['ziping', 'meihua', 'ziwei', 'qimen', 'liuren', 'xiangfa'])
@@ -176,14 +176,22 @@ const advisorStep = createStep({
         '请按系统要求，只输出 3 到 5 条简短的会诊补充，不要复述整份报告。',
       ].join('\n\n')
 
+      let timer: ReturnType<typeof setTimeout> | undefined
       const timeout = new Promise<never>((_, reject) => {
-        setTimeout(() => reject(new Error('ADVISOR_TIMEOUT')), 20_000)
+        timer = setTimeout(() => reject(new Error('ADVISOR_TIMEOUT')), resolveAdvisorTimeoutMs())
       })
-      const response = await Promise.race([agent.generate(prompt), timeout])
+      const response = await Promise.race([agent.generate(prompt), timeout]).finally(() => {
+        if (timer) clearTimeout(timer)
+      })
       const note = typeof response.text === 'string' ? response.text.trim() : ''
-      if (!note) return base
+      if (!note) {
+        console.warn('[tianji-agent] 模型返回空内容，回退本地规则')
+        return base
+      }
       return { ...base, mode: 'mastra' as const, agentNote: note.slice(0, 900) }
-    } catch {
+    } catch (error) {
+      const message = error instanceof Error ? error.message : String(error)
+      console.warn(`[tianji-agent] 模型会诊不可用，回退本地规则：${message.slice(0, 240)}`)
       return base
     }
   },

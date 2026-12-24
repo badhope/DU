@@ -153,14 +153,11 @@ async function vote(choice: 'a' | 'b' | 'draw') {
 const agentLoading = ref(false)
 const agentError = ref('')
 const agentResult = ref<{
-  mode?: string
-  provider?: string
-  model?: string
-  summary?: string
-  consensus?: string[]
-  disagreements?: string[]
-  actions?: string[]
-  masterNotes?: Array<{ masterId: string; name?: string; text: string }>
+  mode?: 'local' | 'mastra'
+  engine?: string
+  model?: string | null
+  agentNote?: string | null
+  passages?: Array<{ book: string; loc: string; text: string }>
 } | null>(null)
 
 async function runAgent() {
@@ -190,6 +187,14 @@ function sectionLineClass(line: string) {
 
 function cleanLine(line: string) {
   return line.replace(/^>\s*/, '').replace(/^- /, '')
+}
+
+function formatAgentNote(note: string) {
+  return note
+    .replace(/\*\*(.+?)\*\*/g, '$1')
+    .replace(/^\s*[*•-]\s+/gm, '· ')
+    .replace(/^\s*#{1,6}\s+/gm, '')
+    .trim()
 }
 </script>
 
@@ -406,35 +411,20 @@ function cleanLine(line: string) {
           </div>
           <p v-if="agentError" class="status-message error" style="margin-top: 12px">{{ agentError }}</p>
           <div v-if="agentResult" class="agent-output">
-            <p v-if="agentResult.provider || agentResult.model" style="font-size: 11.5px; color: var(--muted); margin-bottom: 8px">
-              引擎：{{ agentResult.mode === 'llm' ? 'AI 多角色会诊' : '规则会诊' }}
-              <template v-if="agentResult.provider"> · {{ agentResult.provider }}</template>
+            <p style="font-size: 11.5px; color: var(--muted); margin-bottom: 8px">
+              引擎：{{ agentResult.mode === 'mastra' ? 'Mastra 模型会诊' : '本地规则（未生成模型补充）' }}
               <template v-if="agentResult.model"> · {{ agentResult.model }}</template>
             </p>
-            <p v-if="agentResult.summary" style="color: var(--ink)">{{ agentResult.summary }}</p>
-            <div v-if="agentResult.consensus?.length" style="margin-top: 10px">
-              <strong>共识</strong>
-              <ul style="padding-left: 18px; list-style: disc; margin-top: 4px">
-                <li v-for="(item, i) in agentResult.consensus" :key="i">{{ item }}</li>
-              </ul>
-            </div>
-            <div v-if="agentResult.disagreements?.length" style="margin-top: 10px">
-              <strong>分歧</strong>
-              <ul style="padding-left: 18px; list-style: disc; margin-top: 4px">
-                <li v-for="(item, i) in agentResult.disagreements" :key="i">{{ item }}</li>
-              </ul>
-            </div>
-            <div v-if="agentResult.masterNotes?.length" style="margin-top: 12px; display: grid; gap: 10px">
-              <div v-for="(note, i) in agentResult.masterNotes" :key="i" style="padding: 12px; border-radius: 8px; background: var(--card); border: 1px solid var(--line-soft); white-space: pre-wrap">
-                <strong style="color: var(--red-deep)">{{ note.name || masterMeta(note.masterId).name }}</strong>
-                <p style="margin-top: 4px">{{ note.text }}</p>
-              </div>
-            </div>
-            <div v-if="agentResult.actions?.length" style="margin-top: 10px">
-              <strong>下一步</strong>
-              <ul style="padding-left: 18px; list-style: disc; margin-top: 4px">
-                <li v-for="(item, i) in agentResult.actions" :key="i">{{ item }}</li>
-              </ul>
+            <div v-if="agentResult.agentNote" class="agent-note" style="white-space: pre-wrap; color: var(--ink); line-height: 1.85">{{ formatAgentNote(agentResult.agentNote) }}</div>
+            <p v-else-if="agentResult.mode !== 'mastra'" style="color: var(--muted)">
+              本次没有生成模型补充，已保留上面的本地规则会诊结果。
+            </p>
+            <div v-if="agentResult.passages?.length" style="margin-top: 14px; display: grid; gap: 8px">
+              <strong style="font-size: 13px">本次核对到的古籍片段</strong>
+              <blockquote v-for="(passage, i) in agentResult.passages" :key="i" style="margin: 0; padding: 10px 12px; border-left: 2px solid var(--gold); background: var(--card); border-radius: 0 8px 8px 0">
+                <p style="color: var(--ink-soft); line-height: 1.75">{{ passage.text }}</p>
+                <cite style="display: block; margin-top: 4px; font-size: 11.5px; color: var(--muted)">——《{{ passage.book }}》{{ passage.loc }}</cite>
+              </blockquote>
             </div>
           </div>
         </div>
