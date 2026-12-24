@@ -6,7 +6,7 @@ import {
   type BlindMatch,
   type MasterId,
 } from './core-bridge'
-import { getDb, readings, claims, votes, safetyEvents, usageEvents, eq, or, desc } from '@augur/db'
+import { getDb, readings, readingShares, claims, votes, safetyEvents, usageEvents, eq, or, desc } from '@augur/db'
 import type { H3Event } from 'h3'
 import { decryptJson, encryptJson, hashIdentity, newId } from './crypto'
 import { getSessionUser, isAdminRole, type SessionUser } from './auth'
@@ -48,6 +48,102 @@ export interface ReadingDetail {
   }>
   vote: { choice: 'a' | 'b' | 'draw' | null; counts: { a: number; b: number; draw: number } }
   owner: boolean
+  /** 当前访问者能否生成/撤销分享（管理员仅查看他人报告时不可） */
+  canShare: boolean
+  share: { token: string; path: string } | null
+}
+
+/** 出生日期、时刻、真太阳时校正与紫微公农历生日都不进公开分享页 */
+const PRIVATE_FACT_FIELDS = new Set(['date', 'time', 'trueSolarTime', 'solarDate', 'lunarDate'])
+const PRIVATE_LINE_RE = /^\s*(?:[-•]\s*)?(公历|出生时间|真太阳时|农历)[：:]/
+
+function privateTokens(match: BlindMatch): string[] {
+  const tokens = new Set<string>()
+  const add = (value: unknown) => {
+    if (typeof value !== 'string') return
+    const text = value.trim()
+    if (text.length >= 4) tokens.add(text)
+  }
+  const addDate = (value: string) => {
+    add(value)
+    const parts = value.split('-')
+    if (parts.length === 3) add(parts.map((part) => String(Number(part))).join('-'))
+  }
+  if (match.request.birth) {
+    addDate(match.request.birth.date)
+    add(match.request.birth.time)
+  }
+  for (const answer of match.answers) {
+    for (const fact of answer.facts) {
+      for (const key of PRIVATE_FACT_FIELDS) {
+        const value = fact.fields[key]
+        if (typeof value !== 'string') continue
+        if (key === 'trueSolarTime') {
+          add(value)
+          addDate(value.split(' ')[0] ?? '')
+        } else if (key === 'solarDate' || key === 'date') {
+          addDate(value)
+        } else {
+          add(value)
+        }
+      }
+    }
+  }
+  return [...tokens].sort((a, b) => b.length - a.length)
+}
+
+function redactText(text: string, tokens: string[]): string {
+  let output = text
+  for (const token of tokens) output = output.split(token).join('（已隐去）')
+  return output
+}
+
+function redactBlock(text: string, tokens: string[]): string {
+  return text
+    .split('\n')
+    .filter((line) => !PRIVATE_LINE_RE.test(line))
+    .map((line) => redactText(line, tokens))
+    .join('\n')
+}
+
+/** 去掉整行出生信息与文中日期时间残留，保留四柱、五行、卦象等可公开盘面 */
+function redactLines(lines: string[], tokens: string[]): string[] {
+  return lines
+    .filter((line) => !PRIVATE_LINE_RE.test(line))
+    .map((line) => redactText(line, tokens))
+}
+
+export function sanitizeSharedMatch(match: BlindMatch): BlindMatch {
+  const { birth: _birth, ...request } = match.request
+  const { vote: _vote, votedAt: _votedAt, ...rest } = match
+  const tokens = privateTokens(match)
+  return {
+    ...rest,
+    request,
+    answers: match.answers.map((answer) => ({
+      ...answer,
+      text: redactBlock(answer.text, tokens),
+      sections: answer.sections.map((section) => ({ ...section, lines: redactLines(section.lines, tokens) })),
+      facts: answer.facts.map((fact) => ({
+        ...fact,
+        summary: redactText(fact.summary, tokens),
+        fields: Object.fromEntries(Object.entries(fact.fields).filter(([key]) => !PRIVATE_FACT_FIELDS.has(key))),
+      })),
+    })) as BlindMatch['answers'],
+  }
+}
+
+export interface SharedReading {
+  question: string
+  domain: string
+  createdAt: string
+  match: BlindMatch
+  claims: ReadingDetail['claims']
+  counts: { a: number; b: number; draw: number }
+}
+
+export function canShareReading(row: typeof readings.$inferSelect, user: SessionUser | null, visitorId: string): boolean {
+  return Boolean(user && row.userId === user.id) || row.visitorId === visitorId
 }
 
 export async function getOwnedReading(
@@ -85,6 +181,7 @@ export async function buildReadingDetail(event: H3Event, id: string): Promise<Re
   for (const vote of voteRows) counts[vote.choice] += 1
   const key = voterKeyOf(event, user?.id)
   const mine = voteRows.find((vote) => vote.voterKey === key)
+  const shareRow = db.select().from(readingShares).where(eq(readingShares.readingId, id)).get()
   return {
     id: row.id,
     question: row.question,
@@ -103,6 +200,44 @@ export async function buildReadingDetail(event: H3Event, id: string): Promise<Re
     })),
     vote: { choice: mine?.choice ?? null, counts },
     owner: Boolean(user && row.userId === user.id),
+    canShare: canShareReading(row, user, getVisitorId(event)),
+    share: shareRow ? { token: shareRow.token, path: `/s/${shareRow.token}` } : null,
+  }
+}
+
+/** 公开分享只读视图：不含出生信息、分享归属、个人投票与撤回的令牌 */
+export function getSharedReading(token: string): SharedReading | null {
+  const db = getDb()
+  const share = db.select().from(readingShares).where(eq(readingShares.token, token)).get()
+  if (!share) return null
+  const row = db.select().from(readings).where(eq(readings.id, share.readingId)).get()
+  if (!row) return null
+  let match: BlindMatch
+  try {
+    match = decryptJson<BlindMatch>(row.matchEnc)
+  } catch {
+    return null
+  }
+  const claimRows = db.select().from(claims).where(eq(claims.readingId, row.id)).orderBy(claims.dueAt).all()
+  const voteRows = db.select().from(votes).where(eq(votes.readingId, row.id)).all()
+  const counts = { a: 0, b: 0, draw: 0 }
+  for (const vote of voteRows) counts[vote.choice] += 1
+  return {
+    question: row.question,
+    domain: row.domain,
+    createdAt: row.createdAt.toISOString(),
+    match: sanitizeSharedMatch(match),
+    claims: claimRows.map((claim) => ({
+      id: claim.id,
+      readingId: claim.readingId,
+      masterId: claim.masterId,
+      text: claim.text,
+      dueAt: claim.dueAt.toISOString(),
+      status: claim.status,
+      createdAt: claim.createdAt.toISOString(),
+      resolvedAt: claim.resolvedAt ? claim.resolvedAt.toISOString() : null,
+    })),
+    counts,
   }
 }
 

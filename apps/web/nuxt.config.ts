@@ -35,6 +35,7 @@ export default defineNuxtConfig({
     public: {
       siteName: 'Augur',
       siteTagline: '先算事实，再谈选择',
+      siteUrl: process.env.NUXT_PUBLIC_SITE_URL || 'https://augur.badhope.top',
     },
   },
   devServer: {

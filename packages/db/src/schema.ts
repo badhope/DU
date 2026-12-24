@@ -112,6 +112,16 @@ export const readings = sqliteTable(
   ],
 )
 
+/** 报告的只读分享令牌：一报告一令牌，撤销即删除，公开页不得含出生信息 */
+export const readingShares = sqliteTable('reading_shares', {
+  token: text('token').primaryKey(),
+  readingId: text('reading_id')
+    .notNull()
+    .unique()
+    .references(() => readings.id, { onDelete: 'cascade' }),
+  createdAt: integer('created_at', { mode: 'timestamp_ms' }).notNull(),
+})
+
 /** 应验簿：从报告中抽出的带截止日期断言，到期由用户自行回填 */
 export const claims = sqliteTable(
   'claims',
@@ -242,6 +252,7 @@ export const schema = {
   verification,
   profiles,
   readings,
+  readingShares,
   claims,
   votes,
   savedCharts,

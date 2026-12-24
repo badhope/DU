@@ -1,6 +1,6 @@
 # Augur 平台设计（已落地版本）
 
-> 状态：本地开发版本 v0.0.2（2026-12-24），暂未对外部署
+> 状态：已上线版本 v0.0.3（2026-12-25），正式入口 https://augur.badhope.top
 
 Augur 是一个以传统文化研究为底座的 Web 平台：用确定性程序排盘得到不可篡改的盘面事实，再由两位不同门派的“大师”各自给出本地规则回答，标注分歧、古籍引证与可验证断言；需要时再调用独立的 Mastra AI 会诊模块补充一段克制的整理意见。
 
@@ -53,7 +53,8 @@ augur/
 | `/` | 首页 | 宣纸山河浅色默认主题与可切换暗色主题、大标题、问事入口、星盘 SVG、流程演示、今日一卦、三师与典籍入口 |
 | `/divine` | 问事 | 填写问题、领域与可选生辰；匿名可问；承载安全阻断提示 |
 | `/oracle` | 摇签小玩 | 16 支原创签文、梅花报数起卦、摇签动画、复制签文；按问题主题与问法匹配签池，以玄学口吻给出气机落点、回响与可行一步；娱乐向，不登录不存记录，可选问题走安全网关 |
-| `/reading/:id` | 会诊报告 | 盘面事实、两师独立回答、分歧、古籍引文、可验证断言、投票、AI 会诊补充 |
+| `/reading/:id` | 会诊报告 | 盘面事实、两师独立回答、分歧、古籍引文、可验证断言、投票、AI 会诊补充；本人可生成/撤销只读链接 |
+| `/s/:token` | 只读分享 | 凭随机令牌阅读报告；跳过出生日期、时刻、真太阳时与农历生日，不开放投票与修改 |
 | `/chart` | 排盘工作台 | 八字、紫微、梅花排盘与保存/载入盘面 |
 | `/library` | 典籍阅览室 | 12 部古籍检索、书目、分章阅读与引文回链 |
 | `/masters` | 三师榜 | 三位大师介绍、公开榜单与样本不足提示 |
@@ -106,12 +107,18 @@ HTTP 接口：
 
 ## 5. 数据与安全
 
-- **SQLite 表**：`user`、`session`、`account`、`verification`、`profiles`、`readings`、`claims`、`votes`、`saved_charts`、`articles`、`usage_events`、`safety_events`、`audit_logs`。
+- **SQLite 表**：`user`、`session`、`account`、`verification`、`profiles`、`readings`、`reading_shares`、`claims`、`votes`、`saved_charts`、`articles`、`usage_events`、`safety_events`、`audit_logs`。
 - **加密**：出生信息、完整会诊报告、个人盘面使用 AES-256-GCM 加密入库，密钥来自 `AUGUR_ENCRYPTION_KEY`（未配置时回退 `BETTER_AUTH_SECRET`，生产必须配置独立强密钥）。
-- **访问控制**：`/api/readings/:id` 仅本人账号、当前访客设备 Cookie 或管理员可读；匿名记录用 `tj_vid` 安全 Cookie 关联。
+- **访问控制**：`/api/readings/:id` 仅本人账号、当前访客设备 Cookie 或管理员可读；匿名记录用 `tj_vid` 安全 Cookie 关联。分享仅本人可创建/撤销，令牌存于 `reading_shares`（一报告一令牌），公开接口与页面不返回出生信息、个人投票与账号归属。
 - **安全事件**：只记录等级、分类与身份哈希，不存问题原文。
 - **管理员**：`AUGUR_ADMIN_EMAILS` 或 `npm run promote-admin -w @augur/db -- <email>`；`/admin` 当前只读。
 - **文案边界**：不承诺“必应验”“100% 准确”，不提供医疗诊断、法律意见或投资建议；自伤 / 他伤相关内容直接阻断并给出求助渠道。
+
+### 5.1 站点发现与 SEO
+
+- 全站默认输出 canonical、`og:site_name`、`og:locale`、`og:type`、`og:url` 与 Twitter 卡片，规范域名取自 `NUXT_PUBLIC_SITE_URL`；
+- `/robots.txt` 与 `/sitemap.xml` 由 Nitro 动态输出，sitemap 覆盖静态入口、已发布文章、十二部典籍与全部章节；
+- 报告页、分享页、个人中心、应验簿、登录与后台设置 `noindex`；不存在的书目与章节返回真实 404 状态并输出 `noindex`。
 
 ---
 
@@ -127,3 +134,11 @@ npm run check            # 以上全部串行执行，CI 必需检查
 ```
 
 CI 工作流为 `.github/workflows/ci.yml`，必需检查名为 `Type check & build`；`main` 分支通过 PR + CI 后 squash 合并。
+
+---
+
+## 7. 线上部署
+
+- **源站**：腾讯云轻量应用服务器（广州七区，Ubuntu 24.04），Node.js 22、Nginx、Certbot；应用位于 `/opt/augur/app`，SQLite 位于 `/var/lib/augur/augur.sqlite`，环境变量位于 `/etc/augur/augur.env`；systemd 服务 `augur-web` 与 `augur-agent` 仅监听回环地址，Nginx 80 反代到 `127.0.0.1:3000`。
+- **中转**：因 `augur.badhope.top` 未在腾讯云备案，域名解析到香港节点（野草云），由香港 Nginx 做 443 TLS 终结（Let's Encrypt 自动续期）后回源腾讯云；回源时改写 `Host` 并用 `X-Forwarded-Host` 传递原始域名。裸 IP 作为应急入口保留。
+- **运维入口**：腾讯云 22 端口关闭，改由自动化助手（TAT）执行部署、诊断与重启；香港节点仍以密钥 SSH 管理，Nginx 改动前先 `nginx -t` 再 `systemctl reload nginx`。

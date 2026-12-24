@@ -1,7 +1,10 @@
 <script setup lang="ts">
 useHead({
   title: '登录 / 注册',
-  meta: [{ name: 'description', content: '登录 Augur，跨设备保存问事报告、应验簿记录与加密出生档案。' }],
+  meta: [
+    { name: 'robots', content: 'noindex, nofollow' },
+    { name: 'description', content: '登录 Augur，跨设备保存问事报告、应验簿记录与加密出生档案。' },
+  ],
 })
 
 const route = useRoute()

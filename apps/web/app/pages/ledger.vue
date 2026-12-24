@@ -1,7 +1,10 @@
 <script setup lang="ts">
 useHead({
   title: '应验簿 · 把说过的话记下来',
-  meta: [{ name: 'description', content: '应验簿：所有报告中的可验证断言集中到此，事后按时间回填是否应验，用于校准三师榜单与个人判断。' }],
+  meta: [
+    { name: 'robots', content: 'noindex, nofollow' },
+    { name: 'description', content: '应验簿：所有报告中的可验证断言集中到此，事后按时间回填是否应验，用于校准三师榜单与个人判断。' },
+  ],
 })
 
 interface LedgerRow {

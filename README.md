@@ -3,12 +3,12 @@
 > 先算事实，再谈选择。
 
 [![CI](https://github.com/badhope/augur/actions/workflows/ci.yml/badge.svg)](https://github.com/badhope/augur/actions/workflows/ci.yml)
-[![Version](https://img.shields.io/badge/version-0.0.2-c0392b)](https://github.com/badhope/augur/releases/tag/v0.0.2)
+[![Version](https://img.shields.io/badge/version-0.0.3-c0392b)](https://github.com/badhope/augur/releases/tag/v0.0.3)
 [![License](https://img.shields.io/badge/license-MIT-2c6e49)](LICENSE)
 [![Nuxt](https://img.shields.io/badge/Nuxt-4.x-00DC82)](https://nuxt.com)
 [![Mastra](https://img.shields.io/badge/Agent-Mastra-111827)](https://mastra.ai)
 
-**当前版本：** `0.0.2` · **运行环境：** Node.js ≥ 22.5 · **当前状态：** 本地开发
+**当前版本：** `0.0.3` · **运行环境：** Node.js ≥ 22.5 · **当前状态：** 已上线（https://augur.badhope.top）
 
 Augur 是一个**独立 Web 平台**。名字取自古罗马的“观兆者、占卜师”，对应平台观象问事、先算事实的定位；它不是社交软件里的机器人插件，也不只是一个 AI 聊天壳。平台以传统文化研究为底座：
 
@@ -18,7 +18,7 @@ Augur 是一个**独立 Web 平台**。名字取自古罗马的“观兆者、�
 - 收录 **12 部公版古籍全文（约 187 万字）**，支持繁简归一检索与章节阅读；
 - AI 会诊（Mastra）只是**可替换模块**（`apps/agent`），未配置模型密钥时全站使用本地规则照常运行。
 
-当前版本：`0.0.2`。仓库只保留 Augur 平台代码，旧版实现、旧静态站和旧发布均已移除。项目当前在本地开发，待明确指定服务器后再做对外部署。
+当前版本：`0.0.3`。仓库只保留 Augur 平台代码，旧版实现、旧静态站和旧发布均已移除。正式入口为 **https://augur.badhope.top**：应用与 SQLite 运行在腾讯云轻量应用服务器，香港节点做 TLS 终结与反代；裸 IP `http://119.29.75.145` 保留为应急入口。
 
 ---
 
@@ -29,7 +29,8 @@ Augur 是一个**独立 Web 平台**。名字取自古罗马的“观兆者、�
 | `/` | 首页：今日一卦、摇签入口、三师、核心流程、精选文章与典籍入口 |
 | `/divine` | 问事：填写问题、领域与可选生辰，进入两师盲测会诊 |
 | `/oracle` | 摇签小玩：16 支原创签文 + 梅花报数起卦，按问题主题与问法匹配签池并生成玄学口吻的「签落你事」回响、气机落点与可行一步；娱乐向、不登录、不存记录 |
-| `/reading/:id` | 报告：盘面事实、两师回答、引文、应验断言、投票、AI 补充 |
+| `/reading/:id` | 报告：盘面事实、两师回答、引文、应验断言、投票、AI 补充；本人可生成/撤销只读分享链接（脱敏出生日期与时刻） |
+| `/s/:token` | 报告只读分享页：凭不可猜测令牌查看盘面、会诊与引文，不开放投票与修改 |
 | `/chart` | 排盘工作台：八字 / 紫微 / 梅花，支持保存盘面与载入 |
 | `/library`、`/library/:book`、`/library/:book/:chapter` | 典籍阅览室：十二部古籍检索与分章阅读 |
 | `/masters` | 三师介绍与公开榜单（ELO + 威尔逊下界，样本不足明确标注） |
@@ -39,6 +40,7 @@ Augur 是一个**独立 Web 平台**。名字取自古罗马的“观兆者、�
 | `/login` | 邮箱密码注册 / 登录（Better Auth） |
 | `/admin` | 只读运营后台：用量、报告、安全命中、用户与审计 |
 | `/about` | 平台定位、流程、架构与边界声明 |
+| `/robots.txt`、`/sitemap.xml` | 搜索引擎抓取规则与站点地图（含静态页、文章、十二部典籍与章节） |
 
 ---
 
@@ -100,7 +102,7 @@ npm run start          # 启动 apps/web（读取 apps/web/.output）
 node apps/agent/dist/server.mjs
 ```
 
-`apps/web` 默认读取仓库根 `.env`；数据库与语料路径可通过 `AUGUR_DB_PATH`、`AUGUR_PUBLIC_DIR` 覆盖。项目仍在本地开发阶段，部署相关配置等确定服务器后再补。
+`apps/web` 默认读取仓库根 `.env`；数据库与语料路径可通过 `AUGUR_DB_PATH`、`AUGUR_PUBLIC_DIR` 覆盖。线上由 systemd 托管 `augur-web`（`127.0.0.1:3000`）与 `augur-agent`（`127.0.0.1:3100`），Nginx 反代并签发 HTTPS；站点规范地址通过 `NUXT_PUBLIC_SITE_URL` 指定。
 
 详细设计见 [`docs/PLATFORM.md`](./docs/PLATFORM.md)。
 
@@ -118,6 +120,7 @@ node apps/agent/dist/server.mjs
 | `AUGUR_ADMIN_EMAILS` | 管理员邮箱（逗号分隔） | 会话层自动提升为 admin |
 | `AUGUR_AGENT_URL` | Web 调用 Agent 的地址 | 留空则 `/api/consult` 返回 503，平台仍用本地规则 |
 | `AUGUR_AGENT_HOST` / `AUGUR_AGENT_PORT` | Agent 监听地址与端口 | `127.0.0.1` / `3100` |
+| `NUXT_PUBLIC_SITE_URL` | 站点对外规范地址，用于 canonical、OG、sitemap 与 robots | `https://augur.badhope.top` |
 | `AUGUR_AGENT_MODEL` | Mastra 模型标识 | 留空时有 `DEEPSEEK_API_KEY` 用 `deepseek/deepseek-chat`，否则纯本地规则 |
 | `AUGUR_AGENT_BASE_URL` | OpenAI 兼容网关地址（填到 `/v1`） | 与 `AUGUR_AGENT_API_KEY` 搭配使用；配置后强制走 `/chat/completions` |
 | `AUGUR_AGENT_API_KEY` | 网关分组令牌 | 也兼容 `OPENAI_API_KEY`；`AUGUR_` 变量优先 |

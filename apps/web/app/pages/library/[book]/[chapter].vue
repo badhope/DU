@@ -26,6 +26,7 @@ watch(
 )
 
 const data = computed(() => res.value?.data ?? null)
+if ((error.value || !data.value) && useRequestEvent()) setResponseStatus(useRequestEvent()!, 404)
 const paragraphs = computed(() => {
   const text = data.value?.chapter.text ?? ''
   return text
@@ -52,11 +53,14 @@ function renderParagraph(text: string) {
 }
 
 useHead({
-  title: computed(() => (data.value ? `${data.value.chapter.title} · ${data.value.book.title}` : '典籍阅读')),
+  title: computed(() => (data.value ? `${data.value.chapter.title} · ${data.value.book.title}` : '没有找到这一章')),
   meta: computed(() =>
     data.value
-      ? [{ name: 'description', content: `《${data.value.book.title}》${data.value.chapter.title} 原文在线阅读。` }]
-      : [],
+      ? [
+          { name: 'description', content: `《${data.value.book.title}》${data.value.chapter.title} 原文在线阅读。` },
+          { property: 'og:title', content: `${data.value.chapter.title} · ${data.value.book.title}` },
+        ]
+      : [{ name: 'robots', content: 'noindex' }],
   ),
 })
 </script>
@@ -64,7 +68,8 @@ useHead({
 <template>
   <div class="container">
     <div v-if="error || !data" class="empty-state" style="margin-top: 60px">
-      <strong>没有找到这一章</strong>
+      <p class="eyebrow">典籍阅读</p>
+      <h1 class="page-title" style="font-size: 28px">没有找到这一章</h1>
       <p>章节链接可能有误，或语料尚未包含该章节。</p>
       <div style="margin-top: 16px"><NuxtLink to="/library" class="btn btn-primary">返回典籍阅览室</NuxtLink></div>
     </div>

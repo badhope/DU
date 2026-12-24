@@ -30,14 +30,28 @@ const { data: firstChapterRes } = await useFetch<{
 })
 const chapters = computed(() => firstChapterRes.value?.data.chapters ?? [])
 
-useHead({ title: computed(() => (book.value ? `${book.value.title} · 典籍` : '书目')) })
+if (!book.value && useRequestEvent()) setResponseStatus(useRequestEvent()!, 404)
+
+useHead({
+  title: computed(() => (book.value ? `${book.value.title} · 典籍` : '没有找到这部书')),
+  meta: computed(() =>
+    book.value
+      ? [
+          { name: 'description', content: `《${book.value.title}》${book.value.author || '佚名'}著，共 ${book.value.chapters} 章、${formatNumber(book.value.chars)} 字，可在线阅读与检索原文。` },
+          { property: 'og:title', content: `${book.value.title} · 典籍` },
+          { property: 'og:description', content: `《${book.value.title}》原文在线阅读，支持繁简归一检索与引文回查。` },
+        ]
+      : [{ name: 'robots', content: 'noindex' }],
+  ),
+})
 </script>
 
 <template>
   <div class="container">
     <div v-if="booksError || !book" class="empty-state" style="margin-top: 60px">
-      <strong>没有找到这部书</strong>
-      <p>它可能不在站内公版语料中。</p>
+      <p class="eyebrow">典籍阅览室</p>
+      <h1 class="page-title" style="font-size: 28px">没有找到这部书</h1>
+      <p>它可能不在站内公版语料中，或书目链接有误。</p>
       <div style="margin-top: 16px"><NuxtLink to="/library" class="btn btn-primary">返回典籍阅览室</NuxtLink></div>
     </div>
     <template v-else>
