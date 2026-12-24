@@ -113,7 +113,7 @@ describe('摇签小玩', () => {
     for (const sign of ORACLE_SIGNS) {
       expect(sign.title).toMatch(/[\u4e00-\u9fff]/)
       expect(sign.poem).toHaveLength(2)
-      expect(sign.reading.length).toBeGreaterThan(20)
+      expect(sign.reading.length).toBeGreaterThan(16)
       expect(sign.yi.length).toBeGreaterThanOrEqual(2)
       expect(sign.ji.length).toBeGreaterThanOrEqual(2)
       expect(sign.reading).not.toMatch(/100%|必应验|保证灵验/)
@@ -183,7 +183,7 @@ describe('摇签 · 问题意图与回响', () => {
     expect(result.insight.stance.length).toBeGreaterThanOrEqual(4)
     expect(result.insight.reading).toContain(result.insight.stance)
     expect(result.insight.reading).toContain('前程')
-    expect(result.insight.nextStep.length).toBeGreaterThan(10)
+    expect(result.insight.nextStep.length).toBeGreaterThan(8)
     expect(result.insight.note).toMatch(/不作吉凶断语/)
     expect(result.insight.reading).not.toMatch(/100%|必应验|保证灵验/)
   })

@@ -5,7 +5,7 @@ useHead({
     {
       name: 'description',
       content:
-        'Augur 摇签：选一个此刻的心境，摇一支签，配一卦梅花易数。签不替你断命，只借四句签诗、一卦梅花，照见此刻气机与可走的一步。仅供娱乐与自省，不预测现实。',
+        'Augur 摇签：心念一事，摇一支签。签不预言，只借四句签诗、一卦梅花，照见此刻气机。仅供娱乐与自省。',
     },
   ],
 })
@@ -160,10 +160,10 @@ async function copyShare() {
       </p>
       <div class="oracle-head-grid">
         <div>
-          <p class="eyebrow">签筒 · 一签一卦，照见此刻气机</p>
+          <p class="eyebrow">签筒 · 一签一卦，照见气机</p>
           <h1 class="page-title oracle-title">摇一签，<span class="oracle-brush">照见此刻气机</span></h1>
           <p class="page-desc">
-            选一个此刻的心境，心里默念一件小事，摇出一支签。签不替你断命，也不替你做决定；只借四句签诗、一卦梅花，照见此刻气机与可走的一步。
+            选一个心境，念一件小事，摇一支签。签不预言，只照见此刻。
           </p>
           <div class="oracle-disclaimer">
             <span><AugurIcon name="spark" /> 仅供娱乐与自省</span>
@@ -258,15 +258,15 @@ async function copyShare() {
           </div>
           <div class="tube-caption">
             <span class="tube-mark">A · 签</span>
-            <p v-if="shaking">签筒轻摇，听一听落签的声音……</p>
-            <p v-else-if="result">签已落定。再看一眼，它是否照见了什么。</p>
-            <p v-else>先静一静，在心里念一件此刻挂念的小事。</p>
+            <p v-if="shaking">签筒轻摇，听落签之声……</p>
+            <p v-else-if="result">签已落定。看一眼，它照见了什么。</p>
+            <p v-else>先静一静，念一件挂念的小事。</p>
           </div>
         </div>
 
         <div class="oracle-controls panel">
-          <h2 class="panel-title">先定一个心境</h2>
-          <p class="panel-sub">不必把问题写得很重。摇签是轻量的小仪式；真的难事，请回问事会诊。</p>
+          <h2 class="panel-title">先定心境</h2>
+          <p class="panel-sub">不必写得太重，一念即可。</p>
           <div class="oracle-theme-grid" role="group" aria-label="摇签主题">
             <button
               v-for="item in themes"
@@ -294,7 +294,7 @@ async function copyShare() {
               @keydown.enter.prevent="shake"
             />
           </label>
-          <p class="form-hint oracle-privacy">不登录、不保存问题与结果；只用于本次摇签。</p>
+          <p class="form-hint oracle-privacy">不登录、不留痕，只用于本次摇签。</p>
 
           <button
             type="button"
@@ -425,16 +425,16 @@ async function copyShare() {
 
       <div v-else class="oracle-empty">
         <div class="tip-card">
-          <h4>怎么玩</h4>
+          <h4>如何摇签</h4>
           <ol>
-            <li>选一个此刻最接近的主题，问题可不写。</li>
-            <li>点一下“摇一签”，等签筒落定。</li>
-            <li>先读签诗与「签落你事」，再看签文原解与梅花卦象；把它当作一面镜子，而不是断语。</li>
+            <li>定一个心境，问题可不写。</li>
+            <li>点“摇一签”，等签落定。</li>
+            <li>先看签诗，再看「签落你事」；只作一面镜子。</li>
           </ol>
         </div>
         <div class="tip-card">
           <h4>想认真问一件事？</h4>
-          <p>摇签只适合轻量娱乐。真正影响生活的选择，请去问事页写下具体处境，让确定性排盘和两师会诊帮你拆解。</p>
+          <p>摇签只作轻问。真正影响生活的选择，请去问事页细看。</p>
           <NuxtLink to="/divine" class="btn btn-jade btn-sm">去问事会诊 →</NuxtLink>
         </div>
       </div>
