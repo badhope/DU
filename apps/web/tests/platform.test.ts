@@ -151,23 +151,23 @@ describe('摇签 · 问题意图与回响', () => {
     expect(analyzeOracleQuestion('general', '下个月考研能不能过？')).toMatchObject({
       theme: 'study',
       intent: 'trend',
-      intentLabel: '走势',
+      intentLabel: '气运',
       hasQuestion: true,
     })
     expect(analyzeOracleQuestion('general', '这个新工作要不要接，有点纠结')).toMatchObject({
       theme: 'career',
       intent: 'decision',
-      intentLabel: '抉择',
+      intentLabel: '去留',
     })
     expect(analyzeOracleQuestion('general', '这段关系该怎么沟通？')).toMatchObject({
       theme: 'love',
       intent: 'method',
-      intentLabel: '方法',
+      intentLabel: '破局',
     })
     expect(analyzeOracleQuestion('career', '最近好累，很焦虑')).toMatchObject({
       theme: 'career',
       intent: 'emotion',
-      intentLabel: '心绪',
+      intentLabel: '心象',
     })
     expect(analyzeOracleQuestion('general')).toMatchObject({ theme: 'general', intent: 'general', hasQuestion: false })
   })
@@ -184,7 +184,7 @@ describe('摇签 · 问题意图与回响', () => {
     expect(result.insight.reading).toContain(result.insight.stance)
     expect(result.insight.reading).toContain('前程')
     expect(result.insight.nextStep.length).toBeGreaterThan(10)
-    expect(result.insight.note).toMatch(/不是预测/)
+    expect(result.insight.note).toMatch(/不作吉凶断语/)
     expect(result.insight.reading).not.toMatch(/100%|必应验|保证灵验/)
   })
 
@@ -193,7 +193,7 @@ describe('摇签 · 问题意图与回响', () => {
     if ('error' in result) throw new Error('draw failed')
     expect(result.insight.theme).toBe('general')
     expect(result.insight.intent).toBe('general')
-    expect(result.insight.echo).toContain('没有写下具体问题')
+    expect(result.insight.echo).toMatch(/未落一字|随缘/)
     expect(result.insight.stance.length).toBeGreaterThan(2)
   })
 

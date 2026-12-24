@@ -5,7 +5,7 @@ useHead({
     {
       name: 'description',
       content:
-        'Augur 摇签：选一个此刻的心情，摇一支签，配一卦梅花易数。纯属传统文化娱乐与自省小仪式，不预测现实，不替你做决定。',
+        'Augur 摇签：选一个此刻的心境，摇一支签，配一卦梅花易数。签不替你断命，只借四句签诗、一卦梅花，照见此刻气机与可走的一步。仅供娱乐与自省，不预测现实。',
     },
   ],
 })
@@ -76,7 +76,7 @@ const shareText = computed(() => {
   if (!result.value) return ''
   const s = result.value.sign
   const insight = result.value.insight
-  return `Augur 摇签 · 第 ${s.no} 签「${s.title}」\n${s.poem.join('\n')}\n\n${insight.echo}\n倾向：${insight.stance}\n${insight.reading}\n下一步：${insight.nextStep}\n\n签文原意：${s.reading}\n\n宜：${s.yi.join('、')}\n忌：${s.ji.join('、')}\n\n仅供娱乐与自省，不作现实决策依据。`
+  return `Augur 摇签 · 第 ${s.no} 签「${s.title}」\n${s.poem.join('\n')}\n\n${insight.echo}\n气机落点：${insight.stance}\n${insight.reading}\n可行一步：${insight.nextStep}\n\n签文原解：${s.reading}\n\n宜：${s.yi.join('、')}\n忌：${s.ji.join('、')}\n\n此解仅供娱乐与自省，不作吉凶断语，亦不代你落子。`
 })
 
 function themeLabel(value: string): string {
@@ -160,10 +160,10 @@ async function copyShare() {
       </p>
       <div class="oracle-head-grid">
         <div>
-          <p class="eyebrow">签筒 · 娱乐向传统文化小仪式</p>
-          <h1 class="page-title oracle-title">摇一签，<span class="oracle-brush">给此刻一点提示</span></h1>
+          <p class="eyebrow">签筒 · 一签一卦，照见此刻气机</p>
+          <h1 class="page-title oracle-title">摇一签，<span class="oracle-brush">照见此刻气机</span></h1>
           <p class="page-desc">
-            选一个此刻的心情，心里念一件小事，摇出一支签。它不预言未来，也不替你做决定；只是借四句签诗、一卦梅花，陪你换一个角度看现在。
+            选一个此刻的心境，心里默念一件小事，摇出一支签。签不替你断命，也不替你做决定；只借四句签诗、一卦梅花，照见此刻气机与可走的一步。
           </p>
           <div class="oracle-disclaimer">
             <span><AugurIcon name="spark" /> 仅供娱乐与自省</span>
@@ -265,8 +265,8 @@ async function copyShare() {
         </div>
 
         <div class="oracle-controls panel">
-          <h2 class="panel-title">先选一个心情</h2>
-          <p class="panel-sub">不必把问题写得很重。摇签是轻量的小仪式，真的难事请回问事会诊。</p>
+          <h2 class="panel-title">先定一个心境</h2>
+          <p class="panel-sub">不必把问题写得很重。摇签是轻量的小仪式；真的难事，请回问事会诊。</p>
           <div class="oracle-theme-grid" role="group" aria-label="摇签主题">
             <button
               v-for="item in themes"
@@ -340,17 +340,17 @@ async function copyShare() {
           </div>
           <div class="sign-insight">
             <div class="sign-insight-head">
-              <span class="sign-label">落到你这件事 · {{ result.insight.intentLabel }}</span>
+              <span class="sign-label">签落你事 · {{ result.insight.intentLabel }}</span>
               <span class="insight-stance">{{ result.insight.stance }}</span>
             </div>
             <p class="insight-echo">{{ result.insight.echo }}</p>
             <p class="insight-reading">{{ result.insight.reading }}</p>
-            <p class="insight-step"><strong>下一步</strong>{{ result.insight.nextStep }}</p>
+            <p class="insight-step"><strong>可行一步</strong>{{ result.insight.nextStep }}</p>
             <p class="insight-note">{{ result.insight.note }}</p>
           </div>
 
           <div class="sign-reading">
-            <span class="sign-label">签文原意</span>
+            <span class="sign-label">签文原解</span>
             <p>{{ result.sign.reading }}</p>
           </div>
           <div class="sign-actions">
@@ -429,7 +429,7 @@ async function copyShare() {
           <ol>
             <li>选一个此刻最接近的主题，问题可不写。</li>
             <li>点一下“摇一签”，等签筒落定。</li>
-            <li>先读签诗与「落到你这件事」，再看签文原意与梅花卦象；把它当作一面镜子，而不是答案。</li>
+            <li>先读签诗与「签落你事」，再看签文原解与梅花卦象；把它当作一面镜子，而不是断语。</li>
           </ol>
         </div>
         <div class="tip-card">
