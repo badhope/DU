@@ -99,23 +99,7 @@ npm run start          # 启动 apps/web（读取 apps/web/.output）
 node apps/agent/dist/server.mjs
 ```
 
-`apps/web` 默认读取仓库根 `.env`；也可由进程管理器（systemd / pm2 / Docker）注入环境变量。数据库与语料路径均可通过 `AUGUR_DB_PATH`、`AUGUR_PUBLIC_DIR` 覆盖。
-
-### 用 systemd + Nginx 部署
-
-仓库的 `deploy/` 目录提供可用于自托管的部署模板（当前未绑定线上服务器）：
-
-- `deploy/systemd/augur-web.service`、`deploy/systemd/augur-agent.service`：Web 与 Agent 的守护进程配置；
-- `deploy/nginx/augur.conf.example`：HTTPS 反向代理模板（把 `__DOMAIN__` 替换为实际域名）；
-- `deploy/augur.env.example`：生产环境变量模板，密钥字段只留占位符。
-
-部署要点：
-
-1. 在服务器上准备 Node.js 22 运行时，把仓库构建产物放到 `/opt/augur/app`；
-2. 生产环境变量放到 `/opt/augur/config/augur.env`，权限设为 `600`，不要提交到 Git；
-3. 用 systemd 启动 `augur-web`（`127.0.0.1:3200`）与 `augur-agent`（`127.0.0.1:3201`），两者都不直接暴露公网；
-4. Nginx 负责 80 → 443 跳转、TLS 证书与反代，证书用 certbot 申请并自动续期；
-5. 上线后检查 `/api/health`、`/health`、首页与一次完整的问事 / 注册 / AI 会诊流程。
+`apps/web` 默认读取仓库根 `.env`；数据库与语料路径可通过 `AUGUR_DB_PATH`、`AUGUR_PUBLIC_DIR` 覆盖。项目仍在本地开发阶段，部署相关配置等确定服务器后再补。
 
 详细设计见 [`docs/PLATFORM.md`](./docs/PLATFORM.md)。
 
@@ -225,6 +209,5 @@ npm run promote-admin -w @augur/db -- you@example.com
 
 - [平台设计文档](./docs/PLATFORM.md)
 - [环境变量示例](./.env.example)
-- [部署模板（systemd / Nginx）](./deploy/)
 - [CI 工作流](./.github/workflows/ci.yml)
 - [版本发布](https://github.com/badhope/augur/releases)
