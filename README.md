@@ -3,12 +3,12 @@
 > 先算事实，再谈选择。
 
 [![CI](https://github.com/badhope/augur/actions/workflows/ci.yml/badge.svg)](https://github.com/badhope/augur/actions/workflows/ci.yml)
-[![Version](https://img.shields.io/badge/version-0.0.4-c0392b)](https://github.com/badhope/augur/releases/tag/v0.0.4)
+[![Version](https://img.shields.io/badge/version-0.0.5-c0392b)](https://github.com/badhope/augur/releases/tag/v0.0.5)
 [![License](https://img.shields.io/badge/license-MIT-2c6e49)](LICENSE)
 [![Nuxt](https://img.shields.io/badge/Nuxt-4.x-00DC82)](https://nuxt.com)
 [![Mastra](https://img.shields.io/badge/Agent-Mastra-111827)](https://mastra.ai)
 
-**当前版本：** `0.0.4` · **运行环境：** Node.js ≥ 22.5 · **当前状态：** 已上线（https://augur.badhope.top）
+**当前版本：** `0.0.5` · **运行环境：** Node.js ≥ 22.5 · **当前状态：** 已上线（https://augur.badhope.top）
 
 Augur 是一个**独立 Web 平台**。名字取自古罗马的“观兆者、占卜师”，对应平台观象问事、先算事实的定位；它不是社交软件里的机器人插件，也不只是一个 AI 聊天壳。平台以传统文化研究为底座：
 
@@ -18,7 +18,7 @@ Augur 是一个**独立 Web 平台**。名字取自古罗马的“观兆者、�
 - 收录 **12 部公版古籍全文（约 187 万字）**，支持繁简归一检索与章节阅读；
 - AI 会诊（Mastra）只是**可替换模块**（`apps/agent`），未配置模型密钥时全站使用本地规则照常运行。
 
-当前版本：`0.0.4`。仓库只保留 Augur 平台代码，旧版实现、旧静态站和旧发布均已移除。正式入口为 **https://augur.badhope.top**：应用与 SQLite 运行在腾讯云轻量应用服务器，香港节点做 TLS 终结与反代；裸 IP `http://119.29.75.145` 保留为应急入口。
+当前版本：`0.0.5`。仓库只保留 Augur 平台代码，旧版实现、旧静态站和旧发布均已移除。正式入口为 **https://augur.badhope.top**：应用与 SQLite 运行在腾讯云轻量应用服务器，香港节点做 TLS 终结与反代；裸 IP `http://119.29.75.145` 保留为应急入口。
 
 ---
 
@@ -38,7 +38,7 @@ Augur 是一个**独立 Web 平台**。名字取自古罗马的“观兆者、�
 | `/ledger` | 应验簿：断言列表与命中 / 未中 / 说不清回填 |
 | `/me` | 个人中心：问事记录、加密出生档案、统计与账号 |
 | `/login` | 邮箱密码注册 / 登录（Better Auth） |
-| `/admin` | 只读运营后台：用量、报告、安全命中、用户与审计 |
+| `/admin` | 运营后台：用量、报告、安全命中、用户搜索与角色管理、审计日志 |
 | `/about` | 平台定位、流程、架构与边界声明 |
 | `/robots.txt`、`/sitemap.xml` | 搜索引擎抓取规则与站点地图（含静态页、文章、十二部典籍与章节） |
 
@@ -193,7 +193,7 @@ Web 端 `/api/consult` 只是可选代理：只有配置 `AUGUR_AGENT_URL` 才�
 npm run promote-admin -w @augur/db -- you@example.com
 ```
 
-或将邮箱加入 `AUGUR_ADMIN_EMAILS`（会话层动态提升，无需改库）。后台 `/admin` 当前为只读看板，不提供改权与删库操作。
+或将邮箱加入 `AUGUR_ADMIN_EMAILS`（会话层动态提升，无需改库）。后台 `/admin` 支持搜索用户、查看活跃统计与按权限调整角色：运营仅可查看；管理员可调整普通用户与运营；只有站长可授予管理员。站长、环境变量管理员与本人账号受保护，每次角色调整都会写入审计日志；后台仍不提供删除用户或查看问事原文。
 
 - 重置本地数据：停止服务后删除 `.data/augur.sqlite`（及 `-wal` / `-shm` 文件），重新启动即可。
 

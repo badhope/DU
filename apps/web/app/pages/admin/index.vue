@@ -4,6 +4,8 @@ useHead({
   meta: [{ name: 'robots', content: 'noindex, nofollow' }],
 })
 
+type AdminRoleValue = 'user' | 'operator' | 'admin' | 'owner'
+
 interface OverviewPayload {
   corpus: { books: number; chapters: number; chars: number }
   counts: {
@@ -19,29 +21,75 @@ interface OverviewPayload {
   usage: { total: number; tokensIn: number; tokensOut: number; cost: number }
   recentReadings: Array<{ id: string; domain: string; engine: string; createdAt: string }>
   safetyEvents: Array<{ id: string; level: string; category: string; createdAt: string }>
-  auditLogs: Array<{ id: string; action: string; target: string | null; detail: string | null; createdAt: string }>
+  auditLogs: Array<{
+    id: string
+    actorId: string | null
+    actorName: string | null
+    action: string
+    target: string | null
+    targetName: string | null
+    detail: string | null
+    createdAt: string
+  }>
 }
 interface AdminUserRow {
   id: string
   name: string
   email: string
-  role: string
+  role: AdminRoleValue
   createdAt: string
+  isEnvAdmin: boolean
+  stats: { readings: number; claims: number; profiles: number; savedCharts: number }
+  canChangeRole: boolean
+  roleOptions: AdminRoleValue[]
+  protectReason: string
+}
+interface UsersPayload {
+  total: number
+  page: number
+  pageSize: number
+  pageCount: number
+  items: AdminUserRow[]
+  roleCounts: Record<AdminRoleValue, number>
+  canManageRoles: boolean
+  actor: { id: string; role: AdminRoleValue }
 }
 
-const { data: overviewRes, error: overviewError } = await useFetch<{ ok: boolean; data: OverviewPayload }>('/api/admin/overview')
-const { data: usersRes } = await useFetch<{ ok: boolean; data: { total: number; items: AdminUserRow[] } }>('/api/admin/users')
+const { data: overviewRes, error: overviewError, refresh: refreshOverview } = await useFetch<{ ok: boolean; data: OverviewPayload }>('/api/admin/overview')
+
+const searchInput = ref('')
+const userQuery = reactive({ q: '', role: 'all', page: 1, pageSize: 10 })
+const { data: usersRes, error: usersError, refresh: refreshUsers, pending: usersPending } = await useFetch<{
+  ok: boolean
+  data: UsersPayload
+}>('/api/admin/users', { query: userQuery })
 
 const overview = computed(() => overviewRes.value?.data ?? null)
-const users = computed(() => usersRes.value?.data.items ?? [])
-const userTotal = computed(() => usersRes.value?.data.total ?? 0)
+const usersPayload = computed(() => usersRes.value?.data ?? null)
+const users = computed(() => usersPayload.value?.items ?? [])
+const userTotal = computed(() => usersPayload.value?.total ?? 0)
+const pageCount = computed(() => usersPayload.value?.pageCount ?? 1)
+const usersStatusCode = computed(() => {
+  const err = usersError.value as { statusCode?: number; status?: number } | null
+  return err?.statusCode ?? err?.status ?? 0
+})
+
 const statusCode = computed(() => {
   const err = overviewError.value as { statusCode?: number; status?: number } | null
   return err?.statusCode ?? err?.status ?? 0
 })
 
 const roleLabel: Record<string, string> = { user: '普通用户', operator: '运营', admin: '管理员', owner: '站长' }
+const roleTagClass: Record<string, string> = { user: '', operator: 'tag-jade', admin: 'tag-gold', owner: 'tag-gold' }
+const roleFilters: Array<{ value: 'all' | AdminRoleValue; label: string }> = [
+  { value: 'all', label: '全部用户' },
+  { value: 'user', label: '普通用户' },
+  { value: 'operator', label: '运营' },
+  { value: 'admin', label: '管理员' },
+  { value: 'owner', label: '站长' },
+]
 const levelLabel: Record<string, string> = { block: '拦截', review: '需复核', warn: '提醒' }
+const auditActionLabel: Record<string, string> = { 'admin.user.role': '调整用户角色' }
 const domainText: Record<string, string> = {
   career: '前程',
   love: '感情',
@@ -50,6 +98,72 @@ const domainText: Record<string, string> = {
   wealth: '钱财',
   family: '家人',
   general: '整体',
+}
+
+function roleCount(role: 'all' | AdminRoleValue): number {
+  const counts = usersPayload.value?.roleCounts
+  if (!counts) return 0
+  if (role === 'all') return counts.user + counts.operator + counts.admin + counts.owner
+  return counts[role] ?? 0
+}
+
+function applySearch() {
+  userQuery.q = searchInput.value.trim()
+  userQuery.page = 1
+}
+
+function resetFilters() {
+  searchInput.value = ''
+  userQuery.q = ''
+  userQuery.role = 'all'
+  userQuery.page = 1
+}
+
+function setRoleFilter(role: 'all' | AdminRoleValue) {
+  userQuery.role = role
+  userQuery.page = 1
+}
+
+function goPage(next: number) {
+  userQuery.page = Math.min(Math.max(1, next), pageCount.value)
+}
+
+/* 角色调整 */
+const roleDrafts = reactive<Record<string, AdminRoleValue | ''>>({})
+const savingId = ref('')
+const actionMessage = ref('')
+const actionError = ref('')
+
+watch(
+  users,
+  (list) => {
+    for (const row of list) {
+      const current = roleDrafts[row.id]
+      if (!current || !row.roleOptions.includes(current as AdminRoleValue)) {
+        roleDrafts[row.id] = row.roleOptions[0] ?? ''
+      }
+    }
+  },
+  { immediate: true },
+)
+
+async function saveRole(row: AdminUserRow) {
+  const next = roleDrafts[row.id]
+  if (!next) return
+  const nextLabel = roleLabel[next] ?? next
+  if (!window.confirm(`确定把「${row.name}」从「${roleLabel[row.role] ?? row.role}」调整为「${nextLabel}」？调整会立即生效并写入审计日志。`)) return
+  actionMessage.value = ''
+  actionError.value = ''
+  savingId.value = row.id
+  try {
+    await $fetch(`/api/admin/users/${row.id}`, { method: 'PATCH', body: { role: next } })
+    actionMessage.value = `已将「${row.name}」调整为${nextLabel}，并写入审计日志。`
+    await Promise.all([refreshUsers(), refreshOverview()])
+  } catch (error) {
+    actionError.value = errorMessage(error, '角色调整失败，请稍后再试')
+  } finally {
+    savingId.value = ''
+  }
 }
 </script>
 
@@ -61,17 +175,17 @@ const domainText: Record<string, string> = {
         <div>
           <h1 class="page-title">运营后台</h1>
           <p class="page-desc">
-            只读运营看板：观察用量、安全网关命中与内容资产，不展示问事原文与出生信息。管理员角色通过命令行脚本提升，后台不提供直接改权。
+            查看用量、安全命中与内容资产，并管理用户角色。后台始终不展示问事原文与出生信息；角色调整会写入审计日志，站长与受保护账号不可在此改动。
           </p>
         </div>
-        <div class="tag tag-gold">noindex · 仅管理员</div>
+        <div class="tag tag-gold">noindex · 仅内部角色</div>
       </div>
     </div>
 
     <div v-if="overviewError || !overview" class="empty-state" style="margin-bottom: 60px">
       <strong>{{ statusCode === 401 ? '需要先登录管理员账号' : statusCode === 403 ? '当前账号没有后台权限' : '后台数据暂时无法读取' }}</strong>
       <p v-if="statusCode === 401">请使用已登录的管理员账号访问。</p>
-      <p v-else-if="statusCode === 403">普通账号不可见；如需授权，请由管理员在服务器执行角色提升脚本。</p>
+      <p v-else-if="statusCode === 403">普通账号不可见；如需授权，请由管理员在后台调整或由服务器执行角色提升脚本。</p>
       <div style="margin-top: 16px">
         <NuxtLink v-if="statusCode === 401" to="/login?redirect=/admin" class="btn btn-primary">去登录</NuxtLink>
         <NuxtLink v-else to="/" class="btn btn-outline">返回首页</NuxtLink>
@@ -83,7 +197,7 @@ const domainText: Record<string, string> = {
         <div class="stat-card">
           <span class="stat-label">注册用户</span>
           <strong class="stat-value">{{ overview.counts.users }}</strong>
-          <span class="stat-note">其中管理员与运营见下表</span>
+          <span class="stat-note">管理员与运营可在下方管理</span>
         </div>
         <div class="stat-card">
           <span class="stat-label">问事报告</span>
@@ -119,6 +233,147 @@ const domainText: Record<string, string> = {
           <span class="stat-label">文章 / 古籍章节</span>
           <strong class="stat-value">{{ overview.counts.articles }} / {{ overview.corpus.chapters }}</strong>
           <span class="stat-note">{{ overview.corpus.books }} 部古籍 · {{ formatNumber(overview.corpus.chars) }} 字</span>
+        </div>
+      </section>
+
+      <!-- 用户管理 -->
+      <section class="card card-pad" style="margin-bottom: 26px">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; gap: 14px; margin-bottom: 16px; flex-wrap: wrap">
+          <div>
+            <p class="eyebrow">用户</p>
+            <h2 style="font-family: var(--font-serif); font-size: 26px; letter-spacing: 0.04em; margin-top: 4px">
+              用户与角色管理
+            </h2>
+            <p class="form-hint" style="margin-top: 6px">
+              可按昵称或邮箱查找，查看每位用户的报告、断言、档案与盘面数量。修改角色前会二次确认。
+            </p>
+          </div>
+          <span class="tag" :class="usersPayload?.canManageRoles ? 'tag-gold' : ''">
+            {{ usersPayload?.canManageRoles ? '可调整角色' : '当前角色仅可查看' }}
+          </span>
+        </div>
+
+        <div class="admin-toolbar">
+          <form class="admin-search" @submit.prevent="applySearch">
+            <input
+              v-model="searchInput"
+              class="input"
+              type="search"
+              maxlength="60"
+              placeholder="搜索昵称或邮箱"
+              aria-label="搜索用户昵称或邮箱"
+            />
+            <button type="submit" class="btn btn-outline btn-sm">搜索</button>
+            <button
+              v-if="userQuery.q || userQuery.role !== 'all'"
+              type="button"
+              class="btn btn-outline btn-sm"
+              @click="resetFilters"
+            >
+              清空
+            </button>
+          </form>
+          <div class="admin-filter-chips" role="group" aria-label="按角色筛选">
+            <button
+              v-for="item in roleFilters"
+              :key="item.value"
+              type="button"
+              class="chip-btn"
+              :class="{ active: userQuery.role === item.value }"
+              @click="setRoleFilter(item.value)"
+            >
+              {{ item.label }} <span>{{ roleCount(item.value) }}</span>
+            </button>
+          </div>
+        </div>
+
+        <div v-if="actionMessage" class="status-message success" style="margin-bottom: 14px">{{ actionMessage }}</div>
+        <div v-if="actionError" class="status-message error" style="margin-bottom: 14px">{{ actionError }}</div>
+
+        <div v-if="usersError" style="padding: 12px 0">
+          <p class="form-hint">
+            {{ usersStatusCode === 403 ? '当前账号无法读取用户列表。' : '用户列表暂时无法读取，请稍后刷新。' }}
+          </p>
+        </div>
+
+        <div v-else-if="users.length" class="table-wrap" style="border: none; opacity: usersPending ? 0.65 : 1">
+          <table class="data-table admin-users-table">
+            <thead>
+              <tr>
+                <th>用户</th>
+                <th>角色</th>
+                <th>调整角色</th>
+                <th>注册时间</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr v-for="row in users" :key="row.id">
+                <td>
+                  <strong>{{ row.name }}</strong>
+                  <div class="admin-user-email">{{ row.email }}</div>
+                  <div class="admin-user-meta">
+                    <span>报告 {{ row.stats.readings }}</span>
+                    <span>断言 {{ row.stats.claims }}</span>
+                    <span>档案 {{ row.stats.profiles }}</span>
+                    <span>盘面 {{ row.stats.savedCharts }}</span>
+                  </div>
+                </td>
+                <td>
+                  <span class="tag" :class="roleTagClass[row.role] ?? ''">{{ roleLabel[row.role] ?? row.role }}</span>
+                  <div v-if="row.isEnvAdmin" class="form-hint" style="margin-top: 4px">环境变量管理员</div>
+                </td>
+                <td>
+                  <div v-if="row.canChangeRole" class="admin-role-actions">
+                    <select
+                      v-model="roleDrafts[row.id]"
+                      class="select"
+                      :disabled="savingId === row.id"
+                      :aria-label="`调整 ${row.name} 的角色`"
+                    >
+                      <option v-for="option in row.roleOptions" :key="option" :value="option">
+                        {{ roleLabel[option] ?? option }}
+                      </option>
+                    </select>
+                    <button
+                      type="button"
+                      class="btn btn-outline btn-sm"
+                      :disabled="savingId === row.id || !roleDrafts[row.id]"
+                      @click="saveRole(row)"
+                    >
+                      {{ savingId === row.id ? '保存中…' : '确认' }}
+                    </button>
+                  </div>
+                  <span v-else class="form-hint">{{ row.protectReason || '不可调整' }}</span>
+                </td>
+                <td>{{ formatDateTime(row.createdAt) }}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p v-else-if="!usersPending" class="form-hint" style="padding: 10px 0">
+          没有符合条件的用户。可尝试清空搜索或切换角色筛选。
+        </p>
+
+        <div v-if="userTotal > 0" class="admin-pager">
+          <span class="form-hint">共 {{ userTotal }} 人 · 第 {{ usersPayload?.page ?? 1 }} / {{ pageCount }} 页</span>
+          <div style="display: flex; gap: 8px">
+            <button
+              type="button"
+              class="btn btn-outline btn-sm"
+              :disabled="(usersPayload?.page ?? 1) <= 1 || usersPending"
+              @click="goPage((usersPayload?.page ?? 1) - 1)"
+            >
+              上一页
+            </button>
+            <button
+              type="button"
+              class="btn btn-outline btn-sm"
+              :disabled="(usersPayload?.page ?? 1) >= pageCount || usersPending"
+              @click="goPage((usersPayload?.page ?? 1) + 1)"
+            >
+              下一页
+            </button>
+          </div>
         </div>
       </section>
 
@@ -163,53 +418,29 @@ const domainText: Record<string, string> = {
         </section>
       </div>
 
-      <section class="card card-pad" style="margin-bottom: 26px">
-        <div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap">
-          <div>
-            <p class="eyebrow">用户</p>
-            <h2 style="font-family: var(--font-serif); font-size: 22px; letter-spacing: 0.04em; margin-top: 4px">最近注册用户（共 {{ userTotal }} 人）</h2>
-          </div>
-          <span class="form-hint">角色变更请使用 packages/db/scripts/promote-admin.ts</span>
-        </div>
-        <div v-if="users.length" class="table-wrap" style="border: none">
-          <table class="data-table">
-            <thead>
-              <tr><th>昵称</th><th>邮箱</th><th>角色</th><th>注册时间</th></tr>
-            </thead>
-            <tbody>
-              <tr v-for="row in users" :key="row.id">
-                <td><strong>{{ row.name }}</strong></td>
-                <td>{{ row.email }}</td>
-                <td>
-                  <span class="tag" :class="row.role === 'user' ? '' : 'tag-gold'">{{ roleLabel[row.role] ?? row.role }}</span>
-                </td>
-                <td>{{ formatDateTime(row.createdAt) }}</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-        <p v-else class="form-hint">暂无用户。</p>
-      </section>
-
       <section class="card card-pad" style="margin-bottom: 56px">
         <p class="eyebrow">审计</p>
         <h2 style="font-family: var(--font-serif); font-size: 22px; letter-spacing: 0.04em; margin: 4px 0 14px">最近 20 条操作日志</h2>
         <div v-if="overview.auditLogs.length" class="table-wrap" style="border: none">
           <table class="data-table">
             <thead>
-              <tr><th>动作</th><th>对象</th><th>详情</th><th>时间</th></tr>
+              <tr><th>动作</th><th>操作人</th><th>对象</th><th>详情</th><th>时间</th></tr>
             </thead>
             <tbody>
               <tr v-for="row in overview.auditLogs" :key="row.id">
-                <td><code>{{ row.action }}</code></td>
-                <td>{{ row.target || '—' }}</td>
+                <td>
+                  <strong>{{ auditActionLabel[row.action] ?? row.action }}</strong>
+                  <div v-if="auditActionLabel[row.action]" class="admin-user-email">{{ row.action }}</div>
+                </td>
+                <td>{{ row.actorName || (row.actorId ? row.actorId.slice(0, 8) : '系统') }}</td>
+                <td>{{ row.targetName || row.target || '—' }}</td>
                 <td>{{ row.detail || '—' }}</td>
                 <td>{{ formatDateTime(row.createdAt) }}</td>
               </tr>
             </tbody>
           </table>
         </div>
-        <p v-else class="form-hint">暂无审计日志。后台当前为只读看板，管理操作会逐步接入审计记录。</p>
+        <p v-else class="form-hint">暂无审计日志。角色调整等后台操作会自动写入此处。</p>
       </section>
     </template>
   </div>

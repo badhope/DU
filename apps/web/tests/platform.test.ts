@@ -12,6 +12,7 @@ import {
 } from '../../../packages/shared/src/index'
 import { ORACLE_SIGNS, analyzeOracleQuestion, drawOracle } from '../server/utils/oracle'
 import { sanitizeSharedMatch } from '../server/utils/readings'
+import { assignableRoles, checkRoleChange } from '../server/utils/admin'
 
 describe('平台服务端加密工具', () => {
   beforeEach(() => {
@@ -306,5 +307,52 @@ describe('只读分享脱敏', () => {
     expect(ziwei.fields).not.toHaveProperty('solarDate')
     expect(ziwei.fields).not.toHaveProperty('lunarDate')
     expect(ziwei.fields.fourPillars).toBe('乙亥 甲申 己卯 辛未')
+  })
+})
+
+describe('运营后台 · 角色调整规则', () => {
+  const base = {
+    actorId: 'u_admin',
+    actorRole: 'admin' as const,
+    targetId: 'u_target',
+    targetRole: 'user' as const,
+    targetEmail: 'target@example.com',
+    targetIsEnvAdmin: false,
+  }
+
+  it('管理员可以把普通用户调整为运营', () => {
+    expect(checkRoleChange({ ...base, nextRole: 'operator' })).toEqual({ ok: true, role: 'operator' })
+    expect(assignableRoles(base)).toEqual(['operator'])
+  })
+
+  it('运营只能查看，不能调整角色', () => {
+    const res = checkRoleChange({ ...base, actorRole: 'operator', nextRole: 'operator' })
+    expect(res.ok).toBe(false)
+    if (!res.ok) expect(res.status).toBe(403)
+    expect(assignableRoles({ ...base, actorRole: 'operator' })).toEqual([])
+  })
+
+  it('管理员不能授予管理员，也不能调整其他管理员', () => {
+    const promote = checkRoleChange({ ...base, nextRole: 'admin' })
+    expect(promote.ok).toBe(false)
+    if (!promote.ok) expect(promote.code).toBe('OWNER_ONLY')
+    const otherAdmin = checkRoleChange({ ...base, targetRole: 'admin', nextRole: 'operator' })
+    expect(otherAdmin.ok).toBe(false)
+    if (!otherAdmin.ok) expect(otherAdmin.code).toBe('ADMIN_PROTECTED')
+  })
+
+  it('站长可以授予管理员，但不能改自己、站长或环境变量管理员', () => {
+    const owner = { ...base, actorRole: 'owner' as const }
+    expect(checkRoleChange({ ...owner, nextRole: 'admin' })).toEqual({ ok: true, role: 'admin' })
+    for (const input of [
+      { ...owner, targetId: 'u_admin', nextRole: 'user' },
+      { ...owner, targetRole: 'owner' as const, nextRole: 'admin' },
+      { ...owner, targetIsEnvAdmin: true, nextRole: 'operator' },
+      { ...owner, nextRole: 'user' },
+    ]) {
+      const res = checkRoleChange(input)
+      expect(res.ok).toBe(false)
+    }
+    expect(checkRoleChange({ ...owner, nextRole: 'owner' }).ok).toBe(false)
   })
 })

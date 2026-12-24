@@ -1,4 +1,4 @@
-import { getDb, sql, readings, safetyEvents, auditLogs, usageEvents, eq, desc } from '@augur/db'
+import { getDb, sql, user, readings, safetyEvents, auditLogs, inArray, desc } from '@augur/db'
 import { requireAdmin } from '../../utils/auth'
 import { apiOk } from '../../utils/response'
 import { platformStats } from '../../utils/stats'
@@ -40,7 +40,16 @@ export default defineEventHandler(async (event) => {
 
   let recentReadings: Array<{ id: string; domain: string; engine: string; createdAt: string }> = []
   let safety: Array<{ id: string; level: string; category: string; createdAt: string }> = []
-  let audits: Array<{ id: string; action: string; target: string | null; detail: string | null; createdAt: string }> = []
+  let audits: Array<{
+    id: string
+    actorId: string | null
+    action: string
+    target: string | null
+    detail: string | null
+    createdAt: string
+    actorName: string | null
+    targetName: string | null
+  }> = []
   let usage = { total: 0, tokensIn: 0, tokensOut: 0, cost: 0 }
   try {
     recentReadings = db
@@ -62,9 +71,10 @@ export default defineEventHandler(async (event) => {
       .limit(12)
       .all()
       .map((row) => ({ ...row, createdAt: row.createdAt.toISOString() }))
-    audits = db
+    const rawAudits = db
       .select({
         id: auditLogs.id,
+        actorId: auditLogs.actorId,
         action: auditLogs.action,
         target: auditLogs.target,
         detail: auditLogs.detail,
@@ -74,7 +84,27 @@ export default defineEventHandler(async (event) => {
       .orderBy(desc(auditLogs.createdAt))
       .limit(20)
       .all()
-      .map((row) => ({ ...row, createdAt: row.createdAt.toISOString() }))
+    const userIds = [...new Set(rawAudits.flatMap((row) => [row.actorId, row.target]).filter((value): value is string => Boolean(value)))]
+    const nameMap = new Map<string, string>()
+    if (userIds.length) {
+      try {
+        for (const item of db
+          .select({ id: user.id, name: user.name })
+          .from(user)
+          .where(inArray(user.id, userIds))
+          .all()) {
+          nameMap.set(item.id, item.name)
+        }
+      } catch {
+        /* 用户名解析失败时退回展示 ID */
+      }
+    }
+    audits = rawAudits.map((row) => ({
+      ...row,
+      createdAt: row.createdAt.toISOString(),
+      actorName: row.actorId ? nameMap.get(row.actorId) ?? null : null,
+      targetName: row.target ? nameMap.get(row.target) ?? null : null,
+    }))
     const agg = db.get<{ total: number; tin: number; tout: number; cost: number }>(sql`
       SELECT COUNT(*) AS total, COALESCE(SUM(tokens_in),0) AS tin, COALESCE(SUM(tokens_out),0) AS tout, COALESCE(SUM(cost),0) AS cost FROM usage_events
     `)
