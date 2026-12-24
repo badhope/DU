@@ -12,29 +12,29 @@ importers:
         specifier: ^1.32.2
         version: 1.32.2(zod@4.6.7)
       iztro:
-        specifier: ^2.7.1
+        specifier: ^2.6.4
         version: 2.7.1(typescript@5.9.3)
       lunar-typescript:
-        specifier: ^1.8.8
+        specifier: ^1.8.6
         version: 1.8.8
       vue:
-        specifier: ^3.5.48
+        specifier: ^3.5.43
         version: 3.5.48(typescript@5.9.3)
       vue-router:
-        specifier: ^4.6.5
+        specifier: ^4.6.4
         version: 4.6.5(vue@3.5.48(typescript@5.9.3))
     devDependencies:
       '@playwright/test':
-        specifier: 1.66.1
-        version: 1.66.1
+        specifier: 1.64.1
+        version: 1.64.1
       '@types/node':
         specifier: ^24.19.2
         version: 24.19.2
       '@vitejs/plugin-vue':
-        specifier: ^6.1.2
+        specifier: ^6.0.10
         version: 6.1.2(vite@7.3.8(@types/node@24.19.2))(vue@3.5.48(typescript@5.9.3))
       '@vue/test-utils':
-        specifier: ^2.6.0
+        specifier: ^2.5.1
         version: 2.6.0(@vue/compiler-dom@3.5.48)(@vue/server-renderer@3.5.48)(vue@3.5.48(typescript@5.9.3))
       happy-dom:
         specifier: ^21.0.4
@@ -259,8 +259,8 @@ packages:
   '@one-ini/wasm@0.2.1':
     resolution: {integrity: sha512-TUqERXGNTifZ9y2g3wPxQrw3HpHv/02DsW3D90T9x0hhonrL1ZqpSmNrU2XkoIq0fP1N6gZfVQzy2Fw1ZvGBNg==}
 
-  '@playwright/test@1.66.1':
-    resolution: {integrity: sha512-JDVkFvGJAOGyod8pCw6ts/Xz/IWaL0zo9VFLMRwZhrHocq2jEohmLJo1urZBTISHj2OGodaJX9y+O5Jpi85TgA==}
+  '@playwright/test@1.64.1':
+    resolution: {integrity: sha512-IaYGml/nSOiZWROfPtuIL7neuu9qDOZ3TNvNljUIrhDMxiGTgPjzj/g9p9RxpS2tSepPDRY+UwAaEeiKtUvIAg==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -931,13 +931,13 @@ packages:
     resolution: {integrity: sha512-wQ0b/W4Fr01qtpHlqSqspcj3EhBvimsdh0KlHhH8HRZnMsEa0ea2fTULOXOS9ccQr3om+GcGRk4e+isrZWV8qQ==}
     engines: {node: '>=16.20.0'}
 
-  playwright-core@1.66.1:
-    resolution: {integrity: sha512-lP5efAl+gYWinAxY57w9Nmrx84KG5xTxwNkMp+wygEFVXHLLjSIoVqRqW0DgJlLcTdr4qOKjyiyMb3tLHxJBAg==}
+  playwright-core@1.64.1:
+    resolution: {integrity: sha512-BC4s8y6SEVA6Q1rSxZTto8hI1KUI3xXlHGZgvGqP4IqPdI/a6FX9H29IDNz7vKo9l21b6LfYosScPL6M3xxyDQ==}
     engines: {node: '>=20'}
     hasBin: true
 
-  playwright@1.66.1:
-    resolution: {integrity: sha512-dc9JMi1mUPTn0lNKkxLZQBFbFV3pU2xJjjCKx6mNi20ipII36WjWGsf+Yh/J7HrL5dxl4QtR3G892K/FLabMPw==}
+  playwright@1.64.1:
+    resolution: {integrity: sha512-HCrVhHr5QQuwYoswEUGTb7gGp522yflbv/ST8nF4sFWGuLjQCt17Q/EubpGGSNKYn1tsTCPZxqHhHCfVURu7UA==}
     engines: {node: '>=20'}
     hasBin: true
 
@@ -1345,9 +1345,9 @@ snapshots:
 
   '@one-ini/wasm@0.2.1': {}
 
-  '@playwright/test@1.66.1':
+  '@playwright/test@1.64.1':
     dependencies:
-      playwright: 1.66.1
+      playwright: 1.64.1
 
   '@rolldown/pluginutils@1.1.2': {}
 
@@ -1984,11 +1984,11 @@ snapshots:
 
   pkce-challenge@5.0.1: {}
 
-  playwright-core@1.66.1: {}
+  playwright-core@1.64.1: {}
 
-  playwright@1.66.1:
+  playwright@1.64.1:
     dependencies:
-      playwright-core: 1.66.1
+      playwright-core: 1.64.1
 
   postcss@8.5.32:
     dependencies:
