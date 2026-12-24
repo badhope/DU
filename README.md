@@ -10,7 +10,7 @@
 - 收录 **12 部公版古籍全文（约 187 万字）**，支持繁简归一检索与章节阅读；
 - AI 会诊（Mastra）只是**可替换模块**（`apps/agent`），未配置模型密钥时全站使用本地规则照常运行。
 
-当前版本：`0.0.2`。旧 DU 代码整体归档在 `legacy/`，不再维护。
+当前版本：`0.0.2`。仓库只保留天机台新平台代码，旧 DU 实现已移除。
 
 ---
 
@@ -42,7 +42,6 @@ packages/core            @tianji/core 确定性内核：八字 / 紫微 / 梅花
 packages/shared          @tianji/shared 共享 Zod 契约与中文标签
 packages/db              @tianji/db Drizzle ORM + better-sqlite3 数据模型与迁移入口
 scripts                  check-content.mjs（内容门禁）、check-boundaries.mjs（边界门禁）
-legacy/                  旧 DU 实现，仅归档参考，不参与构建与检查
 docs/PLATFORM.md         平台设计文档
 ```
 
@@ -140,7 +139,7 @@ npm run check            # typecheck + boundaries + test + content + build 一�
 
 ### 边界门禁指标（`scripts/check-boundaries.mjs`）
 
-- 新代码（`apps/`、`packages/`）不得出现机器人 / IM 渠道关键词或引用 `legacy/`；
+- 新代码（`apps/`、`packages/`）不得出现机器人 / IM 渠道关键词；
 - `apps/web/app/**` 不得导入数据库、文件系统、加密模块、服务端 utils 或 `@tianji/agent`；
 - 源码不得含常见密钥形态（`sk-`、`ghp_`、`AKIA`、私钥头）；
 - `createReading`、Agent HTTP 入口、Mastra 工作流必须包含 `checkSafety` / `isBlocking`，问事 POST 必须走 `createReading`；
@@ -193,9 +192,3 @@ npm run promote-admin -w @tianji/db -- you@example.com
 - 安全事件只记等级、分类与哈希，不存问题原文。
 - 平台不承诺“必应验”“100% 准确”，不提供医疗诊断、法律意见、投资建议；涉及自伤 / 他伤的问题直接阻断并给出求助渠道（12356 等）。
 - 所有术数内容仅供传统文化研究、阅读与个人反思，不能预测未来，也不替代专业意见。
-
----
-
-## 旧版归档
-
-旧 DU 的本地盲测工具代码已整体移入 `legacy/`，包括旧前端、CLI、MCP、测试与脚本。新平台的 `npm run typecheck / test / build / check` 均不包含 `legacy/`；请勿在 `legacy/` 内继续开发，也不要从新代码引用它。
