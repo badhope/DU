@@ -1,7 +1,7 @@
 import { index, integer, real, sqliteTable, text, uniqueIndex } from 'drizzle-orm/sqlite-core'
 
 /**
- * 天机台数据库模型（SQLite / libSQL 兼容基线）。
+ * Augur 数据库模型（SQLite / libSQL 兼容基线）。
  *
  * 约定：
  *  - 主键统一用 text，便于后续迁移到 PostgreSQL 时无痛保留业务 ID；

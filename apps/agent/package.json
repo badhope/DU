@@ -3,7 +3,7 @@
   "version": "0.0.2",
   "private": true,
   "type": "module",
-  "description": "Augur（天机台）AI 会诊模块：Mastra 多 Agent 编排、工具与工作流",
+  "description": "Augur AI 会诊模块：Mastra 多 Agent 编排、工具与工作流",
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "build": "node scripts/build.mjs",

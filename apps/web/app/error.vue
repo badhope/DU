@@ -24,7 +24,7 @@ function goBack() {
 <template>
   <div class="error-page">
     <div class="container container-narrow" style="text-align: center; padding: 90px 20px 80px">
-      <p class="eyebrow">天机台 · {{ statusCode }}</p>
+      <p class="eyebrow">Augur · {{ statusCode }}</p>
       <h1 style="font-family: var(--font-serif); font-size: clamp(36px, 7vw, 56px); letter-spacing: 0.1em; margin: 14px 0 10px">{{ title }}</h1>
       <p class="page-desc" style="margin-left: auto; margin-right: auto">
         {{ isNotFound ? '链接可能写错了，或这页内容已经搬走。可以回首页、去典籍阅览室，或者直接问一件事。' : '服务临时异常，我们已经记录。可以刷新重试，或稍后再来。' }}

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 useHead({
   title: '三师与榜单',
-  meta: [{ name: 'description', content: '天机台三师介绍：子平八字沈砚舟、梅花易数梅叟、紫微斗数观星女史，以及基于用户投票与应验簿的公开榜单。' }],
+  meta: [{ name: 'description', content: 'Augur 三师介绍：子平八字沈砚舟、梅花易数梅叟、紫微斗数观星女史，以及基于用户投票与应验簿的公开榜单。' }],
 })
 
 interface MasterStats {

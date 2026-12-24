@@ -1,7 +1,7 @@
 <script setup lang="ts">
 useHead({
   title: '典籍阅览室 · 十二部公版古籍',
-  meta: [{ name: 'description', content: '天机台收录十二部公版古籍全文，支持繁简归一检索、章节阅读与引文回查。' }],
+  meta: [{ name: 'description', content: 'Augur 收录十二部公版古籍全文，支持繁简归一检索、章节阅读与引文回查。' }],
 })
 
 interface BookItem {

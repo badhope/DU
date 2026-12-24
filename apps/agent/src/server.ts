@@ -42,7 +42,7 @@ const port = Number(process.env.AUGUR_AGENT_PORT || process.env.PORT || 3100)
 const host = process.env.AUGUR_AGENT_HOST || '127.0.0.1'
 
 serve({ fetch: app.fetch, port, hostname: host }, (info) => {
-  console.log(`[augur-agent] 天机台 AI 会诊模块已启动：http://${host}:${info.port}`)
+  console.log(`[augur-agent] Augur AI 会诊模块已启动：http://${host}:${info.port}`)
   const ready = Boolean(getAdvisorAgent())
   console.log(`[augur-agent] 模式：${ready ? `Mastra (${agentModelId})` : '本地规则（未配置模型）'}`)
 })

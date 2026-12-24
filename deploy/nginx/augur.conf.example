@@ -1,4 +1,4 @@
-# 天机台 Nginx 站点模板：把 __DOMAIN__ 替换为实际域名后放到
+# Augur Nginx 站点模板：把 __DOMAIN__ 替换为实际域名后放到
 # /etc/nginx/sites-available/augur 并软链到 sites-enabled。
 # 证书路径假定使用 certbot 为 __DOMAIN__ 签发的 Let's Encrypt 证书。
 

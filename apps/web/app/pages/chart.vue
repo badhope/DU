@@ -1,7 +1,7 @@
 <script setup lang="ts">
 useHead({
   title: '排盘工作台 · 八字 / 紫微 / 梅花',
-  meta: [{ name: 'description', content: '天机台确定性排盘工作台：真太阳时八字四柱与大运、紫微十二宫与四化、梅花本互变卦与体用关系。' }],
+  meta: [{ name: 'description', content: 'Augur 确定性排盘工作台：真太阳时八字四柱与大运、紫微十二宫与四化、梅花本互变卦与体用关系。' }],
 })
 
 interface BaziPillar {

@@ -18,7 +18,7 @@ function adminEmails(): string[] {
 }
 
 export const auth = betterAuth({
-  appName: '天机台',
+  appName: 'Augur',
   baseURL: process.env.BETTER_AUTH_URL || 'http://127.0.0.1:3000',
   secret: resolveSecret(),
   database: drizzleAdapter(getDb(), {

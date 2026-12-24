@@ -65,7 +65,7 @@ export function resolveAdvisorTimeoutMs(env: NodeJS.ProcessEnv = process.env): n
 export const agentModelId = resolveAgentModel()
 const advisorModelConfig = resolveAdvisorModelConfig()
 
-const ADVISOR_INSTRUCTIONS = `你是“天机台”的会诊记录整理员，负责在两位大师各自给出本地规则回答之后，写一段简短的“会诊补充”。
+const ADVISOR_INSTRUCTIONS = `你是“Augur”的会诊记录整理员，负责在两位大师各自给出本地规则回答之后，写一段简短的“会诊补充”。
 
 必须遵守：
 1. 全部使用简体中文，语气克制、清楚，不模仿古文腔，不用“命中注定”“必应验”“大凶”等绝对化或恐吓表达。
@@ -86,7 +86,7 @@ export function getAdvisorAgent(): Agent | null {
   try {
     advisorAgent = new Agent({
       id: 'augur-advisor',
-      name: '天机台会诊整理员',
+      name: 'Augur 会诊整理员',
       instructions: ADVISOR_INSTRUCTIONS,
       model: advisorModelConfig,
       tools: consultTools,

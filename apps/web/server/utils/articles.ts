@@ -47,7 +47,7 @@ export const SEED_ARTICLES: SeedArticle[] = [
 
 ## 三套系统放在一起，怎么用
 
-天机台的做法是：先把每套系统算出的事实固定下来——四柱、十神、大运是事实；十二宫、主辅星、四化是事实；本互变卦与体用是事实。事实之上，才让不同门派分别解读，再由主持层标出共识、分歧与证据来源。
+Augur 的做法是：先把每套系统算出的事实固定下来——四柱、十神、大运是事实；十二宫、主辅星、四化是事实；本互变卦与体用是事实。事实之上，才让不同门派分别解读，再由主持层标出共识、分歧与证据来源。
 
 > 三套系统不是三张彩票，而是三副镜片。镜片越多，越需要诚实标注每副镜片的焦距。
 
@@ -95,7 +95,7 @@ export const SEED_ARTICLES: SeedArticle[] = [
 
 ## 别把决定权交出去
 
-好问题的终点不是“大师说我该去”，而是“我听完之后，更清楚自己在权衡什么”。所以天机台在每份报告末尾都保留行动建议与可验证断言，目的不是替你拍板，而是让你在一段时间后能回看：当时依据的是什么，后来实际发生了什么。
+好问题的终点不是“大师说我该去”，而是“我听完之后，更清楚自己在权衡什么”。所以 Augur 在每份报告末尾都保留行动建议与可验证断言，目的不是替你拍板，而是让你在一段时间后能回看：当时依据的是什么，后来实际发生了什么。
 
 ## 提交前的自检清单
 
@@ -142,7 +142,7 @@ export const SEED_ARTICLES: SeedArticle[] = [
 
 ## 第四步：大运与流年给时间坐标
 
-大运把人生分成若干阶段，流年是每年的背景。看大运不是找“哪十年发财”，而是看当前阶段的主题与盘面结构是否配合：是需要积累、转向，还是适合把已有东西推出去。天机台的八字事实层会把起运、当前大运与流年列出来，方便逐项核对。
+大运把人生分成若干阶段，流年是每年的背景。看大运不是找“哪十年发财”，而是看当前阶段的主题与盘面结构是否配合：是需要积累、转向，还是适合把已有东西推出去。Augur 的八字事实层会把起运、当前大运与流年列出来，方便逐项核对。
 
 ## 常见误区：把倾向当成命令
 
@@ -170,7 +170,7 @@ export const SEED_ARTICLES: SeedArticle[] = [
 
 本卦代表提问时已经呈现的局面，上下卦及其五行关系构成基本盘。互卦取本卦二至四爻、三至五爻重组，常被理解为事情中段会浮现的结构，像埋在表层之下的第二层动力。变卦由动爻变化而来，表示局势向前推进后的倾向。
 
-三卦连起来读，重点不是“好卦还是坏卦”，而是变化路径：从什么状态，经由什么隐藏因素，走向什么结构。天机台在盘面事实里同时列出本卦、互卦、变卦与动爻，就是为了让这条路径可复核。
+三卦连起来读，重点不是“好卦还是坏卦”，而是变化路径：从什么状态，经由什么隐藏因素，走向什么结构。Augur 在盘面事实里同时列出本卦、互卦、变卦与动爻，就是为了让这条路径可复核。
 
 ## 体用的主客关系
 
@@ -180,7 +180,7 @@ export const SEED_ARTICLES: SeedArticle[] = [
 
 ## 起卦方式要固定
 
-天机台支持两种起卦：按提问时刻的农历年月日时起卦，以及把问题文本按确定规则折成两个数。后者让同一个时辰问不同的事得到不同卦象，同时保持可复现。需要强调的是，同一个问题反复起卦直到满意，只会得到选择性偏差，不会提高信息量。
+Augur 支持两种起卦：按提问时刻的农历年月日时起卦，以及把问题文本按确定规则折成两个数。后者让同一个时辰问不同的事得到不同卦象，同时保持可复现。需要强调的是，同一个问题反复起卦直到满意，只会得到选择性偏差，不会提高信息量。
 
 ## 梅花适合回答什么
 
@@ -196,13 +196,13 @@ export const SEED_ARTICLES: SeedArticle[] = [
   },
   {
     slug: 'library-reading-guide',
-    title: '天机台典籍怎么读：十二部公版古籍与检索方法',
+    title: 'Augur 典籍怎么读：十二部公版古籍与检索方法',
     subtitle: '先查原词，再读上下文，最后看不同书之间的分歧',
     category: '典籍',
     summary: '站内收录十二部公版古籍，共一百八十余万字。它们不是装饰，而是每条解读都可以回查的原文底座。这里是一份实际可用的阅读路线。',
     readMinutes: 6,
     sort: 50,
-    content: `很多术数网站会引用古籍，但只截取一句看起来权威的话。天机台把十二部公版古籍全文放进站内，并在每条引用旁标注书名、章节与核验状态，目的是让引用可以被复查，而不是只能选择相信。
+    content: `很多术数网站会引用古籍，但只截取一句看起来权威的话。Augur 把十二部公版古籍全文放进站内，并在每条引用旁标注书名、章节与核验状态，目的是让引用可以被复查，而不是只能选择相信。
 
 ## 十二部书大致怎么分工
 
@@ -220,7 +220,7 @@ export const SEED_ARTICLES: SeedArticle[] = [
 
 ## 不同书说法不一致怎么办
 
-这是常态，不是 bug。《滴天髓》与《三命通会》对同一格局的措辞可能不同，紫微不同流派对星曜的解释也有差异。天机台的做法不是强行合成唯一答案，而是在会诊报告里保留分歧：哪一师依据哪本书、哪一章，引用是否已在语料中核到。
+这是常态，不是 bug。《滴天髓》与《三命通会》对同一格局的措辞可能不同，紫微不同流派对星曜的解释也有差异。Augur 的做法不是强行合成唯一答案，而是在会诊报告里保留分歧：哪一师依据哪本书、哪一章，引用是否已在语料中核到。
 
 ## 一份可执行的入门阅读顺序
 
@@ -234,7 +234,7 @@ export const SEED_ARTICLES: SeedArticle[] = [
 
 ## 引文核验的边界
 
-站内引文分为两层：第一层是“原文存在”，即这句话确实出现在对应古籍章节；第二层是“是否支持当前观点”，需要读者与主持层结合上下文判断。天机台会明确标注核验状态，未核到的引文不会伪装成已核。读典籍时保留这种谨慎，比记住多少神煞名目更重要。
+站内引文分为两层：第一层是“原文存在”，即这句话确实出现在对应古籍章节；第二层是“是否支持当前观点”，需要读者与主持层结合上下文判断。Augur 会明确标注核验状态，未核到的引文不会伪装成已核。读典籍时保留这种谨慎，比记住多少神煞名目更重要。
 
 > 古籍是对话的对象，不是压人的权威。先读上下文，再决定要不要采信一句摘录。
 
@@ -252,7 +252,7 @@ export const SEED_ARTICLES: SeedArticle[] = [
 
 ## 应验簿怎么用
 
-在提交问事后，天机台会从两位大师的回答里抽出带时间边界的可验证断言，写入你的应验簿。每条断言都有创建时间与到期时间。到期后，你只需要做一个简单判断：
+在提交问事后，Augur 会从两位大师的回答里抽出带时间边界的可验证断言，写入你的应验簿。每条断言都有创建时间与到期时间。到期后，你只需要做一个简单判断：
 
 - 已应验：在截止日期前，事实与断言基本一致；
 - 未应验：事实明显不符；
@@ -276,7 +276,7 @@ export const SEED_ARTICLES: SeedArticle[] = [
 
 ## 样本量与统计诚实
 
-一个人的记录天然是小样本。连续命中三次可能只是巧合，连续未中三次也可能只是阶段特殊。天机台在榜单里对不足五条样本的条目隐藏比率，只展示样本数。这不是谦虚，而是基本的统计诚实。
+一个人的记录天然是小样本。连续命中三次可能只是巧合，连续未中三次也可能只是阶段特殊。Augur 在榜单里对不足五条样本的条目隐藏比率，只展示样本数。这不是谦虚，而是基本的统计诚实。样本量不足时，任何排名都可能被偶然性放大；与其追求一个看似精确的百分比，不如先积累足够多的真实记录，再讨论稳定与否。
 
 ## 从校准到自省
 
@@ -289,7 +289,7 @@ export const SEED_ARTICLES: SeedArticle[] = [
     title: '术数不回答什么：医疗、法律、投资与未成年人边界',
     subtitle: '知道边界在哪里，才能安全地使用一套传统工具',
     category: '方法论',
-    summary: '天机台设置安全网关：涉及自伤、医疗决策、法律诉讼、高杠杆投资与未成年人时，拒绝排盘并给出明确的求助渠道。',
+    summary: 'Augur 设置安全网关：涉及自伤、医疗决策、法律诉讼、高杠杆投资与未成年人时，拒绝排盘并给出明确的求助渠道。',
     readMinutes: 5,
     sort: 70,
     content: `任何工具都有边界，术数也不例外。边界不是免责声明里的一行小字，而应该写进产品流程：什么问题根本不进入排盘，什么情况下必须给出专业求助渠道。
@@ -320,7 +320,7 @@ export const SEED_ARTICLES: SeedArticle[] = [
 
 ## 一套工具的自律
 
-真正负责任的文化研究产品，不会靠恐吓式文案、付费承诺改变命运或“大师断命”来转化。天机台选择把边界公开写出来：能算什么、不能算什么、算完以后如何校准。看清边界，术数才能回到它应有的位置——一种理解处境与自我反思的传统语言。
+真正负责任的文化研究产品，不会靠恐吓式文案、付费承诺改变命运或“大师断命”来转化。Augur 选择把边界公开写出来：能算什么、不能算什么、算完以后如何校准。看清边界，术数才能回到它应有的位置——一种理解处境与自我反思的传统语言。
 
 > 不预测你无法承受的结果，不用恐惧换取信任，是这套系统最基本的工作原则。
 
@@ -331,19 +331,42 @@ export const SEED_ARTICLES: SeedArticle[] = [
 export function seedArticlesIfNeeded(): void {
   try {
     const db = getDb()
-    const existing = db.select({ slug: articlesTable.slug }).from(articlesTable).limit(1).all()
-    if (existing.length > 0) return
+    const existing = db.select().from(articlesTable).all()
+    const existingBySlug = new Map(existing.map((row) => [row.slug, row]))
     const now = new Date()
-    db.insert(articlesTable)
-      .values(
-        SEED_ARTICLES.map((article) => ({
-          ...article,
-          published: true,
-          createdAt: now,
-          updatedAt: now,
-        })),
+    for (const article of SEED_ARTICLES) {
+      const current = existingBySlug.get(article.slug)
+      if (!current) {
+        db.insert(articlesTable)
+          .values({ ...article, published: true, createdAt: now, updatedAt: now })
+          .run()
+        continue
+      }
+      const changed = (
+        current.title !== article.title ||
+        current.subtitle !== article.subtitle ||
+        current.category !== article.category ||
+        current.summary !== article.summary ||
+        current.content !== article.content ||
+        current.readMinutes !== article.readMinutes ||
+        current.sort !== article.sort
       )
-      .run()
+      if (changed) {
+        db.update(articlesTable)
+          .set({
+            title: article.title,
+            subtitle: article.subtitle,
+            category: article.category,
+            summary: article.summary,
+            content: article.content,
+            readMinutes: article.readMinutes,
+            sort: article.sort,
+            updatedAt: now,
+          })
+          .where(eq(articlesTable.slug, article.slug))
+          .run()
+      }
+    }
   } catch (error) {
     console.error('[seed] 文章初始化失败：', error)
   }
