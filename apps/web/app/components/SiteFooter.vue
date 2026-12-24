@@ -15,6 +15,7 @@
         <div class="footer-col">
           <h5>开始使用</h5>
           <NuxtLink to="/divine">问事会诊</NuxtLink>
+          <NuxtLink to="/oracle">摇签小玩</NuxtLink>
           <NuxtLink to="/chart">排盘工作台</NuxtLink>
           <NuxtLink to="/library">典籍阅览室</NuxtLink>
           <NuxtLink to="/ledger">应验簿</NuxtLink>

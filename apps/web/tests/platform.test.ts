@@ -7,8 +7,10 @@ import {
   DOMAIN_OPTIONS,
   ProfileSaveSchema,
   ReadingCreateSchema,
+  OracleDrawSchema,
   VoteSchema,
 } from '../../../packages/shared/src/index'
+import { ORACLE_SIGNS, drawOracle } from '../server/utils/oracle'
 
 describe('平台服务端加密工具', () => {
   beforeEach(() => {
@@ -101,5 +103,44 @@ describe('共享契约与中文标签', () => {
   it('生辰 schema 默认性别为 unknown', () => {
     const parsed = BirthSchema.parse({ date: '2000-01-01', time: '08:00' })
     expect(parsed.gender).toBe('unknown')
+  })
+})
+
+describe('摇签小玩', () => {
+  it('签库完整且每支签字段齐全、无绝对承诺', () => {
+    expect(ORACLE_SIGNS).toHaveLength(16)
+    expect(new Set(ORACLE_SIGNS.map((s) => s.no)).size).toBe(16)
+    for (const sign of ORACLE_SIGNS) {
+      expect(sign.title).toMatch(/[\u4e00-\u9fff]/)
+      expect(sign.poem).toHaveLength(2)
+      expect(sign.reading.length).toBeGreaterThan(20)
+      expect(sign.yi.length).toBeGreaterThanOrEqual(2)
+      expect(sign.ji.length).toBeGreaterThanOrEqual(2)
+      expect(sign.reading).not.toMatch(/100%|必应验|保证灵验/)
+    }
+  })
+
+  it('相同 seed 与主题可复现，换 seed 会得到不同结果', async () => {
+    const at = new Date(2026, 11, 24, 19, 0, 0)
+    const base = { theme: 'career', question: '这个新想法值不值得试一下？', at }
+    const a = await drawOracle({ ...base, seed: 20261224 })
+    const b = await drawOracle({ ...base, seed: 20261224 })
+    const c = await drawOracle({ ...base, seed: 20261225 })
+    if ('error' in a || 'error' in b || 'error' in c) throw new Error('draw failed')
+    expect(a.sign.no).toBe(b.sign.no)
+    expect(a.hexagram.ben).toBe(b.hexagram.ben)
+    expect(a.hexagram.moving).toBe(b.hexagram.moving)
+    expect(a.sign.no === c.sign.no && a.hexagram.ben === c.hexagram.ben && a.hexagram.moving === c.hexagram.moving).toBe(false)
+    expect(a.hexagram.lines).toHaveLength(6)
+    expect(a.hexagram.relation).toMatch(/体用比和|用生体|体生用|体克用|用克体/)
+  })
+
+  it('摇签请求校验：主题白名单、问题长度与 seed 范围', () => {
+    expect(OracleDrawSchema.safeParse({ theme: 'inspire', question: '想到一个新点子' }).success).toBe(true)
+    expect(OracleDrawSchema.safeParse({}).success).toBe(true)
+    expect(OracleDrawSchema.safeParse({ theme: 'unknown' }).success).toBe(false)
+    expect(OracleDrawSchema.safeParse({ question: '字'.repeat(61) }).success).toBe(false)
+    expect(OracleDrawSchema.safeParse({ seed: 0 }).success).toBe(false)
+    expect(OracleDrawSchema.safeParse({ seed: 100000000 }).success).toBe(false)
   })
 })

@@ -8,6 +8,7 @@ onMounted(() => {
 })
 const nav = [
   { to: '/divine', label: '问事' },
+  { to: '/oracle', label: '摇签' },
   { to: '/chart', label: '排盘' },
   { to: '/library', label: '典籍' },
   { to: '/masters', label: '三师' },

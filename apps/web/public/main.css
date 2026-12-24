@@ -8,6 +8,7 @@
   --paper-deep: #e9e1d0;
   --card: #fbf8f1;
   --card-strong: #fffdf8;
+  --wash-soft: rgba(243, 238, 226, 0.55);
   --ink: #1e2521;
   --ink-soft: #454d47;
   --muted: #787c71;
@@ -1100,6 +1101,12 @@ ol {
   font-size: 13.5px;
   line-height: 1.85;
   color: rgba(244, 239, 226, 0.78);
+}
+
+.today-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
 }
 
 .today-card .btn-outline {
