@@ -8,7 +8,7 @@ describe('Augur AI 会诊模块 HTTP 接口', () => {
     const body = (await res.json()) as { ok: boolean; service: string; version: string; mode: string }
     expect(body.ok).toBe(true)
     expect(body.service).toBe('augur-agent')
-    expect(body.version).toBe('0.0.3')
+    expect(body.version).toBe('0.0.4')
     expect(['local', 'mastra']).toContain(body.mode)
   })
 
