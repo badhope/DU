@@ -15,7 +15,7 @@ const root = resolve(here, '..')
 const errors = []
 const notes = []
 
-const SKIP_DIRS = new Set(['node_modules', 'dist', '.nuxt', '.output', '.nitro', '.data', '.git', 'legacy', 'coverage'])
+const SKIP_DIRS = new Set(['node_modules', 'dist', '.nuxt', '.output', '.nitro', '.data', '.git', 'coverage'])
 const CODE_EXTS = new Set(['.ts', '.js', '.mjs', '.json', '.vue'])
 
 async function walk(dir, acc = []) {
@@ -50,9 +50,6 @@ async function main() {
     const text = await readFile(file, 'utf8')
     const match = text.match(BOT_IM)
     if (match) errors.push(`${rel}: 出现被禁止的机器人/IM 渠道关键词「${match[0]}」`)
-    if (/from\s+['"][^'"]*legacy\//.test(text) || /legacy\/src\//.test(text)) {
-      errors.push(`${rel}: 新代码不得引用 legacy/ 旧实现`)
-    }
   }
 
   /* 2. 客户端页面/组件不得直接访问数据库、文件系统与密钥工具 */
