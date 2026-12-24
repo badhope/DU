@@ -11,7 +11,7 @@ export default defineNitroPlugin((nitroApp) => {
   try {
     installCorpusReader()
   } catch (error) {
-    console.error('[天机台] 古籍语料读取器初始化失败：', error)
+    console.error('[Augur] 古籍语料读取器初始化失败：', error)
   }
 
   seedArticlesIfNeeded()
@@ -21,13 +21,13 @@ export default defineNitroPlugin((nitroApp) => {
     !process.env.BETTER_AUTH_SECRET &&
     !process.env.AUGUR_AUTH_SECRET
   ) {
-    console.warn('[天机台] 警告：生产环境未设置 BETTER_AUTH_SECRET，请立即配置强随机密钥。')
+    console.warn('[Augur] 警告：生产环境未设置 BETTER_AUTH_SECRET，请立即配置强随机密钥。')
   }
   if (process.env.NODE_ENV === 'production' && !process.env.AUGUR_ENCRYPTION_KEY) {
-    console.warn('[天机台] 警告：生产环境未设置 AUGUR_ENCRYPTION_KEY，出生信息与报告仍在使用开发默认密钥。')
+    console.warn('[Augur] 警告：生产环境未设置 AUGUR_ENCRYPTION_KEY，出生信息与报告仍在使用开发默认密钥。')
   }
 
   nitroApp.hooks.hook('error', (error) => {
-    console.error('[天机台] 未处理错误：', error instanceof Error ? error.message : error)
+    console.error('[Augur] 未处理错误：', error instanceof Error ? error.message : error)
   })
 })

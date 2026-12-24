@@ -1,7 +1,7 @@
 <template>
   <div class="orbital-wrap">
     <div class="orbital-halo" aria-hidden="true"></div>
-    <svg class="orbital-seal" viewBox="0 0 440 440" role="img" aria-label="天机台星盘印章：八卦、二十四节气刻度与二十八宿环">
+    <svg class="orbital-seal" viewBox="0 0 440 440" role="img" aria-label="Augur 星盘印章：八卦、二十四节气刻度与二十八宿环">
       <defs>
         <radialGradient id="sealBg" cx="50%" cy="46%" r="60%">
           <stop offset="0%" stop-color="#1b2148" />

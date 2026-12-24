@@ -126,14 +126,14 @@ export function renderMatchReport(match: BlindMatch): string {
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="robots" content="noindex, nofollow" />
-<title>天机台 · 读取报告</title>
+<title>Augur · 读取报告</title>
 <style>${STYLE}</style>
 </head>
 <body>
 <div class="wrap">
 <header>
   <p class="kicker">AUGUR / READING REPORT</p>
-  <h1>天机台 · 读取报告</h1>
+  <h1>Augur · 读取报告</h1>
   <p class="sub">${escapeHtml(match.request.question)}</p>
   <div class="meta">
     <span>领域：${escapeHtml(DOMAIN_LABEL[match.request.domain] ?? match.request.domain)}</span>
@@ -144,7 +144,7 @@ export function renderMatchReport(match: BlindMatch): string {
 </header>
 ${answers}
 <footer>
-  <p>本报告由天机台在浏览器本地生成，未经过任何服务器。文件内可能包含问题、生辰与回答，请自行保管。</p>
+  <p>本报告由 Augur 在浏览器本地生成，未经过任何服务器。文件内可能包含问题、生辰与回答，请自行保管。</p>
   <p>榜单与应验记录均为本机样本，不构成科学证明，也不代表任何全局准确率。本站不提供医疗、法律或投资建议。</p>
 </footer>
 </div>
@@ -178,20 +178,20 @@ export function renderLedgerReport(claims: Claim[]): string {
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <meta name="robots" content="noindex, nofollow" />
-<title>天机台 · 应验簿</title>
+<title>Augur · 应验簿</title>
 <style>${STYLE}</style>
 </head>
 <body>
 <div class="wrap">
 <header>
   <p class="kicker">AUGUR / CLAIM LEDGER</p>
-  <h1>天机台 · 应验簿</h1>
+  <h1>Augur · 应验簿</h1>
   <p class="sub">共 ${sorted.length} 条断言 · 待回填 ${pending} · 已判定 ${resolved}${resolved ? ` · 其中应验 ${hit}` : ''}</p>
 </header>
 ${rows || '<p>目前没有任何断言记录。</p>'}
 <footer>
   <p>应验率只统计你主动回填为"应验/未验"的条目，"无法判断"不进入分母。</p>
-  <p>本文件由天机台在浏览器本地生成，未经过任何服务器，请自行保管。</p>
+  <p>本文件由 Augur 在浏览器本地生成，未经过任何服务器，请自行保管。</p>
 </footer>
 </div>
 </body>

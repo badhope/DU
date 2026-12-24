@@ -19,11 +19,11 @@ const nav = [
 <template>
   <header class="site-header">
     <div class="container">
-      <NuxtLink to="/" class="brand" aria-label="天机台首页">
-        <span class="brand-seal">天</span>
+      <NuxtLink to="/" class="brand" aria-label="Augur 首页">
+        <span class="brand-seal">A</span>
         <span class="brand-text">
-          <span class="brand-name">天机台</span>
-          <span class="brand-sub">AUGUR</span>
+          <span class="brand-name">Augur</span>
+          <span class="brand-sub">观兆问事</span>
         </span>
       </NuxtLink>
 

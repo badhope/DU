@@ -1,7 +1,7 @@
 <script setup lang="ts">
 useHead({
   title: '问事 · 两师独立会诊',
-  meta: [{ name: 'description', content: '写下你正在权衡的具体处境，天机台按确定性盘面生成两师独立会诊、古籍引文与可验证断言。' }],
+  meta: [{ name: 'description', content: '写下你正在权衡的具体处境，Augur 按确定性盘面生成两师独立会诊、古籍引文与可验证断言。' }],
 })
 
 const route = useRoute()

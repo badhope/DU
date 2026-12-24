@@ -2,7 +2,7 @@
 useHead({
   title: '先算事实，再谈选择',
   meta: [
-    { property: 'og:title', content: '天机台 · 先算事实，再谈选择' },
+    { property: 'og:title', content: 'Augur · 先算事实，再谈选择' },
     { property: 'og:description', content: '把正在权衡的事写下来：排盘给事实，两师给视角，古籍给依据，应验簿长期校准。' },
   ],
 })
@@ -306,7 +306,7 @@ const bookSeals = ['三', '滴', '紫', '梅']
         <div class="home-head-center">
           <p class="eyebrow">一次问事 · 三步看懂</p>
           <h2 class="home-h2">不急着给答案，先把事情看清楚</h2>
-          <p class="section-desc">点一点每一步，看看天机台具体在做什么。</p>
+          <p class="section-desc">点一点每一步，看看 Augur 具体在做什么。</p>
         </div>
 
         <div class="how-stepper" role="tablist" aria-label="问事流程">

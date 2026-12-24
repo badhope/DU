@@ -163,7 +163,7 @@ function domainText(domain: string) {
       <p class="breadcrumb"><NuxtLink to="/">首页</NuxtLink><span>/</span><span>我的</span></p>
       <div class="page-head-row">
         <div>
-          <h1 class="page-title">{{ me?.user ? `${me.user.name} 的档案` : '我的天机台' }}</h1>
+          <h1 class="page-title">{{ me?.user ? `${me.user.name} 的档案` : '我的 Augur' }}</h1>
           <p class="page-desc">
             问事记录与应验进度会按“登录账号 + 当前设备匿名记录”合并展示；出生信息加密保存，仅本人可读，支持随时删除。
           </p>

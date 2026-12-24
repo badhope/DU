@@ -1,7 +1,7 @@
 <script setup lang="ts">
 useHead({
   title: '方法论文章 · 把工具用对',
-  meta: [{ name: 'description', content: '天机台站内文章：八字、紫微、梅花的使用边界，典籍阅读方法，问事技巧与应验簿校准。' }],
+  meta: [{ name: 'description', content: 'Augur 站内文章：八字、紫微、梅花的使用边界，典籍阅读方法，问事技巧与应验簿校准。' }],
 })
 
 interface ArticleItem {

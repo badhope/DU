@@ -1,7 +1,7 @@
 <script setup lang="ts">
 useHead({
   title: '登录 / 注册',
-  meta: [{ name: 'description', content: '登录天机台，跨设备保存问事报告、应验簿记录与加密出生档案。' }],
+  meta: [{ name: 'description', content: '登录 Augur，跨设备保存问事报告、应验簿记录与加密出生档案。' }],
 })
 
 const route = useRoute()
@@ -88,7 +88,7 @@ function friendlyAuthError(message: string) {
 <template>
   <div class="login-layout container">
     <div class="login-aside">
-      <p class="eyebrow">天机台账号</p>
+      <p class="eyebrow">Augur 账号</p>
       <h1>把问过的事，<br />留在可回查的地方</h1>
       <p class="page-desc">
         匿名也能问事；登录之后，报告、应验簿与出生档案才会跨设备保留，并支持在报告里参与投票。我们不用手机号注册，也不接第三方社交登录。

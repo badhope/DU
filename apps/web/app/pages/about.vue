@@ -1,7 +1,7 @@
 <script setup lang="ts">
 useHead({
-  title: '关于天机台 · 做什么与不做什么',
-  meta: [{ name: 'description', content: '天机台是以传统文化研究为底座的问事会诊平台：确定性排盘、三师盲测会诊、古籍引文回查、应验簿校准与可替换 Agent 模块。' }],
+  title: '关于 Augur · 做什么与不做什么',
+  meta: [{ name: 'description', content: 'Augur 是以传统文化研究为底座的问事会诊平台：确定性排盘、三师盲测会诊、古籍引文回查、应验簿校准与可替换 Agent 模块。' }],
 })
 
 const stacks = [
@@ -24,10 +24,10 @@ const flow = [
 <template>
   <div class="container container-narrow">
     <div class="page-head">
-      <p class="breadcrumb"><NuxtLink to="/">首页</NuxtLink><span>/</span><span>关于天机台</span></p>
+      <p class="breadcrumb"><NuxtLink to="/">首页</NuxtLink><span>/</span><span>关于 Augur</span></p>
       <h1 class="page-title">一个把话说明白的传统文化研究平台</h1>
       <p class="page-desc">
-        天机台想做的事很克制：让传统术数回到可核对、可讨论、可被证伪的位置。它是一套独立 Web 平台，不是社交软件里的机器人插件，也不只是一个 AI 聊天壳。
+        Augur 想做的事很克制：让传统术数回到可核对、可讨论、可被证伪的位置。它是一套独立 Web 平台，不是社交软件里的机器人插件，也不只是一个 AI 聊天壳。
       </p>
     </div>
 
@@ -35,7 +35,7 @@ const flow = [
       <div class="two-column">
         <div class="card card-pad">
           <p class="eyebrow">我们会做</p>
-          <h2 style="font-family: var(--font-serif); font-size: 24px; letter-spacing: 0.05em; margin: 6px 0 12px">天机台做什么</h2>
+          <h2 style="font-family: var(--font-serif); font-size: 24px; letter-spacing: 0.05em; margin: 6px 0 12px">Augur 做什么</h2>
           <ul class="prose-list">
             <li>用确定性程序排八字、紫微斗数、梅花易数，算出什么就展示什么。</li>
             <li>让不同门派基于自己的古籍与体系分别作答，观点并排呈现。</li>
@@ -46,7 +46,7 @@ const flow = [
         </div>
         <div class="card card-pad">
           <p class="eyebrow">我们不做</p>
-          <h2 style="font-family: var(--font-serif); font-size: 24px; letter-spacing: 0.05em; margin: 6px 0 12px">天机台不做什么</h2>
+          <h2 style="font-family: var(--font-serif); font-size: 24px; letter-spacing: 0.05em; margin: 6px 0 12px">Augur 不做什么</h2>
           <ul class="prose-list">
             <li>不承诺「百分百准确」「必应验」或任何改运、消灾、治病效果。</li>
             <li>不用恐吓话术诱导付费、转发或反复起卦。</li>
@@ -100,7 +100,7 @@ const flow = [
         <p class="eyebrow">边界声明</p>
         <h2 style="font-family: var(--font-serif); font-size: 24px; letter-spacing: 0.05em; margin: 6px 0 12px">请把这里当作研究与自我反思工具</h2>
         <p style="line-height: 1.95; color: var(--ink-soft)">
-          传统术数是一套历史悠久的符号解释系统，它能提供换角度思考的线索，但不能预测未来，也不能替代你基于现实信息的判断。天机台所有报告只供文化研究、阅读与个人反思；涉及健康、法律、财务与安全事项，请咨询相应专业人士。你也始终可以不用它做任何决定。
+          传统术数是一套历史悠久的符号解释系统，它能提供换角度思考的线索，但不能预测未来，也不能替代你基于现实信息的判断。Augur 所有报告只供文化研究、阅读与个人反思；涉及健康、法律、财务与安全事项，请咨询相应专业人士。你也始终可以不用它做任何决定。
         </p>
       </div>
     </section>

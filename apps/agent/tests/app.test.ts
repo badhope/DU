@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { app } from '../src/app.ts'
 
-describe('天机台 AI 会诊模块 HTTP 接口', () => {
+describe('Augur AI 会诊模块 HTTP 接口', () => {
   it('健康检查返回服务信息', async () => {
     const res = await app.request('/health')
     expect(res.status).toBe(200)

@@ -2,7 +2,7 @@
   "name": "@augur/web",
   "version": "0.0.2",
   "private": true,
-  "description": "Augur（天机台）Nuxt 4 全栈 Web 端：SSR 页面、Nitro API、Better Auth 账号与本地典籍检索",
+  "description": "Augur Nuxt 4 全栈 Web 端：SSR 页面、Nitro API、Better Auth 账号与本地典籍检索",
   "keywords": [
     "augur",
     "nuxt",

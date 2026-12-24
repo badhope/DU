@@ -34,10 +34,10 @@ export const CLAIM_STATUS_OPTIONS = [
 
 export type ClaimStatusId = (typeof CLAIM_STATUS_OPTIONS)[number]['value']
 
-export const SITE_NAME = '天机台'
+export const SITE_NAME = 'Augur'
 export const SITE_TAGLINE = '先算事实，再谈选择'
 export const SITE_DESCRIPTION =
-  '天机台是一个以确定性排盘为事实底座的传统文化研究与自省平台：三师会诊、古籍原文可核、应验簿长期校准。'
+  'Augur 是一个以确定性排盘为事实底座的传统文化研究与自省平台：三师会诊、古籍原文可核、应验簿长期校准。'
 
 /** 创建问事的请求体 */
 export const BirthSchema = z.object({
