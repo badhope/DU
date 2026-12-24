@@ -18,8 +18,6 @@ Augur 是一个以传统文化研究为底座的 Web 平台：用确定性程序
 | 确定性内核 | `@augur/core` | 子平八字、紫微斗数、梅花易数、历法、安全网关、古籍检索与盲测流程 |
 | AI 会诊 | Mastra + Hono（`apps/agent`） | 独立服务，可选配置；负责模型补充、工具调用与 Workflow，不承担平台职责 |
 | 古籍语料 | 12 部公版古籍全文（约 187 万字） | 随静态资源发布到 `apps/web/public/corpus`，支持繁简归一检索与章节阅读 |
-| 反向代理 | Nginx + Let's Encrypt | HTTPS、80→443 跳转、静态资源缓存与反向代理 |
-| 进程托管 | systemd | `augur-web` 与 `augur-agent` 开机自启、异常自动重启 |
 
 设计原则：**确定性内核与模型层分离**。排盘、卦象、历法、安全判断和古籍检索都由代码计算；模型只做归纳与表达补充，不能改盘，也不能编造引文。
 
@@ -40,7 +38,6 @@ augur/
 │  ├─ db/                  # Drizzle schema 与 SQLite 初始化
 │  └─ shared/              # 共享 Zod 契约、领域常量与中文标签
 ├─ scripts/                # check-content.mjs、check-boundaries.mjs
-├─ deploy/                 # systemd / Nginx / 环境变量部署模板
 ├─ docs/PLATFORM.md        # 本文档
 └─ .github/workflows/ci.yml# 类型检查、测试、门禁与构建
 ```
@@ -117,20 +114,7 @@ HTTP 接口：
 
 ---
 
-## 6. 自托管部署模板
-
-当前项目仅在本地开发，**尚未绑定任何线上服务器**。`deploy/` 提供可供后续授权的服务器使用的模板：
-
-- Web 构建产物：`apps/web/.output/`，由 Node.js 启动 `apps/web/.output/server/index.mjs`；
-- Agent 构建产物：`apps/agent/dist/server.mjs`；
-- systemd：`deploy/systemd/augur-web.service`、`deploy/systemd/augur-agent.service`；
-- 反向代理：`deploy/nginx/augur.conf.example`；
-- 环境变量：`deploy/augur.env.example`，使用前复制为服务器上的 `augur.env` 并替换所有占位符；
-- 默认数据路径：`<仓库根>/.data/augur.sqlite`，生产环境可用 `AUGUR_DB_PATH` 指定。
-
----
-
-## 7. 质量门禁
+## 6. 质量门禁
 
 ```bash
 npm run typecheck        # core / shared / db / agent / web 类型检查
