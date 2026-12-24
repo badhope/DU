@@ -7,7 +7,7 @@
             <span class="brand-seal">天</span>
             <span class="brand-text">
               <span class="brand-name">天机台</span>
-              <span class="brand-sub">TIANJITAI</span>
+              <span class="brand-sub">AUGUR</span>
             </span>
           </NuxtLink>
           <p>以确定性排盘为事实底座的传统文化研究与自省平台。先算事实，再看分歧，每条引文都能回到古籍原文。</p>

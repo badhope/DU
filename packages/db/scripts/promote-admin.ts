@@ -3,7 +3,7 @@ import { eq } from 'drizzle-orm'
 
 const email = process.argv[2]?.trim().toLowerCase()
 if (!email) {
-  console.error('用法：npm run promote-admin -w @tianjitai/db -- <邮箱>')
+  console.error('用法：npm run promote-admin -w @augur/db -- <邮箱>')
   process.exit(1)
 }
 const db = getDb()

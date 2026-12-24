@@ -1,6 +1,6 @@
 import { createTool } from '@mastra/core/tools'
 import { z } from 'zod'
-import { calculateBazi, calculateMeihua, calculateZiwei, retrievePassages } from '@tianjitai/core'
+import { calculateBazi, calculateMeihua, calculateZiwei, retrievePassages } from '@augur/core'
 
 /**
  * 会诊 Agent 可用的确定性工具。

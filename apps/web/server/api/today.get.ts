@@ -1,4 +1,4 @@
-import { calculateMeihua, TIYONG_LABEL, type TiYong } from '@tianjitai/core'
+import { calculateMeihua, TIYONG_LABEL, type TiYong } from '@augur/core'
 import { installCorpusReader } from '../utils/corpus'
 import { apiOk } from '../utils/response'
 

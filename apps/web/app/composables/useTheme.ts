@@ -1,9 +1,9 @@
-export type TianjitaiTheme = 'light' | 'dark'
+export type AugurTheme = 'light' | 'dark'
 
-const STORAGE_KEY = 'tianjitai-theme'
+const STORAGE_KEY = 'augur-theme'
 const DARK_CSS_ID = 'theme-dark'
 
-function syncThemeStylesheet(theme: TianjitaiTheme) {
+function syncThemeStylesheet(theme: AugurTheme) {
   if (!import.meta.client) return
   const existing = document.getElementById(DARK_CSS_ID)
   if (existing) {
@@ -21,9 +21,9 @@ function syncThemeStylesheet(theme: TianjitaiTheme) {
 }
 
 export function useTheme() {
-  const theme = useState<TianjitaiTheme>('tianjitai-theme', () => 'light')
+  const theme = useState<AugurTheme>('augur-theme', () => 'light')
 
-  function apply(next: TianjitaiTheme, persist = true) {
+  function apply(next: AugurTheme, persist = true) {
     theme.value = next
     if (!import.meta.client) return
     document.documentElement.dataset.theme = next
@@ -39,7 +39,7 @@ export function useTheme() {
 
   function init() {
     if (!import.meta.client) return
-    let saved: TianjitaiTheme = 'light'
+    let saved: AugurTheme = 'light'
     try {
       saved = localStorage.getItem(STORAGE_KEY) === 'dark' ? 'dark' : 'light'
     } catch {

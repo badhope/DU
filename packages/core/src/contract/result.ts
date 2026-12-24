@@ -1,5 +1,5 @@
 /**
- * DU v2 · 渲染契约
+ * Augur v2 · 渲染契约
  *
  * v1 把排盘结果写死在 46 个 .vue 里；v2 让算法只产出一棵 ResultNode 语法树，
  * 由唯一的通用渲染器（ui/ResultView.vue）解释成界面。

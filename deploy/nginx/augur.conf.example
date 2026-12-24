@@ -1,5 +1,5 @@
 # 天机台 Nginx 站点模板：把 __DOMAIN__ 替换为实际域名后放到
-# /etc/nginx/sites-available/tianjitai 并软链到 sites-enabled。
+# /etc/nginx/sites-available/augur 并软链到 sites-enabled。
 # 证书路径假定使用 certbot 为 __DOMAIN__ 签发的 Let's Encrypt 证书。
 
 server {
@@ -27,8 +27,8 @@ server {
     include /etc/letsencrypt/options-ssl-nginx.conf;
     ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
 
-    access_log /var/log/nginx/tianjitai.log;
-    error_log /var/log/nginx/tianjitai.err;
+    access_log /var/log/nginx/augur.log;
+    error_log /var/log/nginx/augur.err;
 
     client_max_body_size 16m;
 

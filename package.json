@@ -1,19 +1,19 @@
 {
-  "name": "tianjitai-platform",
+  "name": "augur-platform",
   "version": "0.0.2",
   "private": true,
   "type": "module",
-  "description": "天机台 Web 平台：传统文化研究、确定性术数内核与 AI 会诊",
-  "homepage": "https://github.com/badhope/DU",
+  "description": "Augur（天机台）Web 平台：传统文化研究、确定性术数内核与 AI 会诊",
+  "homepage": "https://github.com/badhope/augur",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/badhope/DU.git"
+    "url": "git+https://github.com/badhope/augur.git"
   },
   "bugs": {
-    "url": "https://github.com/badhope/DU/issues"
+    "url": "https://github.com/badhope/augur/issues"
   },
   "keywords": [
-    "tianjitai",
+    "augur",
     "bazi",
     "ziwei",
     "meihua",
@@ -40,12 +40,12 @@
     "node": ">=22.5.0"
   },
   "scripts": {
-    "dev": "npm run dev -w @tianjitai/web",
-    "dev:agent": "npm run dev -w @tianjitai/agent",
-    "build": "npm run build -w @tianjitai/web && npm run build -w @tianjitai/agent",
-    "start": "npm run start -w @tianjitai/web",
-    "typecheck": "npm run typecheck -w @tianjitai/core && npm run typecheck -w @tianjitai/shared && npm run typecheck -w @tianjitai/db && npm run typecheck -w @tianjitai/agent && npm run typecheck -w @tianjitai/web",
-    "test": "npm run test -w @tianjitai/core && npm run test -w @tianjitai/web && npm run test -w @tianjitai/agent",
+    "dev": "npm run dev -w @augur/web",
+    "dev:agent": "npm run dev -w @augur/agent",
+    "build": "npm run build -w @augur/web && npm run build -w @augur/agent",
+    "start": "npm run start -w @augur/web",
+    "typecheck": "npm run typecheck -w @augur/core && npm run typecheck -w @augur/shared && npm run typecheck -w @augur/db && npm run typecheck -w @augur/agent && npm run typecheck -w @augur/web",
+    "test": "npm run test -w @augur/core && npm run test -w @augur/web && npm run test -w @augur/agent",
     "check:content": "node scripts/check-content.mjs",
     "check:boundaries": "node scripts/check-boundaries.mjs",
     "check": "npm run typecheck && npm run check:boundaries && npm run test && npm run check:content && npm run build"

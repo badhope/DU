@@ -1,5 +1,5 @@
-import { calculateMeihua } from '@tianjitai/core'
-import { ChartMeihuaSchema } from '@tianjitai/shared'
+import { calculateMeihua } from '@augur/core'
+import { ChartMeihuaSchema } from '@augur/shared'
 import { apiFail, apiOk, readJsonBody } from '../../utils/response'
 
 export default defineEventHandler(async (event) => {

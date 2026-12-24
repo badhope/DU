@@ -1,4 +1,4 @@
-import { getDb, savedCharts, eq, desc } from '@tianjitai/db'
+import { getDb, savedCharts, eq, desc } from '@augur/db'
 import { requireUser } from '../utils/auth'
 import { decryptJson } from '../utils/crypto'
 import { apiOk } from '../utils/response'

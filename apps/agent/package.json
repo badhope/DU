@@ -1,9 +1,9 @@
 {
-  "name": "@tianjitai/agent",
+  "name": "@augur/agent",
   "version": "0.0.2",
   "private": true,
   "type": "module",
-  "description": "天机台 AI 会诊模块：Mastra 多 Agent 编排、工具与工作流",
+  "description": "Augur（天机台）AI 会诊模块：Mastra 多 Agent 编排、工具与工作流",
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "build": "node scripts/build.mjs",
@@ -15,7 +15,7 @@
     "@hono/node-server": "^2.1.6",
     "@mastra/core": "^1.91.0",
     "@mastra/mcp": "^2.13.2",
-    "@tianjitai/core": "0.0.2",
+    "@augur/core": "0.0.2",
     "hono": "^4.11.1",
     "zod": "^4.1.12"
   },

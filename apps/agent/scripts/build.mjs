@@ -15,10 +15,10 @@ await build({
   sourcemap: true,
   legalComments: 'none',
   banner: {
-    js: "import { createRequire as __tianjitaiCreateRequire } from 'node:module'; const require = __tianjitaiCreateRequire(import.meta.url);",
+    js: "import { createRequire as __augurCreateRequire } from 'node:module'; const require = __augurCreateRequire(import.meta.url);",
   },
   external: ['better-sqlite3'],
   logLevel: 'info',
 })
 
-console.log('[tianjitai-agent] 构建完成：dist/server.mjs')
+console.log('[augur-agent] 构建完成：dist/server.mjs')
