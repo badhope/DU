@@ -4397,3 +4397,134 @@ a.stat-card:hover {
     min-width: 620px;
   }
 }
+
+/* ---------- 报告目录与出生档案带入 ---------- */
+.report-toc {
+  position: sticky;
+  top: var(--header-h);
+  z-index: 35;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 22px 0 4px;
+  padding: 8px 10px;
+  overflow-x: auto;
+  border: 1px solid var(--line-soft);
+  border-radius: 999px;
+  background: var(--card-strong);
+  box-shadow: 0 6px 20px rgba(70, 52, 26, 0.08);
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.report-toc::-webkit-scrollbar {
+  display: none;
+}
+
+.report-toc-label {
+  flex: 0 0 auto;
+  padding: 0 8px 0 6px;
+  font-size: 11.5px;
+  letter-spacing: 0.14em;
+  color: var(--muted);
+}
+
+.report-toc a {
+  flex: 0 0 auto;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 13px;
+  line-height: 1.4;
+  color: var(--ink-soft);
+  text-decoration: none;
+  transition: background 0.18s ease, color 0.18s ease;
+}
+
+.report-toc a:hover,
+.report-toc a:focus-visible {
+  background: var(--paper-deep);
+  color: var(--ink);
+}
+
+.report-section[id] {
+  scroll-margin-top: calc(var(--header-h) + 62px);
+}
+
+.profile-picker {
+  margin-bottom: 14px;
+  padding-bottom: 14px;
+  border-bottom: 1px dashed var(--line-soft);
+}
+
+.profile-picker .field-label small {
+  margin-left: 8px;
+  font-weight: 400;
+  color: var(--muted);
+}
+
+.profile-picker-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-top: 6px;
+}
+
+.profile-picker-row .select {
+  flex: 1 1 220px;
+  min-width: 0;
+}
+
+.profile-row-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+@media (max-width: 640px) {
+  .report-toc {
+    flex-wrap: wrap;
+    gap: 2px;
+    margin-left: -4px;
+    margin-right: -4px;
+    padding: 8px;
+    overflow: visible;
+    border-radius: 20px;
+  }
+
+  .report-toc-label {
+    display: none;
+  }
+
+  .report-toc a {
+    padding: 5px 8px;
+    font-size: 12px;
+  }
+
+  .report-section[id] {
+    scroll-margin-top: calc(var(--header-h) + 116px);
+  }
+
+  .profile-row-actions {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  html {
+    scroll-behavior: smooth;
+  }
+}
+
+@media print {
+  .report-toc {
+    display: none !important;
+  }
+}
+
+.report-fact-head > .tag {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
