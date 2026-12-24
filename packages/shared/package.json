@@ -1,0 +1,19 @@
+{
+  "name": "@tianji/shared",
+  "version": "0.0.2",
+  "private": true,
+  "type": "module",
+  "description": "天机台跨端共享契约、常量与中文标签",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "@tianji/agent",
+  "version": "0.0.2",
+  "private": true,
+  "type": "module",
+  "description": "天机台 AI 会诊模块：Mastra 多 Agent 编排、工具与工作流",
+  "scripts": {
+    "dev": "tsx watch src/server.ts",
+    "build": "node scripts/build.mjs",
+    "start": "node dist/server.mjs",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.19.6",
+    "@mastra/core": "^1.91.0",
+    "@mastra/mcp": "^2.13.2",
+    "@tianji/core": "0.0.2",
+    "hono": "^4.11.1",
+    "zod": "^4.1.12"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2",
+    "esbuild": "^0.28.2",
+    "tsx": "^4.21.0",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
+  }
+}

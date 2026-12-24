@@ -1,0 +1,26 @@
+{
+  "name": "@tianji/core",
+  "version": "0.0.2",
+  "private": true,
+  "type": "module",
+  "description": "天机台确定性术数内核：八字、梅花、紫微、古籍检索与盲测流程",
+  "exports": {
+    ".": "./src/index.ts",
+    "./*": "./src/*"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "iztro": "^2.6.4",
+    "lunar-typescript": "^1.8.6",
+    "opencc-js": "^1.4.2"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2",
+    "happy-dom": "^21.0.4",
+    "typescript": "^5.9.3",
+    "vitest": "^4.1.12"
+  }
+}

@@ -1,0 +1,36 @@
+import { getChapter, getManifest } from '@tianji/core'
+import { installCorpusReader } from '../../utils/corpus'
+import { apiFail, apiOk } from '../../utils/response'
+
+export default defineEventHandler(async (event) => {
+  installCorpusReader()
+  const query = getQuery(event)
+  const bookId = String(query.book ?? '').trim()
+  const chapterId = String(query.chapter ?? '').trim()
+  if (!bookId || !chapterId) apiFail(400, 'MISSING_PARAM', '缺少书目或章节参数')
+
+  const manifest = await getManifest()
+  const book = manifest.books.find((item) => item.id === bookId)
+  if (!book) apiFail(404, 'BOOK_NOT_FOUND', '没有找到这部书')
+
+  const result = await getChapter(book, chapterId)
+  if (!result) apiFail(404, 'CHAPTER_NOT_FOUND', '没有找到这一章')
+
+  const flat = book.files.flatMap((file) => file.chapters)
+  const index = flat.findIndex((item) => item.id === chapterId)
+  const prev = index > 0 ? { id: flat[index - 1]!.id, title: flat[index - 1]!.title } : null
+  const next = index >= 0 && index < flat.length - 1 ? { id: flat[index + 1]!.id, title: flat[index + 1]!.title } : null
+
+  return apiOk({
+    book: { id: book.id, title: book.title, author: book.author, dynasty: book.dynasty, license: book.license },
+    chapter: {
+      id: result.chapter.id,
+      title: result.chapter.title,
+      chars: result.chapter.chars,
+      text: result.chapter.text,
+    },
+    chapters: flat.map((item) => ({ id: item.id, title: item.title, chars: item.chars })),
+    prev,
+    next,
+  })
+})
