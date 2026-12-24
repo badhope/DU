@@ -4,6 +4,33 @@
   "private": true,
   "type": "module",
   "description": "天机台 Web 平台：传统文化研究、确定性术数内核与 AI 会诊",
+  "homepage": "https://tianji.83.229.127.54.sslip.io",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/badhope/DU.git"
+  },
+  "bugs": {
+    "url": "https://github.com/badhope/DU/issues"
+  },
+  "keywords": [
+    "tianji",
+    "bazi",
+    "ziwei",
+    "meihua",
+    "chinese-metaphysics",
+    "divination",
+    "iching",
+    "traditional-chinese-culture",
+    "nuxt",
+    "vue3",
+    "typescript",
+    "nitro",
+    "mastra",
+    "ai-agent",
+    "hono",
+    "sqlite",
+    "better-auth"
+  ],
   "license": "MIT",
   "workspaces": [
     "apps/*",

@@ -1,0 +1,20 @@
+[Unit]
+Description=Tianji Web Platform
+After=network.target
+
+[Service]
+Type=simple
+User=tianji
+Group=tianji
+WorkingDirectory=/opt/tianji/app
+EnvironmentFile=/opt/tianji/config/tianji.env
+ExecStart=/opt/tianji/runtime/bin/node /opt/tianji/app/apps/web/.output/server/index.mjs
+Restart=always
+RestartSec=3
+StandardOutput=append:/opt/tianji/logs/web.log
+StandardError=append:/opt/tianji/logs/web.log
+NoNewPrivileges=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target
