@@ -1,6 +1,20 @@
 import { calculateMeihuaByNumbers, type Cast } from '@augur/core'
+import { ORACLE_THEMES, type OracleThemeId } from '@augur/shared'
 
 export type OracleLevel = '上吉' | '中吉' | '平签' | '蓄势'
+export type OracleIntent = 'decision' | 'trend' | 'timing' | 'method' | 'emotion' | 'general'
+
+export interface OracleInsight {
+  theme: OracleThemeId
+  themeLabel: string
+  intent: OracleIntent
+  intentLabel: string
+  stance: string
+  echo: string
+  reading: string
+  nextStep: string
+  note: string
+}
 
 export interface OracleSign {
   no: number
@@ -184,6 +198,204 @@ export const ORACLE_SIGNS: OracleSign[] = [
   },
 ]
 
+const THEME_LABELS = Object.fromEntries(ORACLE_THEMES.map((item) => [item.value, item.label])) as Record<
+  OracleThemeId,
+  string
+>
+
+const INTENT_LABELS: Record<OracleIntent, string> = {
+  decision: '抉择',
+  trend: '走势',
+  timing: '时机',
+  method: '方法',
+  emotion: '心绪',
+  general: '随缘',
+}
+
+/*
+ * 签文本身不预知问题，但“哪一支签被摇出来”应当与主题、问法有相关性。
+ * 这里用标签先圈定候选签池，再由同一套种子哈希在池内落签，避免问感情却抽到纯学业签。
+ */
+const SIGN_TAGS: Record<number, { themes: OracleThemeId[]; intents: OracleIntent[] }> = {
+  1: { themes: ['career', 'study', 'inspire'], intents: ['decision', 'method'] },
+  2: { themes: ['career', 'study', 'inspire'], intents: ['decision', 'trend', 'method'] },
+  3: { themes: ['career', 'inspire'], intents: ['decision', 'method', 'emotion'] },
+  4: { themes: ['career', 'love', 'study'], intents: ['decision', 'method', 'trend'] },
+  5: { themes: ['study', 'career'], intents: ['method', 'trend', 'timing'] },
+  6: { themes: ['love', 'general'], intents: ['decision', 'emotion', 'trend'] },
+  7: { themes: ['career', 'study', 'love'], intents: ['decision', 'timing', 'trend', 'emotion'] },
+  8: { themes: ['love', 'career'], intents: ['decision', 'method', 'emotion'] },
+  9: { themes: ['study', 'career', 'inspire'], intents: ['method', 'trend', 'timing'] },
+  10: { themes: ['love', 'general'], intents: ['decision', 'method', 'emotion'] },
+  11: { themes: ['general', 'inspire', 'study'], intents: ['emotion', 'method'] },
+  12: { themes: ['study', 'career'], intents: ['decision', 'trend', 'timing', 'emotion'] },
+  13: { themes: ['love', 'general'], intents: ['decision', 'trend', 'emotion'] },
+  14: { themes: ['general', 'inspire', 'study'], intents: ['decision', 'method', 'emotion'] },
+  15: { themes: ['career', 'study', 'love', 'inspire'], intents: ['method', 'trend', 'timing'] },
+  16: { themes: ['career', 'study', 'inspire'], intents: ['decision', 'timing', 'method'] },
+}
+
+const THEME_RULES: Array<{ theme: OracleThemeId; pattern: RegExp }> = [
+  { theme: 'career', pattern: /工作|上班|职场|面试|offer|简历|跳槽|升职|加薪|老板|同事|项目|创业|实习|合同|客户|公司|事业|前途|就业|转正|录用/i },
+  { theme: 'study', pattern: /考试|考研|考公|考编|学习|复习|论文|毕设|毕业|成绩|保研|留学|上课|老师|专业|作业|答辩|证书|四级|六级|雅思|托福/ },
+  { theme: 'love', pattern: /感情|恋爱|喜欢|对象|男朋友|女朋友|男友|女友|前任|分手|复合|结婚|暧昧|相亲|暗恋|告白|关系|相处|异地/ },
+  { theme: 'inspire', pattern: /灵感|创意|写作|设计|创作|视频|文章|作品|点子|选题|脚本|音乐|博主|自媒体|策划/ },
+]
+
+const INTENT_RULES: Array<{ intent: OracleIntent; pattern: RegExp }> = [
+  { intent: 'decision', pattern: /要不要|该不该|是不是应该|值不值得|选哪|哪个好|还是|接不接|换不换|去不去|留不留|分不分|买不买|继续吗|放弃吗/ },
+  { intent: 'timing', pattern: /什么时候|何时|多久|等多久|来得及|现在.*适合|还来得及|什么时候能/ },
+  { intent: 'method', pattern: /怎么|如何|怎样|怎么办|从哪|怎样才|有什么办法/ },
+  { intent: 'trend', pattern: /会不会|能不能|有没有可能|可不可以|能成|能过|能拿到|前景|结果|发展/ },
+  { intent: 'emotion', pattern: /难受|焦虑|迷茫|害怕|担心|好累|累了|伤心|放不下|纠结|失眠|难过|烦/ },
+]
+
+const STANCE_BY_INTENT: Record<OracleIntent, Record<OracleLevel, string>> = {
+  decision: {
+    上吉: '可以小步试',
+    中吉: '值得推进，但先谈条件',
+    平签: '先别急着定',
+    蓄势: '先准备，不急着拍板',
+  },
+  trend: {
+    上吉: '势头偏顺，可主动推进',
+    中吉: '稳步向上，关键在持续',
+    平签: '起伏不大，先看关键信号',
+    蓄势: '还在蓄力，别只看眼前',
+  },
+  timing: {
+    上吉: '眼下就可以动',
+    中吉: '再补一步，时机渐熟',
+    平签: '还要再等一等',
+    蓄势: '不是现在，先备好再等风',
+  },
+  method: {
+    上吉: '路已显形，轻装去做',
+    中吉: '拆小一步，先把话说清',
+    平签: '少做一点，先抓关键',
+    蓄势: '先停下来问清自己要什么',
+  },
+  emotion: {
+    上吉: '心可以先松一点',
+    中吉: '慢一点，会缓过来',
+    平签: '别急着要答案',
+    蓄势: '先照顾好自己',
+  },
+  general: {
+    上吉: '顺势而行',
+    中吉: '稳一点更好',
+    平签: '照常生活，不必强求',
+    蓄势: '先蓄力，再出发',
+  },
+}
+
+const THEME_ADVICE: Record<OracleThemeId, string> = {
+  career: '放在前程上，别只问“能不能成”，先看条件是否齐、代价是否付得起，以及你愿不愿意为它持续一段时间。',
+  study: '放在学业上，重点不在临时抱佛脚，而在把不会的地方找出来，每天推进一小块。',
+  love: '放在关系里，别用猜心代替沟通；看对方实际做了什么，也看自己是否被好好对待。',
+  inspire: '放在创作上，先做出一版能拿出手的小样，再让反馈来修正它。',
+  general: '放在日常里，先把注意力收回眼前，能做的小事先做掉，答案会在行动里清楚起来。',
+}
+
+const THEME_STEPS: Record<OracleThemeId, string> = {
+  career: '把机会的条件、代价和退出方式写下来',
+  study: '把任务拆成今天能完成的一小块',
+  love: '把想说的话写成三句，找合适的时间说清楚',
+  inspire: '先做一版最小可展示的草稿',
+  general: '把注意力收回今天能做的一件小事',
+}
+
+const INTENT_STEPS: Record<OracleIntent, string> = {
+  decision: '先做一个三天内可撤回的小尝试，再决定要不要加码。',
+  trend: '记下接下来一周最关键的三个信号，用事实修正判断。',
+  timing: '设一个明确的观察期限，期限到了就按准备好的方案行动。',
+  method: '写成三步，今天只做第一步。',
+  emotion: '先把情绪写下来，等一小时再做回复或决定。',
+  general: '先做五分钟，让今天动起来。',
+}
+
+const RELATION_BRIDGES: Record<string, string> = {
+  bihe: '卦里体用比和，这件事不必硬撑，合作与顺势比单打独斗更省力。',
+  yongShengTi: '卦里用生体，外部条件偏向你；该开口、该递出去的东西，不必一直藏着。',
+  tiKeYong: '卦里体克用，你能推动局面，但别硬碰硬，把难事拆小更稳。',
+  tiShengYong: '卦里体生用，你容易把心力给得太多；帮人之前，先照看自己的时间与边界。',
+  yongKeTi: '卦里用克体，外部压力偏大；先守住底线和退路，不急着拍板。',
+}
+
+function normalizeTheme(value: string): OracleThemeId {
+  return (ORACLE_THEMES.some((item) => item.value === value) ? value : 'general') as OracleThemeId
+}
+
+export function analyzeOracleQuestion(theme: string, question?: string) {
+  const q = question?.trim() ?? ''
+  let resolvedTheme = normalizeTheme(theme)
+  if (resolvedTheme === 'general' && q) {
+    const matched = THEME_RULES.find((item) => item.pattern.test(q))
+    if (matched) resolvedTheme = matched.theme
+  }
+  let intent: OracleIntent = 'general'
+  if (q) {
+    const matched = INTENT_RULES.find((item) => item.pattern.test(q))
+    if (matched) intent = matched.intent
+  }
+  return { theme: resolvedTheme, intent, intentLabel: INTENT_LABELS[intent], hasQuestion: Boolean(q) }
+}
+
+function clipQuestion(question: string): string {
+  return question.length > 36 ? `${question.slice(0, 36)}…` : question
+}
+
+function pickSign(theme: OracleThemeId, intent: OracleIntent, hasQuestion: boolean, selector: number): OracleSign {
+  let pool = ORACLE_SIGNS
+  if (hasQuestion) {
+    if (theme !== 'general') {
+      const byTheme = pool.filter((item) => SIGN_TAGS[item.no]?.themes.includes(theme))
+      if (byTheme.length) pool = byTheme
+    }
+    if (intent !== 'general') {
+      const byIntent = pool.filter((item) => SIGN_TAGS[item.no]?.intents.includes(intent))
+      if (byIntent.length) pool = byIntent
+    }
+  }
+  return pool[selector % pool.length]!
+}
+
+function buildInsight(args: {
+  sign: OracleSign
+  question?: string
+  analysis: ReturnType<typeof analyzeOracleQuestion>
+  relationKey: string
+}): OracleInsight {
+  const { sign, question, analysis, relationKey } = args
+  const stance = STANCE_BY_INTENT[analysis.intent][sign.level]
+  const opener =
+    analysis.intent === 'decision'
+      ? `这签不替你拍板，只把倾向摆在眼前：${stance}。`
+      : analysis.intent === 'trend'
+        ? `若问走势，这签给的是：${stance}。`
+        : analysis.intent === 'timing'
+          ? `若论时机，这签提醒：${stance}。`
+          : analysis.intent === 'method'
+            ? `若找解法，这签指向：${stance}。`
+            : analysis.intent === 'emotion'
+              ? `先说心：这签希望你${stance}。`
+              : `没有具体问题，就把它当作此刻的一句提醒：${stance}。`
+  const echo = question
+    ? `你问的是「${clipQuestion(question)}」`
+    : `这次没有写下具体问题，按「${THEME_LABELS[analysis.theme]}」来读。`
+  return {
+    theme: analysis.theme,
+    themeLabel: THEME_LABELS[analysis.theme],
+    intent: analysis.intent,
+    intentLabel: analysis.intentLabel,
+    stance,
+    echo,
+    reading: `${opener}${THEME_ADVICE[analysis.theme]}${RELATION_BRIDGES[relationKey] ?? RELATION_BRIDGES.bihe!}`,
+    nextStep: `${THEME_STEPS[analysis.theme]}；${INTENT_STEPS[analysis.intent]}`,
+    note: '以上是按问题意图与签意拼出的娱乐向回响，不是预测，也不替代你自己的判断。',
+  }
+}
+
 function textHash(input: string): number {
   let h = 2166136261
   for (let i = 0; i < input.length; i++) {
@@ -201,15 +413,22 @@ export interface OracleDrawInput {
 }
 
 export async function drawOracle(input: OracleDrawInput) {
-  const mixed = (input.seed ^ textHash(`${input.theme}|${input.question ?? ''}`)) >>> 0
+  const analysis = analyzeOracleQuestion(input.theme, input.question)
+  const mixed = (input.seed ^ textHash(`${analysis.theme}|${input.question ?? ''}`)) >>> 0
   const a = (mixed % 97) + 1
   const b = (Math.floor(mixed / 97) + (mixed % 89)) % 89 + 1
-  const signIndex = (mixed + Math.imul(a, 17) + Math.imul(b, 29)) % ORACLE_SIGNS.length
-  const sign = ORACLE_SIGNS[signIndex]!
+  const selector = (mixed + Math.imul(a, 17) + Math.imul(b, 29)) >>> 0
+  const sign = pickSign(analysis.theme, analysis.intent, analysis.hasQuestion, selector)
   const at = input.at ?? new Date()
   const result = await calculateMeihuaByNumbers(a, b, at)
   if ('error' in result) return { error: result.error }
   const cast: Cast = result.cast
+  const insight = buildInsight({
+    sign,
+    ...(input.question ? { question: input.question } : {}),
+    analysis,
+    relationKey: cast.relation,
+  })
   return {
     sign,
     hexagram: {
@@ -227,6 +446,7 @@ export async function drawOracle(input: OracleDrawInput) {
       lunar: result.fact.fields.lunar ?? '',
     },
     relationHint: ORACLE_RELATION_HINTS[cast.relation] ?? ORACLE_RELATION_HINTS.bihe!,
+    insight,
     drawnAt: at.toISOString(),
   }
 }

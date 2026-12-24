@@ -10,7 +10,7 @@ import {
   OracleDrawSchema,
   VoteSchema,
 } from '../../../packages/shared/src/index'
-import { ORACLE_SIGNS, drawOracle } from '../server/utils/oracle'
+import { ORACLE_SIGNS, analyzeOracleQuestion, drawOracle } from '../server/utils/oracle'
 
 describe('平台服务端加密工具', () => {
   beforeEach(() => {
@@ -142,5 +142,72 @@ describe('摇签小玩', () => {
     expect(OracleDrawSchema.safeParse({ question: '字'.repeat(61) }).success).toBe(false)
     expect(OracleDrawSchema.safeParse({ seed: 0 }).success).toBe(false)
     expect(OracleDrawSchema.safeParse({ seed: 100000000 }).success).toBe(false)
+  })
+})
+
+
+describe('摇签 · 问题意图与回响', () => {
+  it('能识别主题与问法', () => {
+    expect(analyzeOracleQuestion('general', '下个月考研能不能过？')).toMatchObject({
+      theme: 'study',
+      intent: 'trend',
+      intentLabel: '走势',
+      hasQuestion: true,
+    })
+    expect(analyzeOracleQuestion('general', '这个新工作要不要接，有点纠结')).toMatchObject({
+      theme: 'career',
+      intent: 'decision',
+      intentLabel: '抉择',
+    })
+    expect(analyzeOracleQuestion('general', '这段关系该怎么沟通？')).toMatchObject({
+      theme: 'love',
+      intent: 'method',
+      intentLabel: '方法',
+    })
+    expect(analyzeOracleQuestion('career', '最近好累，很焦虑')).toMatchObject({
+      theme: 'career',
+      intent: 'emotion',
+      intentLabel: '心绪',
+    })
+    expect(analyzeOracleQuestion('general')).toMatchObject({ theme: 'general', intent: 'general', hasQuestion: false })
+  })
+
+  it('有问题时给出问题回响、清晰倾向和下一步', async () => {
+    const at = new Date(2026, 11, 24, 19, 0, 0)
+    const q = '这个新机会要不要试试看？'
+    const result = await drawOracle({ theme: 'career', question: q, seed: 20261224, at })
+    if ('error' in result) throw new Error('draw failed')
+    expect(result.insight.theme).toBe('career')
+    expect(result.insight.intent).toBe('decision')
+    expect(result.insight.echo).toContain(q)
+    expect(result.insight.stance.length).toBeGreaterThanOrEqual(4)
+    expect(result.insight.reading).toContain(result.insight.stance)
+    expect(result.insight.reading).toContain('前程')
+    expect(result.insight.nextStep.length).toBeGreaterThan(10)
+    expect(result.insight.note).toMatch(/不是预测/)
+    expect(result.insight.reading).not.toMatch(/100%|必应验|保证灵验/)
+  })
+
+  it('没有写问题时退回随缘通用提醒', async () => {
+    const result = await drawOracle({ theme: 'general', seed: 12345, at: new Date(2026, 11, 24, 19, 0, 0) })
+    if ('error' in result) throw new Error('draw failed')
+    expect(result.insight.theme).toBe('general')
+    expect(result.insight.intent).toBe('general')
+    expect(result.insight.echo).toContain('没有写下具体问题')
+    expect(result.insight.stance.length).toBeGreaterThan(2)
+  })
+
+  it('主题与问法会约束签池：问感情抉择不会摇到纯学业签', async () => {
+    const at = new Date(2026, 11, 24, 19, 0, 0)
+    const loveDecisionNos = new Set([4, 6, 7, 8, 10, 13])
+    const seen = new Set<number>()
+    for (let seed = 1; seed <= 24; seed++) {
+      const result = await drawOracle({ theme: 'love', question: '这段感情要不要继续？', seed, at })
+      if ('error' in result) throw new Error('draw failed')
+      expect(loveDecisionNos.has(result.sign.no)).toBe(true)
+      expect(result.insight.intent).toBe('decision')
+      seen.add(result.sign.no)
+    }
+    expect(seen.size).toBeGreaterThanOrEqual(3)
   })
 })
