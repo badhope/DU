@@ -17,6 +17,11 @@ function adminEmails(): string[] {
     .filter(Boolean)
 }
 
+/** 是否由部署环境变量固定的管理员；这类账号不应在后台被降级 */
+export function isEnvAdminEmail(email: string | null | undefined): boolean {
+  return Boolean(email && adminEmails().includes(email.toLowerCase()))
+}
+
 export const auth = betterAuth({
   appName: 'Augur',
   baseURL: process.env.BETTER_AUTH_URL || 'http://127.0.0.1:3000',
