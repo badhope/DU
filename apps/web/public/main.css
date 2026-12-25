@@ -4567,7 +4567,9 @@ a.stat-card:hover {
 .ledger-search-wrap .input {
   width: 100%;
   height: 40px;
+  padding: 0 13px;
   font-size: 13.5px;
+  line-height: normal;
 }
 
 .ledger-controls .field-label {
@@ -4661,5 +4663,135 @@ a.stat-card:hover {
 
   .ledger-result-bar {
     margin-top: 0;
+  }
+}
+
+/* ---------- 个人中心：问事记录筛选与分享管理 ---------- */
+.history-controls {
+  margin-bottom: 12px;
+}
+
+.history-toolbar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+input.history-search {
+  flex: 1 1 180px;
+  min-width: 0;
+  height: 44px;
+  padding: 0 14px;
+  font-size: 14px;
+  line-height: normal;
+}
+
+select.history-sort {
+  flex: 0 0 128px;
+  height: 44px;
+  padding: 0 10px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+.history-domain-tabs {
+  gap: 6px;
+}
+
+.history-domain-tabs .filter-tab {
+  padding: 7px 10px;
+  font-size: 12px;
+  line-height: 1.2;
+}
+
+.history-result-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.history-list {
+  display: grid;
+  gap: 12px;
+}
+
+.history-item {
+  padding: 16px 18px;
+  border: 1px solid var(--line-soft);
+  border-radius: var(--radius);
+  background: var(--card);
+  box-shadow: 0 8px 20px rgba(46, 38, 28, 0.04);
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+
+.history-item:hover {
+  border-color: var(--line);
+}
+
+.history-item.shared {
+  border-color: rgba(46, 108, 89, 0.35);
+}
+
+.history-item-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px 12px;
+}
+
+.history-item-title {
+  font-family: var(--font-serif);
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 1.55;
+  letter-spacing: 0.02em;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.history-item-title:hover {
+  color: var(--red);
+}
+
+.history-item-head .tag {
+  flex-shrink: 0;
+  margin-top: 3px;
+}
+
+.history-item-meta {
+  margin-top: 4px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.history-item-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+}
+
+@media (max-width: 640px) {
+  .history-toolbar {
+    flex-wrap: nowrap;
+  }
+
+  select.history-sort {
+    flex-basis: 116px;
+  }
+
+  .history-item {
+    padding: 14px;
+  }
+
+  .history-item-actions {
+    gap: 8px;
   }
 }

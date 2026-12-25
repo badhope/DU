@@ -6,7 +6,7 @@ import {
   type BlindMatch,
   type MasterId,
 } from './core-bridge'
-import { getDb, readings, readingShares, claims, votes, safetyEvents, usageEvents, eq, or, desc } from '@augur/db'
+import { getDb, readings, readingShares, claims, votes, safetyEvents, usageEvents, eq, or, desc, inArray } from '@augur/db'
 import type { H3Event } from 'h3'
 import { decryptJson, encryptJson, hashIdentity, newId } from './crypto'
 import { getSessionUser, isAdminRole, type SessionUser } from './auth'
@@ -359,11 +359,26 @@ export function listReadingsForOwner(event: H3Event, user: SessionUser | null, l
         .limit(limit)
         .all()
     : db.select().from(readings).where(eq(readings.visitorId, visitorId)).orderBy(desc(readings.createdAt)).limit(limit).all()
+  const sharedIds = new Set<string>()
+  if (rows.length) {
+    const shares = db
+      .select({ readingId: readingShares.readingId })
+      .from(readingShares)
+      .where(
+        inArray(
+          readingShares.readingId,
+          rows.map((row) => row.id),
+        ),
+      )
+      .all()
+    for (const share of shares) sharedIds.add(share.readingId)
+  }
   return rows.map((row) => ({
     id: row.id,
     question: row.question,
     domain: row.domain,
     engine: row.engine,
+    shared: sharedIds.has(row.id),
     createdAt: row.createdAt.toISOString(),
   }))
 }

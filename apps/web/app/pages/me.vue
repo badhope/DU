@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { queryReadingRows, type ReadingSort } from '~/utils/readings'
+
 useHead({
   title: '我的 · 档案与问事记录',
   meta: [
@@ -22,6 +24,7 @@ interface ReadingRow {
   question: string
   domain: string
   engine: string
+  shared: boolean
   createdAt: string
 }
 interface ProfileRow {
@@ -42,6 +45,22 @@ const me = computed(() => meRes.value?.data ?? null)
 const readings = ref<ReadingRow[]>([])
 const profiles = ref<ProfileRow[]>([])
 const loadingData = ref(false)
+const readingQuery = ref('')
+const readingDomain = ref('all')
+const readingSort = ref<ReadingSort>('newest')
+const shareBusyId = ref('')
+const shareNotice = ref('')
+const shareError = ref('')
+
+const domainOrder: Array<{ value: string; label: string }> = [
+  { value: 'career', label: '前程' },
+  { value: 'love', label: '感情' },
+  { value: 'study', label: '学业' },
+  { value: 'health', label: '身心' },
+  { value: 'wealth', label: '钱财' },
+  { value: 'family', label: '家人' },
+  { value: 'general', label: '整体' },
+]
 
 async function loadAccountData() {
   loadingData.value = true
@@ -158,6 +177,74 @@ function domainText(domain: string) {
   }
   return map[domain] ?? domain
 }
+
+const readingDomainCounts = computed(() => {
+  const counts: Record<string, number> = { all: readings.value.length, general: 0 }
+  for (const item of domainOrder) counts[item.value] = 0
+  for (const row of readings.value) {
+    const key = row.domain in counts ? row.domain : 'general'
+    counts[key] = (counts[key] ?? 0) + 1
+  }
+  return counts
+})
+
+const readingDomainOptions = computed(() =>
+  domainOrder
+    .filter((item) => (readingDomainCounts.value[item.value] ?? 0) > 0)
+    .map((item) => ({ ...item, count: readingDomainCounts.value[item.value] ?? 0 })),
+)
+
+const filteredReadings = computed(() =>
+  queryReadingRows(readings.value, { domain: readingDomain.value, query: readingQuery.value, sort: readingSort.value }),
+)
+
+const hasReadingFilter = computed(() => readingDomain.value !== 'all' || readingQuery.value.trim() !== '')
+
+function resetReadingView() {
+  readingQuery.value = ''
+  readingDomain.value = 'all'
+}
+
+async function copyReadingShare(row: ReadingRow) {
+  if (shareBusyId.value) return
+  shareBusyId.value = row.id
+  shareNotice.value = ''
+  shareError.value = ''
+  try {
+    const payload = await $fetch<{ ok: boolean; data: { token: string; path: string } }>(`/api/readings/${row.id}/share`, {
+      method: 'POST',
+    })
+    row.shared = true
+    const url = new URL(payload.data.path, window.location.origin).href
+    try {
+      await navigator.clipboard.writeText(url)
+      shareNotice.value = `已复制「${row.question.slice(0, 18)}${row.question.length > 18 ? '…' : ''}」的只读分享链接，旧链接不会重复生成。`
+    } catch {
+      window.prompt('请复制这份只读分享链接', url)
+    }
+  } catch (error) {
+    shareError.value = errorMessage(error, '生成分享链接失败，请稍后再试')
+  } finally {
+    shareBusyId.value = ''
+  }
+}
+
+async function revokeReadingShare(row: ReadingRow) {
+  if (shareBusyId.value) return
+  if (!window.confirm(`确定停止分享「${row.question}」？停止后旧链接会立即失效。`)) return
+  shareBusyId.value = row.id
+  shareNotice.value = ''
+  shareError.value = ''
+  try {
+    await $fetch(`/api/readings/${row.id}/share`, { method: 'DELETE' })
+    row.shared = false
+    shareNotice.value = '已停止分享，旧链接立即失效。'
+  } catch (error) {
+    shareError.value = errorMessage(error, '停止分享失败，请稍后再试')
+  } finally {
+    shareBusyId.value = ''
+  }
+}
 </script>
 
 <template>
@@ -213,22 +300,66 @@ function domainText(domain: string) {
         <div class="section-head" style="margin-bottom: 14px">
           <div>
             <p class="eyebrow">记录</p>
-            <h2 class="section-title" style="font-size: 24px">最近的问事报告</h2>
+            <h2 class="section-title" style="font-size: 24px">问事报告</h2>
           </div>
           <NuxtLink to="/divine" class="btn btn-primary btn-sm">新问一件事</NuxtLink>
         </div>
-        <div v-if="!readings.length" class="empty-state" style="padding: 36px 20px">
+        <template v-if="readings.length">
+          <div class="history-controls">
+            <div class="history-toolbar">
+              <input v-model="readingQuery" type="search" class="input history-search" placeholder="搜索问事标题…" aria-label="搜索问事记录" autocomplete="off" />
+              <select v-model="readingSort" class="select history-sort" aria-label="问事排序">
+                <option value="newest">最新在前</option>
+                <option value="oldest">最早在前</option>
+              </select>
+            </div>
+            <div class="filter-tabs history-domain-tabs">
+              <button type="button" class="filter-tab" :class="{ active: readingDomain === 'all' }" @click="readingDomain = 'all'">
+                全部 {{ readings.length }}
+              </button>
+              <button
+                v-for="item in readingDomainOptions"
+                :key="item.value"
+                type="button"
+                class="filter-tab"
+                :class="{ active: readingDomain === item.value }"
+                @click="readingDomain = item.value"
+              >
+                {{ item.label }} {{ item.count }}
+              </button>
+            </div>
+          </div>
+          <div class="history-result-bar">
+            <span>共 {{ readings.length }} 条 · 当前显示 {{ filteredReadings.length }} 条</span>
+            <button v-if="hasReadingFilter" type="button" class="ledger-reset-link" @click="resetReadingView">清空筛选</button>
+          </div>
+          <p v-if="shareNotice" class="status-message success" style="margin-bottom: 12px">{{ shareNotice }}</p>
+          <p v-if="shareError" class="status-message error" style="margin-bottom: 12px">{{ shareError }}</p>
+          <div v-if="!filteredReadings.length" class="empty-state" style="padding: 30px 20px">
+            <strong>没有找到匹配的问事记录</strong>
+            <p>换个关键词，或清空领域筛选再看看。</p>
+            <div style="margin-top: 14px"><button type="button" class="btn btn-outline btn-sm" @click="resetReadingView">清空搜索与筛选</button></div>
+          </div>
+          <div v-else class="history-list">
+            <article v-for="row in filteredReadings" :key="row.id" class="history-item" :class="{ shared: row.shared }">
+              <div class="history-item-head">
+                <NuxtLink :to="`/reading/${row.id}`" class="history-item-title">{{ row.question }}</NuxtLink>
+                <span v-if="row.shared" class="tag tag-jade">已分享</span>
+              </div>
+              <div class="history-item-meta">{{ domainText(row.domain) }} · {{ formatDateTime(row.createdAt) }}</div>
+              <div class="history-item-actions">
+                <NuxtLink :to="`/reading/${row.id}`" class="btn btn-primary btn-sm">查看报告 →</NuxtLink>
+                <button type="button" class="btn btn-outline btn-sm" :disabled="shareBusyId === row.id" @click="copyReadingShare(row)">
+                  {{ shareBusyId === row.id ? '处理中…' : row.shared ? '复制只读链接' : '生成只读链接' }}
+                </button>
+                <button v-if="row.shared" type="button" class="btn btn-ghost btn-sm" :disabled="shareBusyId === row.id" @click="revokeReadingShare(row)">停止分享</button>
+              </div>
+            </article>
+          </div>
+        </template>
+        <div v-else class="empty-state" style="padding: 36px 20px">
           <strong>{{ loadingData ? '正在读取…' : '还没有问事记录' }}</strong>
           <p v-if="!loadingData">从一个具体、带时间范围的问题开始。</p>
-        </div>
-        <div v-else class="list-stack">
-          <NuxtLink v-for="row in readings" :key="row.id" :to="`/reading/${row.id}`" class="list-row">
-            <div class="list-row-main">
-              <div class="list-row-title">{{ row.question }}</div>
-              <div class="list-row-sub">{{ domainText(row.domain) }} · {{ formatDateTime(row.createdAt) }}</div>
-            </div>
-            <span class="tag">查看 →</span>
-          </NuxtLink>
         </div>
       </section>
 
