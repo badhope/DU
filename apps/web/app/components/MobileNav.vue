@@ -1,10 +1,30 @@
+<script setup lang="ts">
+const route = useRoute()
+
+const items = [
+  { to: '/divine', glyph: '问', label: '问事', match: ['/divine'] },
+  { to: '/oracle', glyph: '签', label: '摇签', match: ['/oracle'] },
+  { to: '/chart', glyph: '盘', label: '排盘', match: ['/chart'] },
+  { to: '/library', glyph: '典', label: '典籍', match: ['/library', '/knowledge', '/masters'] },
+  { to: '/me', glyph: '我', label: '我的', match: ['/me', '/ledger'] },
+]
+
+function isActive(match: string[]) {
+  return match.some((path) => route.path === path || route.path.startsWith(`${path}/`))
+}
+</script>
+
 <template>
-  <nav class="mobile-nav" aria-label="移动端导航">
-    <NuxtLink to="/divine"><span class="m-icon">问</span>问事</NuxtLink>
-    <NuxtLink to="/oracle"><span class="m-icon">签</span>摇签</NuxtLink>
-    <NuxtLink to="/chart"><span class="m-icon">盘</span>排盘</NuxtLink>
-    <NuxtLink to="/library"><span class="m-icon">典</span>典籍</NuxtLink>
-    <NuxtLink to="/ledger"><span class="m-icon">验</span>应验</NuxtLink>
-    <NuxtLink to="/me"><span class="m-icon">我</span>我的</NuxtLink>
+  <nav class="mobile-nav" aria-label="移动端快捷导航">
+    <NuxtLink
+      v-for="item in items"
+      :key="item.to"
+      :to="item.to"
+      :class="{ 'is-current': isActive(item.match) }"
+      :aria-current="isActive(item.match) ? 'page' : undefined"
+    >
+      <span class="m-icon">{{ item.glyph }}</span>
+      {{ item.label }}
+    </NuxtLink>
   </nav>
 </template>
