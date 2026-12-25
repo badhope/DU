@@ -14,6 +14,7 @@ import { ORACLE_SIGNS, analyzeOracleQuestion, drawOracle } from '../server/utils
 import { sanitizeSharedMatch } from '../server/utils/readings'
 import { assignableRoles, checkRoleChange } from '../server/utils/admin'
 import { filterLedgerRows, queryLedgerRows, sortLedgerRows, type LedgerRowLike } from '../app/utils/ledger'
+import { filterReadingRows, queryReadingRows, sortReadingRows, type ReadingRowLike } from '../app/utils/readings'
 
 describe('平台服务端加密工具', () => {
   beforeEach(() => {
@@ -383,5 +384,29 @@ describe('应验簿筛选与排序', () => {
     expect(sortLedgerRows(rows, 'oldest').map((row) => row.id)).toEqual(['c1', 'c3', 'c2'])
     expect(rows.map((row) => row.id)).toEqual(['c1', 'c2', 'c3'])
     expect(queryLedgerRows(rows, { filter: 'all', query: '项目', sort: 'newest' }).map((row) => row.id)).toEqual(['c3', 'c1'])
+  })
+})
+
+
+describe('我的问事记录筛选与排序', () => {
+  const rows: ReadingRowLike[] = [
+    { id: 'r1', question: '下月项目能否顺利上线？', domain: 'career', createdAt: '2025-01-02T00:00:00.000Z' },
+    { id: 'r2', question: '这个季度预算够不够用？', domain: 'wealth', createdAt: '2025-03-02T00:00:00.000Z' },
+    { id: 'r3', question: '要不要换一份工作？', domain: 'career', createdAt: '2025-02-02T00:00:00.000Z' },
+  ]
+
+  it('按领域与标题关键词筛选', () => {
+    expect(filterReadingRows(rows, 'career', '').map((row) => row.id)).toEqual(['r1', 'r3'])
+    expect(filterReadingRows(rows, 'wealth', '').map((row) => row.id)).toEqual(['r2'])
+    expect(filterReadingRows(rows, 'all', '项目').map((row) => row.id)).toEqual(['r1'])
+    expect(filterReadingRows(rows, 'all', '  ').map((row) => row.id)).toEqual(['r1', 'r2', 'r3'])
+    expect(filterReadingRows(rows, 'study', '').map((row) => row.id)).toEqual([])
+  })
+
+  it('按登记时间排序且不修改原数组', () => {
+    expect(sortReadingRows(rows, 'newest').map((row) => row.id)).toEqual(['r2', 'r3', 'r1'])
+    expect(sortReadingRows(rows, 'oldest').map((row) => row.id)).toEqual(['r1', 'r3', 'r2'])
+    expect(rows.map((row) => row.id)).toEqual(['r1', 'r2', 'r3'])
+    expect(queryReadingRows(rows, { domain: 'career', query: '工作', sort: 'newest' }).map((row) => row.id)).toEqual(['r3'])
   })
 })
