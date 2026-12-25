@@ -134,3 +134,10 @@ export const consultTools = {
   meihuaTool,
   corpusTool,
 }
+
+/** 已注册工具 ID 列表，供健康检查与 harness 观测展示 */
+export function listConsultToolIds(): string[] {
+  return Object.values(consultTools)
+    .map((tool) => (tool as { id?: string }).id)
+    .filter((id): id is string => typeof id === 'string' && id.length > 0)
+}

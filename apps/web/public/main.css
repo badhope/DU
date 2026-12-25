@@ -3396,6 +3396,10 @@ mark {
   align-items: start;
 }
 
+.two-column > * {
+  min-width: 0;
+}
+
 .prose-list {
   display: grid;
   gap: 8px;
@@ -6378,4 +6382,236 @@ select.library-book-select-input {
   border: 1px solid var(--line-soft);
   background: var(--card-strong);
   letter-spacing: 0.22em;
+}
+
+/* ── Agent harness 运行观测 ── */
+.agent-harness-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+
+.agent-harness-head h2 {
+  margin: 4px 0 6px;
+  font-family: var(--font-serif);
+  font-size: 26px;
+  letter-spacing: 0.04em;
+}
+
+.agent-harness-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.agent-harness-offline {
+  padding: 18px 20px;
+  border: 1px dashed var(--line-soft);
+  border-radius: 12px;
+  background: var(--card);
+}
+
+.agent-harness-offline strong {
+  display: block;
+  font-size: 15px;
+  margin-bottom: 4px;
+}
+
+.agent-harness-offline p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 13.5px;
+  line-height: 1.7;
+}
+
+.agent-harness-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.agent-harness-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 14px 16px;
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+  background: var(--card);
+  min-width: 0;
+}
+
+.agent-harness-metric span {
+  font-size: 12px;
+  color: var(--muted);
+  letter-spacing: 0.06em;
+}
+
+.agent-harness-metric strong {
+  font-family: var(--font-serif);
+  font-size: 24px;
+  line-height: 1.25;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.agent-harness-metric small {
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.agent-harness-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 26px;
+  margin-top: 22px;
+}
+
+.agent-harness-columns > * {
+  min-width: 0;
+}
+
+.agent-harness-model-row,
+.agent-harness-run {
+  min-width: 0;
+}
+
+.agent-harness-subtitle {
+  margin: 0 0 10px;
+  font-family: var(--font-serif);
+  font-size: 17px;
+  letter-spacing: 0.04em;
+}
+
+.agent-harness-model-list,
+.agent-harness-recent {
+  display: grid;
+  gap: 10px;
+}
+
+.agent-harness-model-row {
+  padding: 12px 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  background: var(--card);
+  display: grid;
+  gap: 8px;
+}
+
+.agent-harness-model-name {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.agent-harness-model-name strong {
+  font-size: 13.5px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.agent-harness-model-name small {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.agent-harness-model-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.agent-harness-model-counts .is-ok {
+  color: var(--jade, #2f6f5e);
+}
+
+.agent-harness-model-counts .is-warn {
+  color: var(--gold, #9a7b3f);
+  font-weight: 600;
+}
+
+.agent-harness-model-counts .is-bad {
+  color: var(--red-deep, #9b3d32);
+  font-weight: 600;
+}
+
+.agent-harness-run {
+  padding: 12px 14px;
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  background: var(--card);
+  display: grid;
+  gap: 6px;
+}
+
+.agent-harness-run-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.agent-harness-run-main strong {
+  font-size: 13.5px;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+}
+
+.agent-harness-run-main small {
+  margin-left: auto;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.agent-harness-run-sub {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.6;
+}
+
+.agent-harness-run-sub span {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.agent-harness-line {
+  margin: -2px 0 10px;
+  font-size: 12px;
+  color: var(--muted);
+  line-height: 1.7;
+}
+
+@media (max-width: 900px) {
+  .agent-harness-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .agent-harness-columns {
+    grid-template-columns: 1fr;
+    gap: 20px;
+  }
+}
+
+@media (max-width: 640px) {
+  .agent-harness-grid {
+    grid-template-columns: 1fr;
+  }
+  .agent-harness-head h2 {
+    font-size: 23px;
+  }
+  .agent-harness-actions {
+    width: 100%;
+  }
 }
