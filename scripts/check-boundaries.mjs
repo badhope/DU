@@ -137,7 +137,7 @@ async function main() {
     if (!/lang:\s*['"]zh-CN['"]/.test(text)) errors.push('nuxt.config.ts: htmlAttrs.lang 必须为 zh-CN')
   }
 
-  /* 6. 版本号统一 0.0.x；环境变量文件不得提交 */
+  /* 6. 版本号统一为语义化 MAJOR.MINOR.PATCH；环境变量文件不得提交 */
   const packageFiles = [
     resolve(root, 'package.json'),
     ...['apps/web', 'apps/agent', 'packages/core', 'packages/shared', 'packages/db'].map((dir) =>
@@ -150,8 +150,8 @@ async function main() {
       continue
     }
     const pkg = JSON.parse(await readFile(file, 'utf8'))
-    if (!/^0\.0\.\d+$/.test(pkg.version ?? '')) {
-      errors.push(`${relative(root, file)}: 版本号「${pkg.version}」应统一为 0.0.x 三段式`)
+    if (!/^\d+\.\d+\.\d+$/.test(pkg.version ?? '')) {
+      errors.push(`${relative(root, file)}: 版本号「${pkg.version}」应统一为 MAJOR.MINOR.PATCH 三段式（如 0.1.0）`)
     }
   }
   for (const envFile of ['.env', 'apps/web/.env', 'apps/agent/.env']) {

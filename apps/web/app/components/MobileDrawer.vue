@@ -7,22 +7,53 @@ const { user } = useCurrentUser()
 const { theme, toggle: toggleTheme } = useTheme()
 const { open, closeDrawer } = useNavDrawer()
 const closeBtn = ref<HTMLButtonElement | null>(null)
+const drawerRef = ref<HTMLElement | null>(null)
 
 let previousOverflow = ''
+let previousFocus: HTMLElement | null = null
+
+function trapFocus(event: KeyboardEvent) {
+  const root = drawerRef.value
+  if (!root) return
+  const focusables = Array.from(
+    root.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])'),
+  ).filter((el) => el.offsetParent !== null)
+  if (!focusables.length) return
+  const first = focusables[0]!
+  const last = focusables[focusables.length - 1]!
+  const active = document.activeElement as HTMLElement | null
+  if (event.shiftKey) {
+    if (!active || active === first || !root.contains(active)) {
+      event.preventDefault()
+      last.focus()
+    }
+  } else if (!active || active === last || !root.contains(active)) {
+    event.preventDefault()
+    first.focus()
+  }
+}
 
 function onKeydown(event: KeyboardEvent) {
-  if (event.key === 'Escape' && open.value) closeDrawer()
+  if (!open.value) return
+  if (event.key === 'Escape') {
+    closeDrawer()
+    return
+  }
+  if (event.key === 'Tab') trapFocus(event)
 }
 
 watch(open, async (isOpen) => {
   if (typeof document === 'undefined') return
   if (isOpen) {
+    previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
     previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     await nextTick()
     closeBtn.value?.focus()
   } else {
     document.body.style.overflow = previousOverflow
+    if (previousFocus && previousFocus.isConnected) previousFocus.focus({ preventScroll: true })
+    previousFocus = null
   }
 })
 
@@ -48,6 +79,7 @@ const themeLabel = computed(() => (theme.value === 'dark' ? '切换到浅色模�
       <div v-if="open" class="mobile-drawer-layer" @pointerdown.self="closeDrawer">
         <Transition name="drawer-slide" appear>
           <aside
+            ref="drawerRef"
             id="site-mobile-drawer"
             class="mobile-drawer"
             role="dialog"

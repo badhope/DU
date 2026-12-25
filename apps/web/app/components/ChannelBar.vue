@@ -2,7 +2,9 @@
 import { findNavGroupForPath, isNavItemActive } from '~/utils/navigation'
 
 const route = useRoute()
-const group = computed(() => findNavGroupForPath(route.path, route.query))
+const rawGroup = computed(() => findNavGroupForPath(route.path, route.query))
+// 排盘页内部已有同步 URL 的三套页签，不再叠加第二条频道栏，避免两排相同入口同时出现。
+const group = computed(() => (rawGroup.value?.id === 'chart' ? null : rawGroup.value))
 </script>
 
 <template>

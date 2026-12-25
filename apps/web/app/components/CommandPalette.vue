@@ -50,11 +50,13 @@ const { open, openPalette, closePalette } = useCommandPalette()
 const query = ref('')
 const activeIndex = ref(0)
 const inputRef = ref<HTMLInputElement | null>(null)
+const panelRef = ref<HTMLElement | null>(null)
 const books = ref<BookLite[]>([])
 const articles = ref<ArticleLite[]>([])
 const itemRefs = new Map<number, HTMLElement>()
 let indexLoaded = false
 let previousOverflow = ''
+let lastFocused: HTMLElement | null = null
 
 const QUICK_QUERIES = ['用神', '体用', '四化', '三命通会', '问事技巧']
 
@@ -268,10 +270,35 @@ function useQuickQuery(term: string) {
   inputRef.value?.focus()
 }
 
+function trapFocus(event: KeyboardEvent) {
+  const root = panelRef.value
+  if (!root) return
+  const focusables = Array.from(
+    root.querySelectorAll<HTMLElement>('input:not([disabled]), button:not([disabled]), a[href], [tabindex]:not([tabindex="-1"])'),
+  ).filter((el) => el.offsetParent !== null)
+  if (!focusables.length) return
+  const first = focusables[0]!
+  const last = focusables[focusables.length - 1]!
+  const active = document.activeElement as HTMLElement | null
+  if (event.shiftKey) {
+    if (!active || active === first || !root.contains(active)) {
+      event.preventDefault()
+      last.focus()
+    }
+  } else if (!active || active === last || !root.contains(active)) {
+    event.preventDefault()
+    first.focus()
+  }
+}
+
 function onGlobalKeydown(event: KeyboardEvent) {
   if (event.key === 'Escape' && open.value) {
     event.preventDefault()
     closePalette()
+    return
+  }
+  if (event.key === 'Tab' && open.value) {
+    trapFocus(event)
     return
   }
   const target = event.target as HTMLElement | null
@@ -310,6 +337,7 @@ watch(activeIndex, async (index) => {
 watch(open, async (isOpen) => {
   if (typeof document === 'undefined') return
   if (isOpen) {
+    lastFocused = document.activeElement instanceof HTMLElement ? document.activeElement : null
     previousOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     query.value = ''
@@ -320,6 +348,8 @@ watch(open, async (isOpen) => {
     inputRef.value?.select()
   } else {
     document.body.style.overflow = previousOverflow
+    if (lastFocused && lastFocused.isConnected) lastFocused.focus({ preventScroll: true })
+    lastFocused = null
   }
 })
 
@@ -342,6 +372,7 @@ onBeforeUnmount(() => {
     <Transition name="palette-fade">
       <div v-if="open" class="palette-layer" @pointerdown.self="closePalette">
         <section
+          ref="panelRef"
           class="palette-panel"
           role="dialog"
           aria-modal="true"
@@ -365,7 +396,8 @@ onBeforeUnmount(() => {
               <AugurIcon name="close" />
             </button>
             <button type="button" class="palette-close" aria-label="关闭快速查找" @click="closePalette">
-              <kbd>Esc</kbd>
+              <span class="palette-close-text">Esc</span>
+              <AugurIcon name="close" class="palette-close-icon" />
             </button>
           </header>
 
@@ -428,6 +460,7 @@ onBeforeUnmount(() => {
               <span><kbd>Esc</kbd> 关闭</span>
             </span>
             <span class="palette-foot-note">页面 · 词条 · 典籍 · 文章</span>
+            <span class="palette-foot-touch">点按一项打开 · 右上角关闭</span>
           </footer>
         </section>
       </div>

@@ -9,26 +9,38 @@ const { openPalette } = useCommandPalette()
 
 const headerRef = ref<HTMLElement | null>(null)
 const openGroup = ref<string | null>(null)
+// 悬浮已展开时，第一次点击先把菜单“按住”，第二次点击才收起；避免鼠标点击触发 hover 后被立刻关掉。
+const hoverOpened = ref(false)
 const themeLabel = computed(() => (theme.value === 'dark' ? '切换到浅色模式' : '切换到暗色模式'))
 
-function toggleGroup(id: string, event: MouseEvent) {
-  // 键盘触发的 click（detail 为 0）可以再次按下收起；鼠标悬浮打开时点击保持展开。
-  if (event.detail === 0 && openGroup.value === id) {
-    openGroup.value = null
+function closeGroup() {
+  openGroup.value = null
+  hoverOpened.value = false
+}
+
+function toggleGroup(id: string) {
+  if (openGroup.value !== id) {
+    openGroup.value = id
+    hoverOpened.value = false
     return
   }
-  openGroup.value = id
+  if (hoverOpened.value) {
+    hoverOpened.value = false
+    return
+  }
+  closeGroup()
 }
 
 function hoverOpen(id: string) {
   if (typeof window !== 'undefined' && window.matchMedia('(hover: hover)').matches) {
     openGroup.value = id
+    hoverOpened.value = true
   }
 }
 
 function hoverClose() {
   if (typeof window !== 'undefined' && window.matchMedia('(hover: hover)').matches) {
-    openGroup.value = null
+    closeGroup()
   }
 }
 
@@ -36,17 +48,21 @@ function onDocumentPointerDown(event: PointerEvent) {
   if (!openGroup.value) return
   const target = event.target as Node | null
   if (target && headerRef.value?.contains(target)) return
-  openGroup.value = null
+  closeGroup()
 }
 
 function onDocumentKeydown(event: KeyboardEvent) {
-  if (event.key === 'Escape') openGroup.value = null
+  if (event.key === 'Escape') closeGroup()
+}
+
+function onWindowScroll() {
+  if (openGroup.value) closeGroup()
 }
 
 watch(
   () => route.fullPath,
   () => {
-    openGroup.value = null
+    closeGroup()
   },
 )
 
@@ -54,11 +70,13 @@ onMounted(() => {
   if (!user.value) refresh().catch(() => {})
   document.addEventListener('pointerdown', onDocumentPointerDown)
   document.addEventListener('keydown', onDocumentKeydown)
+  window.addEventListener('scroll', onWindowScroll, { passive: true })
 })
 
 onBeforeUnmount(() => {
   document.removeEventListener('pointerdown', onDocumentPointerDown)
   document.removeEventListener('keydown', onDocumentKeydown)
+  window.removeEventListener('scroll', onWindowScroll)
 })
 </script>
 
@@ -87,14 +105,13 @@ onBeforeUnmount(() => {
             class="nav-group-trigger"
             :aria-expanded="openGroup === group.id"
             aria-haspopup="true"
-            @click="toggleGroup(group.id, $event)"
+            @click="toggleGroup(group.id)"
           >
             <span class="nav-group-label">{{ group.label }}</span>
             <AugurIcon name="chevron" class="nav-chevron" />
           </button>
 
-          <Transition name="nav-pop">
-            <div v-if="openGroup === group.id" class="nav-panel" role="menu" :aria-label="`${group.label}导航`">
+          <div v-if="openGroup === group.id" class="nav-panel" role="menu" :aria-label="`${group.label}导航`">
               <div class="nav-panel-head">
                 <span class="nav-panel-glyph">{{ group.glyph }}</span>
                 <div>
@@ -120,7 +137,6 @@ onBeforeUnmount(() => {
                 </NuxtLink>
               </div>
             </div>
-          </Transition>
         </div>
 
         <NuxtLink
