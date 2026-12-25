@@ -91,6 +91,7 @@ interface SavedChart {
 }
 
 const route = useRoute()
+const router = useRouter()
 const { user, refresh: refreshUser } = useCurrentUser()
 onMounted(() => {
   if (!user.value) refreshUser().catch(() => {})
@@ -182,12 +183,20 @@ function runActive() {
   return runMeihua()
 }
 
-function switchTab(next: TabId) {
-  if (tab.value === next) return
-  tab.value = next
-  errorText.value = ''
-  const has = next === 'bazi' ? bazi.value : next === 'ziwei' ? ziwei.value : meihua.value
-  if (!has) runActive()
+function switchTab(next: TabId, syncUrl = true) {
+  if (tab.value !== next) {
+    tab.value = next
+    errorText.value = ''
+    const has = next === 'bazi' ? bazi.value : next === 'ziwei' ? ziwei.value : meihua.value
+    if (!has) runActive()
+  }
+  if (syncUrl) router.replace({ query: next === 'bazi' ? {} : { tab: next } })
+}
+
+function applyQueryTab() {
+  const queryTab = String(route.query.tab ?? '')
+  const next: TabId = queryTab === 'ziwei' ? 'ziwei' : queryTab === 'meihua' ? 'meihua' : 'bazi'
+  if (tab.value !== next) switchTab(next, false)
 }
 
 onMounted(() => {
@@ -195,6 +204,13 @@ onMounted(() => {
   if (queryTab === 'bazi' || queryTab === 'ziwei' || queryTab === 'meihua') tab.value = queryTab
   if (form.date && form.time) runActive()
 })
+
+watch(
+  () => route.query.tab,
+  () => {
+    if (route.path === '/chart') applyQueryTab()
+  },
+)
 
 /* 八字展示 */
 const wuxingOrder = ['金', '木', '水', '火', '土'] as const
@@ -301,6 +317,7 @@ async function saveChart() {
 
 function loadSavedChart(item: SavedChart) {
   tab.value = item.kind
+  router.replace({ query: item.kind === 'bazi' ? {} : { tab: item.kind } })
   saveMessage.value = ''
   saveError.value = ''
   if (item.kind === 'bazi' && item.result) bazi.value = item.result as BaziChart

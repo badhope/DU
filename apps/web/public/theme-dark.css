@@ -2964,3 +2964,534 @@ code {
     display: none;
   }
 }
+/* ==========================================================================
+   Augur · 多级导航与命令面板（暗色覆盖）
+   ========================================================================== */
+
+.nav-group-trigger {
+  color: #b9b6b0;
+  border-color: transparent;
+}
+
+.nav-group-trigger:hover,
+.nav-group.is-open .nav-group-trigger {
+  color: #fff2d4;
+  background: rgba(236, 194, 122, 0.08);
+}
+
+.nav-group.is-active .nav-group-trigger {
+  color: #ffe3a9;
+  font-weight: 500;
+  background: rgba(236, 194, 122, 0.09);
+  text-shadow: 0 0 18px rgba(236, 194, 122, 0.5);
+}
+
+.nav-group.is-active .nav-group-trigger::after {
+  background: linear-gradient(90deg, var(--red), var(--gold));
+  box-shadow: 0 0 12px rgba(236, 194, 122, 0.8);
+}
+
+.nav-direct-link {
+  color: #b9b6b0;
+}
+
+.nav-direct-link:hover,
+.nav-direct-link.active {
+  color: #ffe3a9;
+  background: rgba(236, 194, 122, 0.09);
+}
+
+.nav-panel {
+  background: rgba(12, 18, 36, 0.97);
+  border-color: rgba(236, 194, 122, 0.28);
+  box-shadow: 0 26px 72px rgba(0, 0, 0, 0.62), 0 0 34px rgba(95, 227, 196, 0.06);
+  backdrop-filter: blur(22px);
+}
+
+.nav-panel::before {
+  background: rgba(12, 18, 36, 0.97);
+  border-color: rgba(236, 194, 122, 0.28);
+}
+
+.nav-panel::after {
+  opacity: 0.75;
+}
+
+.nav-panel-glyph {
+  background: rgba(95, 227, 196, 0.1);
+  color: var(--jade-deep);
+  border-color: rgba(95, 227, 196, 0.24);
+}
+
+.nav-panel-head strong {
+  color: #fff1d0;
+}
+
+.nav-panel-head span:not(.nav-panel-glyph) {
+  color: #9c9fb5;
+}
+
+.nav-panel-item:hover,
+.nav-panel-item.active {
+  background: rgba(236, 194, 122, 0.08);
+}
+
+.nav-item-glyph {
+  background: rgba(236, 194, 122, 0.1);
+  color: var(--gold);
+  border-color: rgba(236, 194, 122, 0.24);
+}
+
+.nav-panel-item.active .nav-item-glyph {
+  background: rgba(255, 112, 77, 0.14);
+  color: #ffb39f;
+  border-color: rgba(255, 112, 77, 0.28);
+}
+
+.nav-item-copy strong {
+  color: #f2e9d8;
+}
+
+.nav-panel-item.active .nav-item-copy strong {
+  color: #ffe3a9;
+}
+
+.nav-item-copy span {
+  color: #9fa4b9;
+}
+
+.nav-item-arrow {
+  color: #8e95b0;
+}
+
+.nav-panel-item:hover .nav-item-arrow,
+.nav-panel-item.active .nav-item-arrow {
+  color: #ffe3a9;
+}
+
+.nav-search-btn,
+.mobile-menu-btn {
+  background: rgba(244, 239, 226, 0.04);
+  border-color: rgba(236, 194, 122, 0.22);
+  color: #d6ccb8;
+}
+
+.nav-search-btn:hover,
+.mobile-menu-btn:hover {
+  background: rgba(236, 194, 122, 0.08);
+  border-color: rgba(236, 194, 122, 0.44);
+  color: #fff2d4;
+}
+
+.nav-search-btn .tj-icon {
+  color: var(--jade);
+}
+
+.nav-search-btn kbd,
+.palette-panel kbd {
+  background: rgba(236, 194, 122, 0.08);
+  border-color: rgba(236, 194, 122, 0.2);
+  color: #b3b4c7;
+}
+
+.channel-bar {
+  background: linear-gradient(180deg, rgba(7, 12, 24, 0.94), rgba(8, 13, 26, 0.86));
+  border-bottom-color: rgba(236, 194, 122, 0.16);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.28);
+}
+
+.channel-glyph {
+  background: var(--jade-soft);
+  color: var(--jade-deep);
+  border: 1px solid rgba(95, 227, 196, 0.28);
+  box-shadow: none;
+}
+
+.channel-brand strong {
+  color: #f5ecd9;
+}
+
+.channel-brand div span {
+  color: #8f94ab;
+}
+
+.channel-link {
+  color: #b9b6b0;
+}
+
+.channel-link:hover {
+  background: rgba(236, 194, 122, 0.08);
+  color: #fff2d4;
+}
+
+.channel-link-glyph {
+  background: rgba(236, 194, 122, 0.1);
+  color: var(--gold);
+  border: 1px solid rgba(236, 194, 122, 0.16);
+}
+
+.channel-link.active {
+  background: rgba(236, 194, 122, 0.1);
+  border-color: rgba(236, 194, 122, 0.24);
+  color: #ffe3a9;
+  box-shadow: 0 0 20px rgba(236, 194, 122, 0.08);
+}
+
+.channel-link.active .channel-link-glyph {
+  background: rgba(255, 112, 77, 0.14);
+  color: #ffb39f;
+}
+
+.mobile-drawer-layer {
+  background: rgba(3, 6, 14, 0.72);
+}
+
+.mobile-drawer {
+  background: #0c1224;
+  border-left-color: rgba(236, 194, 122, 0.28);
+  box-shadow: -24px 0 70px rgba(0, 0, 0, 0.65);
+  color: #f2e9d8;
+}
+
+.drawer-head {
+  border-bottom-color: rgba(236, 194, 122, 0.16);
+}
+
+.drawer-close {
+  background: rgba(236, 194, 122, 0.07);
+  border-color: rgba(236, 194, 122, 0.24);
+  color: #d9cfba;
+}
+
+.drawer-close:hover {
+  color: #ffe3a9;
+  border-color: rgba(236, 194, 122, 0.5);
+}
+
+.drawer-intro {
+  color: #9297ae;
+}
+
+.drawer-group {
+  background: rgba(255, 255, 255, 0.03);
+  border-color: rgba(236, 194, 122, 0.13);
+}
+
+.drawer-group-glyph {
+  background: var(--jade-soft);
+  color: var(--jade-deep);
+}
+
+.drawer-group-head h2 {
+  color: #f5ecd9;
+}
+
+.drawer-group-head p {
+  color: #9297ae;
+}
+
+.drawer-link:hover,
+.drawer-link.active {
+  background: rgba(236, 194, 122, 0.08);
+}
+
+.drawer-link.active {
+  box-shadow: inset 2px 0 0 var(--gold);
+}
+
+.drawer-link-glyph {
+  background: rgba(236, 194, 122, 0.1);
+  color: var(--gold);
+  border-color: rgba(236, 194, 122, 0.22);
+}
+
+.drawer-link.active .drawer-link-glyph {
+  background: rgba(255, 112, 77, 0.14);
+  color: #ffb39f;
+  border-color: rgba(255, 112, 77, 0.28);
+}
+
+.drawer-link-copy strong {
+  color: #efe5d1;
+}
+
+.drawer-link.active .drawer-link-copy strong {
+  color: #ffe3a9;
+}
+
+.drawer-link-copy span {
+  color: #9da1b8;
+}
+
+.drawer-link-arrow {
+  color: #8e95b0;
+}
+
+.drawer-foot {
+  background: rgba(11, 17, 34, 0.92);
+  border-top-color: rgba(236, 194, 122, 0.16);
+}
+
+.drawer-user strong {
+  color: #f2e9d8;
+}
+
+.drawer-user small {
+  color: #9297ae;
+}
+
+.drawer-theme {
+  background: rgba(236, 194, 122, 0.06);
+  border-color: rgba(236, 194, 122, 0.22);
+  color: #d8ceb9;
+}
+
+.palette-layer {
+  background: rgba(3, 6, 14, 0.72);
+  backdrop-filter: blur(10px);
+}
+
+.palette-panel {
+  background: rgba(13, 19, 38, 0.97);
+  border-color: rgba(236, 194, 122, 0.26);
+  box-shadow: 0 36px 100px rgba(0, 0, 0, 0.7), 0 0 46px rgba(95, 227, 196, 0.07);
+}
+
+.palette-search-row {
+  border-bottom-color: rgba(236, 194, 122, 0.15);
+}
+
+.palette-input {
+  color: #f5ecd9;
+}
+
+.palette-input::placeholder {
+  color: #8e94ab;
+}
+
+.palette-clear {
+  background: rgba(236, 194, 122, 0.08);
+  color: #b0b3c8;
+}
+
+.palette-quick-row button {
+  background: rgba(236, 194, 122, 0.06);
+  border-color: rgba(236, 194, 122, 0.18);
+  color: #d7cdb8;
+}
+
+.palette-quick-row button:hover {
+  background: rgba(236, 194, 122, 0.12);
+  border-color: rgba(236, 194, 122, 0.42);
+  color: #fff1d0;
+}
+
+.palette-section-title {
+  color: #9298b0;
+}
+
+.palette-item {
+  color: #f1e7d4;
+}
+
+.palette-item.active {
+  background: rgba(236, 194, 122, 0.1);
+  box-shadow: inset 2px 0 0 var(--gold);
+}
+
+.palette-item-glyph {
+  background: rgba(236, 194, 122, 0.1);
+  color: var(--gold);
+  border-color: rgba(236, 194, 122, 0.2);
+}
+
+.palette-item.active .palette-item-glyph {
+  background: rgba(236, 194, 122, 0.16);
+  border-color: rgba(236, 194, 122, 0.4);
+}
+
+.palette-item-title strong {
+  color: #f3ead8;
+}
+
+.palette-item-title mark {
+  background: rgba(236, 194, 122, 0.32);
+  color: #fff6e6;
+}
+
+.palette-item-sub {
+  color: #9fa2b8;
+}
+
+.palette-group-pill {
+  background: rgba(236, 194, 122, 0.08);
+  border-color: rgba(236, 194, 122, 0.18);
+  color: #b3b2c6;
+}
+
+.palette-item.active .palette-item-arrow {
+  color: #ffe3a9;
+}
+
+.palette-empty-glyph {
+  background: rgba(236, 194, 122, 0.1);
+  color: var(--gold);
+  border-color: rgba(236, 194, 122, 0.22);
+}
+
+.palette-empty strong {
+  color: #f5ecd9;
+}
+
+.palette-empty p {
+  color: #9fa2b8;
+}
+
+.palette-foot {
+  background: rgba(236, 194, 122, 0.05);
+  border-top-color: rgba(236, 194, 122, 0.14);
+  color: #8f94ab;
+}
+
+.mobile-nav a.is-current {
+  background: rgba(236, 194, 122, 0.12);
+  color: #ffe2a8;
+}
+
+.mobile-nav a.is-current .m-icon {
+  color: #ffc98f;
+  text-shadow: 0 0 12px rgba(236, 194, 122, 0.6);
+}
+
+.section-tabs {
+  background: rgba(255, 255, 255, 0.035);
+  border-color: rgba(236, 194, 122, 0.16);
+}
+
+.section-tab {
+  color: #b9b6b0;
+}
+
+.section-tab:hover {
+  background: rgba(236, 194, 122, 0.07);
+  color: #fff2d4;
+}
+
+.section-tab.active {
+  background: rgba(236, 194, 122, 0.1);
+  border-color: rgba(236, 194, 122, 0.24);
+  color: #ffe3a9;
+  box-shadow: 0 0 22px rgba(236, 194, 122, 0.08);
+}
+
+.section-tab-glyph {
+  background: rgba(236, 194, 122, 0.1);
+  color: var(--gold);
+}
+
+.section-tab.active .section-tab-glyph {
+  background: rgba(255, 112, 77, 0.14);
+  color: #ffb39f;
+}
+
+.section-tab-copy small {
+  color: #8f94ab;
+}
+
+.section-tab-count {
+  background: rgba(236, 194, 122, 0.08);
+  color: #b3b2c6;
+}
+
+.section-tab.active .section-tab-count {
+  background: rgba(236, 194, 122, 0.16);
+  color: #ffe3a9;
+}
+
+.category-chip {
+  background: rgba(244, 239, 226, 0.035);
+  border-color: rgba(236, 194, 122, 0.16);
+  color: #c3beaf;
+}
+
+.category-chip:hover {
+  border-color: rgba(236, 194, 122, 0.42);
+  color: #fff2d4;
+}
+
+.category-chip b {
+  background: rgba(236, 194, 122, 0.08);
+  color: #a9adc2;
+}
+
+.category-chip.active {
+  border-color: var(--red);
+  background: rgba(255, 112, 77, 0.12);
+  color: #ffb39f;
+}
+
+.category-chip.active b {
+  background: rgba(255, 112, 77, 0.18);
+  color: #ffd0c2;
+}
+
+.toolbar-result-bar,
+.library-category-note,
+.articles-result-note {
+  color: #979ab0;
+}
+
+.toolbar-result-bar strong,
+.library-category-note strong,
+.articles-result-note strong {
+  color: #d8cfbd;
+}
+
+.link-reset {
+  color: #ffb39f;
+}
+
+.search-inline input {
+  background: rgba(244, 239, 226, 0.04);
+  border-color: rgba(236, 194, 122, 0.18);
+  color: #f2e9d8;
+}
+
+.search-inline input:focus {
+  border-color: rgba(95, 227, 196, 0.55);
+  box-shadow: 0 0 0 3px rgba(95, 227, 196, 0.1);
+}
+
+.search-inline .tj-icon {
+  color: #9fa2b8;
+}
+
+.search-inline-clear {
+  background: rgba(236, 194, 122, 0.08);
+  color: #b0b3c8;
+}
+
+.book-cat-label {
+  background: rgba(236, 194, 122, 0.08);
+  border-color: rgba(236, 194, 122, 0.16);
+  color: #b7b6c8;
+}
+
+.library-search-box {
+  background: rgba(244, 239, 226, 0.03);
+  border-color: rgba(236, 194, 122, 0.16);
+}
+
+.library-search-guide-glyph {
+  background: rgba(236, 194, 122, 0.1);
+  color: var(--gold);
+  border-color: rgba(236, 194, 122, 0.22);
+}
+
+.library-search-guide strong {
+  color: #f5ecd9;
+}
+
+.library-search-guide p {
+  color: #9fa2b8;
+}

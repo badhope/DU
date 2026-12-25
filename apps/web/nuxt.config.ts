@@ -20,6 +20,7 @@ export default defineNuxtConfig({
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
         { rel: 'stylesheet', href: '/main.css' },
         { rel: 'stylesheet', href: '/day.css' },
+        { rel: 'stylesheet', href: '/nav.css' },
         { rel: 'stylesheet', href: '/theme-dark.css', id: 'theme-dark', media: 'not all' },
       ],
       script: [

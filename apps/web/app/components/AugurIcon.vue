@@ -88,6 +88,15 @@
       <circle cx="10.8" cy="10.8" r="6.5" />
       <path d="m16 16 4.2 4.2" />
     </template>
+    <template v-else-if="name === 'chevron'">
+      <path d="m7 10 5 5 5-5" />
+    </template>
+    <template v-else-if="name === 'menu'">
+      <path d="M4 7h16M4 12h16M4 17h10" />
+    </template>
+    <template v-else-if="name === 'close'">
+      <path d="m6 6 12 12M18 6 6 18" />
+    </template>
     <template v-else-if="name === 'user'">
       <circle cx="12" cy="8" r="4" />
       <path d="M4.8 20c.7-4 3.4-6 7.2-6s6.5 2 7.2 6" />
@@ -107,6 +116,7 @@ export type AugurIconName =
   | 'sun' | 'moon' | 'compass' | 'chat' | 'book' | 'shield' | 'spark' | 'arrow'
   | 'check' | 'clock' | 'lock' | 'layers' | 'chart' | 'mountain' | 'leaf'
   | 'flame' | 'orbit' | 'scale' | 'heart' | 'pen' | 'search' | 'user' | 'seed'
+  | 'chevron' | 'menu' | 'close'
 
 withDefaults(defineProps<{ name?: AugurIconName }>(), { name: 'spark' })
 </script>
