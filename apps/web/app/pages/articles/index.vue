@@ -74,7 +74,7 @@ watch(
       <p class="breadcrumb"><NuxtLink to="/">首页</NuxtLink><span>/</span><span>方法论文章</span></p>
       <div class="page-head-row">
         <div>
-          <h1 class="page-title">先把工具用对，再谈结果</h1>
+          <h1 class="page-title">先把工具用对，<br class="mobile-title-break" />再谈结果</h1>
           <p class="page-desc">
             这里不放运势营销，只讨论三件事：三套系统各自能回答什么、怎样问出可讨论的问题、如何用应验簿检验说过的话。
           </p>

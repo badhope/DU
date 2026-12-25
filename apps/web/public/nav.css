@@ -10,6 +10,14 @@ input[type='search']::-webkit-search-decoration {
   display: none;
 }
 
+.section-title {
+  text-wrap: balance;
+}
+
+.mobile-title-break {
+  display: none;
+}
+
 /* ── 顶部：分组导航 ─────────────────────────────────────── */
 
 .site-header .container {
@@ -96,6 +104,17 @@ input[type='search']::-webkit-search-decoration {
   background: var(--red-soft);
 }
 
+@keyframes nav-panel-in {
+  from {
+    opacity: 0;
+    transform: translateX(-50%) translateY(-6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0) scale(1);
+  }
+}
+
 .nav-panel {
   position: absolute;
   top: calc(100% + 12px);
@@ -107,6 +126,7 @@ input[type='search']::-webkit-search-decoration {
   background: var(--card-strong);
   box-shadow: 0 24px 64px rgba(24, 32, 28, 0.16), 0 2px 6px rgba(24, 32, 28, 0.06);
   transform: translateX(-50%);
+  animation: nav-panel-in 0.16s ease both;
   z-index: 90;
 }
 
@@ -239,7 +259,7 @@ input[type='search']::-webkit-search-decoration {
 }
 
 .nav-item-copy span {
-  font-size: 12px;
+  font-size: 12.5px;
   line-height: 1.6;
   color: var(--muted);
 }
@@ -262,16 +282,6 @@ input[type='search']::-webkit-search-decoration {
   color: var(--red-deep);
 }
 
-.nav-pop-enter-active,
-.nav-pop-leave-active {
-  transition: opacity 0.15s ease, transform 0.16s ease;
-}
-
-.nav-pop-enter-from,
-.nav-pop-leave-to {
-  opacity: 0;
-  transform: translateX(-50%) translateY(-6px) scale(0.985);
-}
 
 /* 搜索入口 */
 .nav-search-btn {
@@ -395,7 +405,7 @@ input[type='search']::-webkit-search-decoration {
 
 .channel-brand div span {
   margin-top: 3px;
-  font-size: 10.5px;
+  font-size: 11px;
   color: var(--muted);
   letter-spacing: 0.04em;
   white-space: nowrap;
@@ -563,7 +573,7 @@ input[type='search']::-webkit-search-decoration {
 
 .drawer-group-head p {
   margin: 2px 0 0;
-  font-size: 11.5px;
+  font-size: 12px;
   color: var(--muted);
   line-height: 1.4;
 }
@@ -578,7 +588,7 @@ input[type='search']::-webkit-search-decoration {
   display: flex;
   align-items: flex-start;
   gap: 10px;
-  padding: 9px 8px;
+  padding: 10px 8px;
   border-radius: 12px;
   transition: background 0.15s ease;
 }
@@ -623,7 +633,7 @@ input[type='search']::-webkit-search-decoration {
 }
 
 .drawer-link-copy strong {
-  font-size: 14.5px;
+  font-size: 15px;
   font-weight: 600;
   color: var(--ink);
   line-height: 1.4;
@@ -634,7 +644,7 @@ input[type='search']::-webkit-search-decoration {
 }
 
 .drawer-link-copy span {
-  font-size: 11.5px;
+  font-size: 12.5px;
   line-height: 1.55;
   color: var(--muted);
 }
@@ -828,9 +838,38 @@ input[type='search']::-webkit-search-decoration {
 
 .palette-close {
   flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   padding: 0;
   border: none;
   background: transparent;
+  color: var(--muted);
+}
+
+.palette-close-text {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 26px;
+  padding: 0 7px;
+  border-radius: 7px;
+  border: 1px solid var(--line-soft);
+  background: var(--wash-soft);
+  color: var(--muted);
+  font-size: 11.5px;
+  line-height: 1;
+}
+
+.palette-close:hover .palette-close-text {
+  color: var(--ink);
+  border-color: var(--line);
+}
+
+.palette-close-icon {
+  display: none;
+  font-size: 16px;
 }
 
 .palette-quick-row {
@@ -973,7 +1012,7 @@ input[type='search']::-webkit-search-decoration {
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 12.5px;
+  font-size: 13px;
   line-height: 1.55;
   color: var(--muted);
 }
@@ -1061,6 +1100,10 @@ input[type='search']::-webkit-search-decoration {
 
 .palette-foot-note {
   white-space: nowrap;
+}
+
+.palette-foot-touch {
+  display: none;
 }
 
 .palette-fade-enter-active,
@@ -1203,6 +1246,7 @@ input[type='search']::-webkit-search-decoration {
   display: inline-flex;
   align-items: center;
   gap: 7px;
+  min-height: 34px;
   padding: 6px 12px;
   border-radius: 999px;
   border: 1px solid var(--line-soft);
@@ -1490,7 +1534,8 @@ input[type='search']::-webkit-search-decoration {
 
   .channel-link {
     gap: 5px;
-    padding: 5px 10px;
+    min-height: 36px;
+    padding: 6px 10px;
     font-size: 13px;
   }
 
@@ -1536,6 +1581,10 @@ input[type='search']::-webkit-search-decoration {
 }
 
 @media (max-width: 640px) {
+  .mobile-title-break {
+    display: inline;
+  }
+
   .header-register {
     display: none;
   }
@@ -1557,16 +1606,44 @@ input[type='search']::-webkit-search-decoration {
   }
 
   .nav-search-btn,
-  .mobile-menu-btn,
   .theme-toggle {
-    width: 36px;
-    height: 36px;
+    width: 40px;
+    height: 40px;
     padding: 0;
     justify-content: center;
   }
 
+  .mobile-menu-btn {
+    width: auto;
+    height: 40px;
+    padding: 0 11px;
+    gap: 5px;
+    justify-content: center;
+  }
+
   .mobile-menu-btn span {
+    display: inline;
+  }
+
+  .palette-close {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--wash-soft);
+  }
+
+  .palette-close-text {
     display: none;
+  }
+
+  .palette-close-icon {
+    display: block;
+  }
+
+  .category-chip {
+    min-height: 38px;
+    padding: 7px 12px;
+    font-size: 13px;
   }
 
   .palette-layer {
@@ -1601,18 +1678,22 @@ input[type='search']::-webkit-search-decoration {
     -webkit-box-orient: vertical;
   }
 
-  .palette-foot-note {
+  .palette-foot-note,
+  .palette-foot-hints {
     display: none;
   }
 
+  .palette-foot-touch {
+    display: inline;
+  }
+
   .palette-foot {
+    justify-content: center;
     padding-bottom: calc(9px + env(safe-area-inset-bottom));
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .nav-pop-enter-active,
-  .nav-pop-leave-active,
   .drawer-fade-enter-active,
   .drawer-fade-leave-active,
   .drawer-slide-enter-active,
@@ -1620,6 +1701,7 @@ input[type='search']::-webkit-search-decoration {
   .palette-fade-leave-active,
   .palette-fade-enter-active .palette-panel,
   .palette-fade-leave-active .palette-panel,
+  .nav-panel,
   .library-view-panel,
   .masters-view-panel {
     transition: none !important;
@@ -1709,12 +1791,13 @@ input[type='search']::-webkit-search-decoration {
   }
 }
 
-/* 鼠标移入下拉面板时跨过 12px 间隙的透明桥接 */
+/* 鼠标移入下拉面板时跨过 12px 间隙的透明桥接，覆盖整张面板宽度，斜向移动也不会误关 */
 .nav-group.is-open::after {
   content: '';
   position: absolute;
-  left: -12px;
-  right: -12px;
+  left: 50%;
   top: 100%;
-  height: 14px;
+  width: 430px;
+  height: 16px;
+  transform: translateX(-50%);
 }

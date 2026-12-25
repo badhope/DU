@@ -3495,3 +3495,14 @@ code {
 .library-search-guide p {
   color: #9fa2b8;
 }
+
+.palette-close-text {
+  background: rgba(236, 194, 122, 0.08);
+  border-color: rgba(236, 194, 122, 0.2);
+  color: #b3b4c7;
+}
+
+.palette-close:hover .palette-close-text {
+  color: #fff2d4;
+  border-color: rgba(236, 194, 122, 0.42);
+}
