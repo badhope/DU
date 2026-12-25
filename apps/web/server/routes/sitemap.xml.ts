@@ -1,9 +1,10 @@
 import { getManifest } from '@augur/core'
+import { KNOWLEDGE_ENTRIES } from '@augur/shared'
 import { getDb, articles, eq } from '@augur/db'
 import { seedArticlesIfNeeded } from '../utils/articles'
 import { installCorpusReader } from '../utils/corpus'
 
-const STATIC_PATHS = ['/', '/divine', '/oracle', '/chart', '/library', '/masters', '/articles', '/about']
+const STATIC_PATHS = ['/', '/divine', '/oracle', '/chart', '/library', '/knowledge', '/masters', '/articles', '/about']
 
 function escapeXml(value: string): string {
   return value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
@@ -44,6 +45,10 @@ export default defineEventHandler(async (event) => {
     }
   } catch (error) {
     console.error('[sitemap] 读取典籍目录失败：', error)
+  }
+
+  for (const entry of KNOWLEDGE_ENTRIES) {
+    entries.push(urlEntry(base, `/knowledge/${encodeURIComponent(entry.slug)}`))
   }
 
   return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${entries.join('\n')}\n</urlset>\n`

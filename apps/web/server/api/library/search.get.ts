@@ -1,4 +1,4 @@
-import { getManifest, searchCorpus, resolveBooks } from '@augur/core'
+import { getManifest, searchCorpusBalanced, resolveBooks } from '@augur/core'
 import { installCorpusReader } from '../../utils/corpus'
 import { apiFail, apiOk } from '../../utils/response'
 
@@ -11,9 +11,13 @@ export default defineEventHandler(async (event) => {
   if (q.length > 80) apiFail(400, 'QUERY_TOO_LONG', '检索词请控制在 80 字以内')
 
   const manifest = await getManifest()
-  const ids = book ? resolveBooks(manifest, book).map((item) => item.id) : undefined
+  // 书目既可传站内 id，也可传书名或别名（如「黄帝内经」）；传了却解析不到时必须明说，不能悄悄退回全域检索
+  const byId = book ? manifest.books.filter((item) => item.id === book) : []
+  const resolved = byId.length ? byId : book ? resolveBooks(manifest, book) : []
+  if (book && !resolved.length) apiFail(400, 'BOOK_NOT_FOUND', `站内没有找到《${book}》`)
+  const ids = book ? resolved.map((item) => item.id) : undefined
   const limit = Math.min(Math.max(Number(query.limit ?? 30), 1), 60)
-  const hits = await searchCorpus(q, ids, limit)
+  const hits = await searchCorpusBalanced(q, ids, limit)
   const bookByTitle = new Map(manifest.books.map((item) => [item.title, item]))
   return apiOk({
     query: q,

@@ -263,6 +263,65 @@ export async function searchCorpus(query: string, bookIds?: string[], limit = 40
   return hits
 }
 
+/**
+ * 均衡检索：每部书先各取若干命中，再轮流交错，避免长书把结果位占满。
+ *
+ * `searchCorpus` 按 manifest 顺序逐书扫描并截断，像《素问》这种近六十万字的
+ * 大部头一旦命中很多，前 30 条可能全是它，其他书根本露不了面。知识库与
+ * 阅览室需要的是“先看到这句话在哪些书里出现”，所以单独提供均衡版本：
+ *  - 每章最多取 2 条，先保证章与章之间有分布；
+ *  - 每部书先各收集至多 limit 条，再按轮次交错输出。
+ */
+export async function searchCorpusBalanced(query: string, bookIds?: string[], limit = 30): Promise<Hit[]> {
+  const q = norm(await needSimplify().then((c) => c(query)))
+  if (q.length < 2) return []
+  const manifest = await getManifest()
+  const targets = bookIds?.length
+    ? manifest.books.filter((b) => bookIds.includes(b.id))
+    : manifest.books
+
+  const perBook = await Promise.all(
+    targets.map(async (book) => {
+      const per = await chaptersOf(book)
+      const hits: Hit[] = []
+      for (const { meta, file, data } of per) {
+        if (hits.length >= limit) break
+        let i = data.key.indexOf(q)
+        let perChapter = 0
+        while (i >= 0 && hits.length < limit && perChapter < 2) {
+          const hitStart = data.map[i]!
+          const hitEnd = data.map[i + q.length - 1]!
+          const { from, to } = sentenceWindow(data.display, hitStart, hitEnd, 28)
+          hits.push({
+            book: book.title,
+            chapter: meta.title,
+            chapterId: meta.id,
+            file,
+            snippet: data.display.slice(from, to).trim(),
+          })
+          perChapter += 1
+          i = data.key.indexOf(q, i + q.length)
+        }
+      }
+      return hits
+    }),
+  )
+
+  const mixed: Hit[] = []
+  for (let round = 0; mixed.length < limit; round += 1) {
+    let added = false
+    for (const hits of perBook) {
+      const hit = hits[round]
+      if (!hit) continue
+      mixed.push(hit)
+      added = true
+      if (mixed.length >= limit) break
+    }
+    if (!added) break
+  }
+  return mixed
+}
+
 /** 取单章正文，供阅览室渲染 */
 export async function getChapter(
   book: BookMeta,
