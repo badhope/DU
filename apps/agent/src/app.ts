@@ -1,20 +1,47 @@
 import { Hono } from 'hono'
 import { checkSafety, isBlocking } from '@augur/core'
 import { ConsultInputSchema, runConsult } from './workflow.ts'
-import { getAdvisorAgent, agentModelId, resolveAgentBaseUrl } from './agents.ts'
+import {
+  agentModelId,
+  getAdvisorAgents,
+  getAdvisorModelIds,
+  resolveAgentMaxSteps,
+  resolveAgentBaseUrl,
+} from './agents.ts'
+import { listConsultToolIds } from './tools.ts'
+import { getHarnessMetrics } from './metrics.ts'
 
 export const app = new Hono()
 
 app.get('/health', (c) => {
-  const ready = Boolean(getAdvisorAgent())
+  const models = getAdvisorModelIds()
+  const ready = getAdvisorAgents().length > 0
   return c.json({
     ok: true,
     service: 'augur-agent',
-    version: '0.0.9',
+    version: '0.0.10',
     mode: ready ? 'mastra' : 'local',
     model: ready ? agentModelId : null,
+    models,
+    fallbackCount: Math.max(0, models.length - 1),
+    tools: listConsultToolIds(),
+    maxSteps: resolveAgentMaxSteps(),
     baseUrlConfigured: Boolean(resolveAgentBaseUrl()),
     timestamp: Date.now(),
+  })
+})
+
+app.get('/api/harness/metrics', (c) => {
+  return c.json({
+    ok: true,
+    data: {
+      service: 'augur-agent',
+      version: '0.0.10',
+      modelPlan: getAdvisorModelIds(),
+      tools: listConsultToolIds(),
+      maxSteps: resolveAgentMaxSteps(),
+      ...getHarnessMetrics(),
+    },
   })
 })
 

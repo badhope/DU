@@ -233,7 +233,30 @@ const agentResult = ref<{
   model?: string | null
   agentNote?: string | null
   passages?: Array<{ book: string; loc: string; text: string }>
+  harness?: {
+    traceId: string
+    durationMs: number
+    configuredModels?: string[]
+    attempts: Array<{ model: string; status: string; durationMs: number }>
+    fallbackUsed: boolean
+    degraded: boolean
+    toolCalls: string[]
+    toolErrors: number
+    steps: number
+    tokens: number | null
+  }
 } | null>(null)
+
+function harnessSummary(harness: NonNullable<NonNullable<typeof agentResult.value>['harness']>): string {
+  if (!harness.attempts.length && !harness.configuredModels?.length) return '本地规则直接生成（未配置会诊模型）'
+  const parts = [`整理用时 ${(harness.durationMs / 1000).toFixed(1)}s`, `尝试 ${harness.attempts.length} 次`]
+  if (harness.fallbackUsed) parts.push('已回退备用')
+  if (harness.toolCalls.length) parts.push(`工具调用 ${harness.toolCalls.length}`)
+  if (harness.toolErrors) parts.push(`工具异常 ${harness.toolErrors}`)
+  if (harness.degraded) parts.push('已降级本地规则')
+  if (typeof harness.tokens === 'number') parts.push(`Token ${harness.tokens}`)
+  return parts.join(' · ')
+}
 
 async function runAgent() {
   if (!detail.value || agentLoading.value) return
@@ -498,6 +521,7 @@ function formatAgentNote(note: string) {
               引擎：{{ agentResult.mode === 'mastra' ? 'Mastra 模型会诊' : '本地规则（未生成模型补充）' }}
               <template v-if="agentResult.model"> · {{ agentResult.model }}</template>
             </p>
+            <p v-if="agentResult.harness" class="agent-harness-line">{{ harnessSummary(agentResult.harness) }}</p>
             <div v-if="agentResult.agentNote" class="agent-note" style="white-space: pre-wrap; color: var(--ink); line-height: 1.85">{{ formatAgentNote(agentResult.agentNote) }}</div>
             <p v-else-if="agentResult.mode !== 'mastra'" style="color: var(--muted)">
               本次没有生成模型补充，已保留上面的本地规则会诊结果。

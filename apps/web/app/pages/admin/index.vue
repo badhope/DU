@@ -55,7 +55,47 @@ interface UsersPayload {
   actor: { id: string; role: AdminRoleValue }
 }
 
+interface AgentHarnessRecent {
+  id: string
+  at: number
+  mode: 'local' | 'mastra'
+  model: string | null
+  durationMs: number
+  attempts: Array<{ model: string; status: string; durationMs: number }>
+  toolCalls: string[]
+  tokens: number | null
+}
+interface AgentHarnessMetrics {
+  total: number
+  successRate: number
+  fallbackRuns: number
+  degradedRuns: number
+  avgDurationMs: number
+  p95DurationMs: number
+  toolErrors: number
+  tokensUsed: number
+  byMode: { local: number; mastra: number }
+  toolUsage: Record<string, number>
+  models: Record<
+    string,
+    { attempts: number; successes: number; failures: number; timeouts: number; empties: number; avgDurationMs: number }
+  >
+  recent: AgentHarnessRecent[]
+  modelPlan?: string[]
+  tools?: string[]
+  maxSteps?: number
+  version?: string
+}
+interface AgentHarnessPayload {
+  available: boolean
+  reason?: string
+  metrics?: AgentHarnessMetrics
+}
+
 const { data: overviewRes, error: overviewError, refresh: refreshOverview } = await useFetch<{ ok: boolean; data: OverviewPayload }>('/api/admin/overview')
+const { data: harnessRes, refresh: refreshHarness } = await useFetch<{ ok: boolean; data: AgentHarnessPayload }>(
+  '/api/admin/agent-harness',
+)
 
 const searchInput = ref('')
 const userQuery = reactive({ q: '', role: 'all', page: 1, pageSize: 10 })
@@ -65,6 +105,24 @@ const { data: usersRes, error: usersError, refresh: refreshUsers, pending: users
 }>('/api/admin/users', { query: userQuery })
 
 const overview = computed(() => overviewRes.value?.data ?? null)
+const harnessPayload = computed(() => harnessRes.value?.data ?? null)
+const harness = computed<AgentHarnessMetrics | null>(() => harnessPayload.value?.metrics ?? null)
+const harnessModels = computed(() =>
+  Object.entries(harness.value?.models ?? {}).sort((a, b) => b[1].attempts - a[1].attempts),
+)
+const harnessRecent = computed(() => (harness.value?.recent ?? []).slice(0, 5))
+const attemptStatusLabel: Record<string, string> = { success: '成功', timeout: '超时', error: '异常', empty: '空返回' }
+
+function formatMs(value: number | undefined | null): string {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return '—'
+  if (value < 1000) return `${Math.round(value)} ms`
+  return `${(value / 1000).toFixed(1)} s`
+}
+
+function harnessPercent(value: number | undefined): string {
+  if (typeof value !== 'number' || !Number.isFinite(value)) return '0%'
+  return `${Math.round(value * 1000) / 10}%`
+}
 const usersPayload = computed(() => usersRes.value?.data ?? null)
 const users = computed(() => usersPayload.value?.items ?? [])
 const userTotal = computed(() => usersPayload.value?.total ?? 0)
@@ -234,6 +292,106 @@ async function saveRole(row: AdminUserRow) {
           <strong class="stat-value">{{ overview.counts.articles }} / {{ overview.corpus.chapters }}</strong>
           <span class="stat-note">{{ overview.corpus.books }} 部古籍 · {{ formatNumber(overview.corpus.chars) }} 字</span>
         </div>
+      </section>
+
+      <!-- Agent harness 观测 -->
+      <section class="card card-pad agent-harness" style="margin-bottom: 26px">
+        <div class="agent-harness-head">
+          <div>
+            <p class="eyebrow">Agent harness · 运行观测</p>
+            <h2>会诊链路是否稳，一眼看清</h2>
+            <p class="form-hint">
+              记录模型回退、单次超时、工具调用与本地降级情况。进程重启后计量自动清零，不保存问题原文与用户身份。
+            </p>
+          </div>
+          <div class="agent-harness-actions">
+            <span v-if="harness?.version" class="tag">v{{ harness.version }}</span>
+            <button type="button" class="btn btn-outline btn-sm" @click="refreshHarness()">刷新观测</button>
+          </div>
+        </div>
+
+        <div v-if="!harnessPayload || !harnessPayload.available" class="agent-harness-offline">
+          <strong>观测暂不可用</strong>
+          <p>{{ harnessPayload?.reason || '尚在读取 Agent 服务，请稍后刷新。' }}</p>
+        </div>
+        <template v-else-if="harness">
+          <div class="agent-harness-grid">
+            <div class="agent-harness-metric">
+              <span>会诊总量</span>
+              <strong>{{ harness.total }}</strong>
+              <small>模型 {{ harness.byMode.mastra }} · 本地 {{ harness.byMode.local }}</small>
+            </div>
+            <div class="agent-harness-metric">
+              <span>有效返回率</span>
+              <strong>{{ harnessPercent(harness.successRate) }}</strong>
+              <small>含回退后成功，不含全链路降级</small>
+            </div>
+            <div class="agent-harness-metric">
+              <span>回退 / 降级</span>
+              <strong>{{ harness.fallbackRuns }} / {{ harness.degradedRuns }}</strong>
+              <small>{{ harness.degradedRuns ? '存在全链路失败' : '无全链路降级' }}</small>
+            </div>
+            <div class="agent-harness-metric">
+              <span>平均 / P95 耗时</span>
+              <strong>{{ formatMs(harness.avgDurationMs) }}</strong>
+              <small>P95 {{ formatMs(harness.p95DurationMs) }}</small>
+            </div>
+            <div class="agent-harness-metric">
+              <span>工具调用</span>
+              <strong>{{ Object.values(harness.toolUsage).reduce((sum, n) => sum + n, 0) }}</strong>
+              <small>工具异常 {{ harness.toolErrors }} · Token {{ formatNumber(harness.tokensUsed) }}</small>
+            </div>
+            <div class="agent-harness-metric">
+              <span>链路配置</span>
+              <strong>{{ harness.modelPlan?.length ?? 0 }} 模型 · {{ harness.tools?.length ?? 0 }} 工具</strong>
+              <small>单轮最多 {{ harness.maxSteps ?? 0 }} 步工具调用</small>
+            </div>
+          </div>
+
+          <div class="agent-harness-columns">
+            <div>
+              <h3 class="agent-harness-subtitle">模型尝试</h3>
+              <div v-if="harnessModels.length" class="agent-harness-model-list">
+                <div v-for="[model, stat] in harnessModels" :key="model" class="agent-harness-model-row">
+                  <div class="agent-harness-model-name">
+                    <strong>{{ model }}</strong>
+                    <small>{{ stat.attempts }} 次尝试 · 平均 {{ formatMs(stat.avgDurationMs) }}</small>
+                  </div>
+                  <div class="agent-harness-model-counts">
+                    <span class="is-ok">成功 {{ stat.successes }}</span>
+                    <span :class="stat.timeouts ? 'is-warn' : ''">超时 {{ stat.timeouts }}</span>
+                    <span :class="stat.failures ? 'is-bad' : ''">异常 {{ stat.failures }}</span>
+                    <span>空 {{ stat.empties }}</span>
+                  </div>
+                </div>
+              </div>
+              <p v-else class="form-hint">还没有模型尝试记录。当前可能是本地规则模式，或尚未有会诊请求。</p>
+            </div>
+            <div>
+              <h3 class="agent-harness-subtitle">最近 5 次会诊</h3>
+              <div v-if="harnessRecent.length" class="agent-harness-recent">
+                <div v-for="run in harnessRecent" :key="run.id" class="agent-harness-run">
+                  <div class="agent-harness-run-main">
+                    <span class="tag" :class="run.mode === 'mastra' ? 'tag-jade' : ''">
+                      {{ run.mode === 'mastra' ? '模型' : '本地' }}
+                    </span>
+                    <strong>{{ run.model || '本地规则' }}</strong>
+                    <small>{{ formatMs(run.durationMs) }}</small>
+                  </div>
+                  <div class="agent-harness-run-sub">
+                    <span>{{ formatDateTime(new Date(run.at).toISOString()) }}</span>
+                    <span v-if="run.attempts.length">
+                      尝试：{{ run.attempts.map((a) => `${a.model}·${attemptStatusLabel[a.status] ?? a.status}`).join(' → ') }}
+                    </span>
+                    <span v-if="run.toolCalls.length">工具：{{ run.toolCalls.join('、') }}</span>
+                    <span v-if="run.tokens !== null">Token {{ run.tokens }}</span>
+                  </div>
+                </div>
+              </div>
+              <p v-else class="form-hint">尚无会诊记录。发出一次问事请求后，这里会出现链路摘要。</p>
+            </div>
+          </div>
+        </template>
       </section>
 
       <!-- 用户管理 -->

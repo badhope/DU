@@ -1,6 +1,6 @@
 # Augur 平台设计（已落地版本）
 
-> 状态：已上线版本 v0.0.9（2026-12-25），正式入口 https://augur.badhope.top
+> 状态：已上线版本 v0.0.10（2026-12-25），正式入口 https://augur.badhope.top
 
 Augur 是一个以传统文化研究为底座的 Web 平台：用确定性程序排盘得到不可篡改的盘面事实，再由两位不同门派的“大师”各自给出本地规则回答，标注分歧、古籍引证与可验证断言；需要时再调用独立的 Mastra AI 会诊模块补充一段克制的整理意见。
 
@@ -89,20 +89,26 @@ augur/
 
 `apps/agent` 是独立 Hono 服务，内置 Mastra：
 
-- `src/tools.ts`：`baziTool`、`ziweiTool`、`meihuaTool`、`corpusTool`，只调用 `@augur/core` 的确定性函数；
-- `src/agents.ts`：配置模型后创建 `augur-advisor` Agent，支持 OpenAI 兼容网关（`AUGUR_AGENT_BASE_URL` + `AUGUR_AGENT_API_KEY`）并强制走 Chat Completions；未配置时返回 `null`，不阻塞服务；
+- `src/tools.ts`：`baziTool`、`ziweiTool`、`meihuaTool`、`corpusTool`，只调用 `@augur/core` 的确定性函数；`listConsultToolIds()` 提供已注册工具 ID；
+- `src/agents.ts`：配置模型后创建 `augur-advisor` Agent，支持 OpenAI 兼容网关（`AUGUR_AGENT_BASE_URL` + `AUGUR_AGENT_API_KEY`）并强制走 Chat Completions；未配置时返回 `null`，不阻塞服务；支持主模型 + 备用模型计划（`AUGUR_AGENT_FALLBACK_MODELS`，去重且最多 4 个）、单候选超时（`AUGUR_AGENT_ATTEMPT_TIMEOUT_MS`，未设时按候选数均分总预算）与工具调用步数上限（`AUGUR_AGENT_MAX_STEPS`，默认 3，范围 1–6）；
+- `src/harness.ts`：纯函数回退 harness。`runAdvisorHarness` 按顺序尝试候选，每次尝试带独立 AbortController 与超时，结果状态为 `success / timeout / error / empty`；记录 `configuredModels`、`attempts`、`fallbackUsed`、`degraded`、`toolCalls`、`toolErrors`、`steps`、`tokens`；全部候选失败返回本地模式且不抛异常；
+- `src/metrics.ts`：进程内环形观测（默认 200 条，不存问题原文与用户身份），聚合总量、模式分布、成功率、回退/降级次数、平均与 P95 耗时、各模型尝试统计、工具使用次数与最近 10 次摘要；
 - `src/workflow.ts`：Mastra Workflow 三步：
   1. `prepare-consult`：安全网关、选择两位不同门派大师、检索古籍片段；
   2. `compose-blind-match`：调用 `composeBlindMatch` 生成两师本地规则回答；
-  3. `advisor-note`：配置模型时生成“会诊补充”；超时、空内容或异常时记录日志并回退本地结果。
+  3. `advisor-note`：配置模型时生成“会诊补充”，超时、空内容、异常或全部候选失败时回退本地结果；输出附 `harness` 字段，并在 `runConsult` 成功后写入观测；
+- `src/evals.ts` / `src/eval.ts`：离线评测集（`npm run eval -w @augur/agent`），覆盖安全拦截、非法输入、本地契约、有生辰两师、主模型超时切备用、空返回切备用、全部失败降级，共 7 例。
 
 HTTP 接口：
 
-- `GET /health`：返回版本、模式（`local` / `mastra`）、模型名与是否配置自定义网关；
-- `POST /api/consult`：入参 `{ question, domain?, birth?, askedAt? }`，返回 `{ ok: true, data: { match, mode, model, passages, agentNote, engine } }`；
+- `GET /health`：返回版本、模式（`local` / `mastra`）、主模型名、`models` 候选列表、`fallbackCount`、`tools`、`maxSteps` 与是否配置自定义网关；
+- `GET /api/harness/metrics`：返回聚合观测、`modelPlan`、`tools`、`maxSteps` 与版本；
+- `POST /api/consult`：入参 `{ question, domain?, birth?, askedAt? }`，返回 `{ ok: true, data: { match, mode, model, passages, agentNote, engine, harness } }`；
 - 安全阻断返回 `422 { ok: false, code: 'SAFETY_BLOCK', message }`。
 
-当前实现是 **确定性两师会诊 + 一个 Mastra Agent 补充**；多 Agent 并行辩论、计费与额度系统尚未实现，文档不把它们写成已有能力。
+Web 端报告页展示 `agentNote`、古籍片段与一行 harness 摘要（整理用时、尝试次数、回退/降级、工具调用与 Token）；运营后台通过 `GET /api/admin/agent-harness` 读取观测面板，Agent 未配置或不可达时显示原因而不报错。
+
+当前实现是 **确定性两师会诊 + 一个 Mastra Agent 补充，带主备模型回退、工具步数约束、观测与离线评测**；多 Agent 并行辩论、跨进程持久化指标、计费与额度系统尚未实现，文档不把它们写成已有能力。
 
 ---
 

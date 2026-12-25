@@ -1,3 +1,4 @@
+import { randomUUID } from 'node:crypto'
 import { createStep, createWorkflow } from '@mastra/core/workflows'
 import { z } from 'zod'
 import {
@@ -11,7 +12,14 @@ import {
   type MasterId,
   type ReadingDomain,
 } from '@augur/core'
-import { getAdvisorAgent, agentModelId, resolveAdvisorTimeoutMs } from './agents.ts'
+import {
+  getAdvisorAgents,
+  resolveAdvisorTimeoutMs,
+  resolveAgentMaxSteps,
+  resolveAttemptTimeoutMs,
+} from './agents.ts'
+import { runAdvisorHarness, summarizeAgentOutput, type AdvisorAttempt } from './harness.ts'
+import { recordConsultRun } from './metrics.ts'
 
 const DomainSchema = z.enum(['career', 'love', 'study', 'health', 'wealth', 'family', 'general'])
 const MasterSchema = z.enum(['ziping', 'meihua', 'ziwei', 'qimen', 'liuren', 'xiangfa'])
@@ -64,13 +72,62 @@ const ConsultedSchema = z.object({
   match: z.any(),
 })
 
+const AttemptSchema = z.object({
+  model: z.string(),
+  status: z.enum(['success', 'timeout', 'error', 'empty']),
+  durationMs: z.number(),
+  toolCalls: z.array(z.string()),
+  toolErrors: z.number(),
+  steps: z.number(),
+  tokens: z.number().nullable(),
+  error: z.string().optional(),
+})
+
+const HarnessSchema = z.object({
+  traceId: z.string(),
+  durationMs: z.number(),
+  configuredModels: z.array(z.string()),
+  attempts: z.array(AttemptSchema),
+  fallbackUsed: z.boolean(),
+  degraded: z.boolean(),
+  toolCalls: z.array(z.string()),
+  toolErrors: z.number(),
+  steps: z.number(),
+  tokens: z.number().nullable(),
+  passageCount: z.number(),
+})
+
 const WorkflowOutputSchema = z.object({
   match: z.any(),
   mode: z.enum(['local', 'mastra']),
   model: z.string().nullable(),
   passages: z.array(PassageSchema),
   agentNote: z.string().nullable(),
+  harness: HarnessSchema,
 })
+
+interface WorkflowHarness {
+  traceId: string
+  durationMs: number
+  configuredModels: string[]
+  attempts: AdvisorAttempt[]
+  fallbackUsed: boolean
+  degraded: boolean
+  toolCalls: string[]
+  toolErrors: number
+  steps: number
+  tokens: number | null
+  passageCount: number
+}
+
+interface WorkflowOutput {
+  match: unknown
+  mode: 'local' | 'mastra'
+  model: string | null
+  passages: Array<{ book: string; loc: string; text: string }>
+  agentNote: string | null
+  harness: WorkflowHarness
+}
 
 const DOMAIN_TERMS: Record<ReadingDomain, string> = {
   career: '事业',
@@ -149,19 +206,38 @@ const consultStep = createStep({
 
 const advisorStep = createStep({
   id: 'advisor-note',
-  description: '若配置了 Mastra 模型，则补充一段克制的会诊整理；否则保持纯本地结果',
+  description: '通过模型回退链补充会诊整理，限制工具调用步数并记录 harness 观测；失败时保持本地结果',
   inputSchema: ConsultedSchema,
   outputSchema: WorkflowOutputSchema,
   execute: async ({ inputData }) => {
+    const traceId = randomUUID()
+    const startedAt = Date.now()
+    const passages = inputData.passages
+    const entries = getAdvisorAgents()
+    const baseHarness: WorkflowHarness = {
+      traceId,
+      durationMs: 0,
+      configuredModels: entries.map((entry) => entry.model),
+      attempts: [],
+      fallbackUsed: false,
+      degraded: false,
+      toolCalls: [],
+      toolErrors: 0,
+      steps: 0,
+      tokens: null,
+      passageCount: passages.length,
+    }
     const base = {
       match: inputData.match,
       mode: 'local' as const,
-      model: agentModelId,
-      passages: inputData.passages,
+      model: null as string | null,
+      passages,
       agentNote: null as string | null,
+      harness: baseHarness,
     }
-    const agent = getAdvisorAgent()
-    if (!agent) return base
+    if (!entries.length) {
+      return { ...base, harness: { ...baseHarness, durationMs: Math.max(0, Date.now() - startedAt) } }
+    }
 
     try {
       const answerBrief = (inputData.match as { answers?: Array<{ masterId: string; text: string }> }).answers
@@ -171,35 +247,74 @@ const advisorStep = createStep({
       const prompt = [
         `用户问题：${inputData.request.question}`,
         `领域：${inputData.request.domain}`,
-        `可核对的古籍片段：\n${passagesForPrompt(inputData.passages)}`,
+        `可核对的古籍片段：\n${passagesForPrompt(passages)}`,
         brief,
         '请按系统要求，只输出 3 到 5 条简短的会诊补充，不要复述整份报告。',
       ].join('\n\n')
 
-      let timer: ReturnType<typeof setTimeout> | undefined
-      const timeout = new Promise<never>((_, reject) => {
-        timer = setTimeout(() => reject(new Error('ADVISOR_TIMEOUT')), resolveAdvisorTimeoutMs())
+      const maxSteps = resolveAgentMaxSteps()
+      const result = await runAdvisorHarness({
+        candidates: entries.map((entry) => ({
+          model: entry.model,
+          run: async (text, signal) =>
+            summarizeAgentOutput(
+              await entry.agent.generate(text, {
+                maxSteps,
+                abortSignal: signal,
+              }),
+            ),
+        })),
+        prompt,
+        totalTimeoutMs: resolveAdvisorTimeoutMs(),
+        attemptTimeoutMs: resolveAttemptTimeoutMs(process.env, entries.length),
       })
-      const response = await Promise.race([agent.generate(prompt), timeout]).finally(() => {
-        if (timer) clearTimeout(timer)
-      })
-      const note = typeof response.text === 'string' ? response.text.trim() : ''
-      if (!note) {
-        console.warn('[augur-agent] 模型返回空内容，回退本地规则')
-        return base
+
+      if (result.fallbackUsed || result.degraded) {
+        console.warn(
+          `[augur-agent] harness trace=${traceId} mode=${result.mode} fallback=${result.fallbackUsed} degraded=${result.degraded} attempts=${result.attempts
+            .map((attempt) => `${attempt.model}:${attempt.status}`)
+            .join(',')}`,
+        )
       }
-      return { ...base, mode: 'mastra' as const, agentNote: note.slice(0, 900) }
+
+      return {
+        match: inputData.match,
+        mode: result.mode,
+        model: result.model,
+        passages,
+        agentNote: result.agentNote,
+        harness: {
+          traceId,
+          durationMs: Math.max(0, Date.now() - startedAt),
+          configuredModels: result.configuredModels,
+          attempts: result.attempts,
+          fallbackUsed: result.fallbackUsed,
+          degraded: result.degraded,
+          toolCalls: result.toolCalls,
+          toolErrors: result.toolErrors,
+          steps: result.steps,
+          tokens: result.tokens,
+          passageCount: passages.length,
+        },
+      }
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error)
-      console.warn(`[augur-agent] 模型会诊不可用，回退本地规则：${message.slice(0, 240)}`)
-      return base
+      console.warn(`[augur-agent] 模型会诊异常，回退本地规则：${message.slice(0, 240)}`)
+      return {
+        ...base,
+        harness: {
+          ...baseHarness,
+          durationMs: Math.max(0, Date.now() - startedAt),
+          degraded: true,
+        },
+      }
     }
   },
 })
 
 export const consultWorkflow = createWorkflow({
   id: 'augur-consult',
-  description: 'Augur 会诊工作流：安全网关 → 确定性盲测 → 可选 Mastra 整理',
+  description: 'Augur 会诊工作流：安全网关 → 确定性盲测 → 可选 Mastra 整理（带回退与观测）',
   inputSchema: ConsultInputSchema,
   outputSchema: WorkflowOutputSchema,
 })
@@ -210,5 +325,29 @@ export const consultWorkflow = createWorkflow({
 
 export async function runConsult(input: ConsultInput) {
   const run = await consultWorkflow.createRun()
-  return run.start({ inputData: input })
+  const startedAt = Date.now()
+  const outcome = await run.start({ inputData: input })
+  if (outcome.status === 'success') {
+    const result = (outcome as { result?: WorkflowOutput }).result
+    if (result?.harness) {
+      recordConsultRun({
+        id: result.harness.traceId,
+        at: Date.now(),
+        durationMs: Math.max(0, Date.now() - startedAt),
+        mode: result.mode,
+        model: result.model,
+        configuredModels: result.harness.configuredModels,
+        attempts: result.harness.attempts,
+        fallbackUsed: result.harness.fallbackUsed,
+        degraded: result.harness.degraded,
+        toolCalls: result.harness.toolCalls,
+        toolErrors: result.harness.toolErrors,
+        steps: result.harness.steps,
+        tokens: result.harness.tokens,
+        passageCount: result.harness.passageCount,
+        domain: input.domain,
+      })
+    }
+  }
+  return outcome
 }
