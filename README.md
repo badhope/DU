@@ -3,13 +3,13 @@
 > 先算事实，再谈选择。
 
 [![CI](https://github.com/badhope/augur/actions/workflows/ci.yml/badge.svg)](https://github.com/badhope/augur/actions/workflows/ci.yml)
-[![Version](https://img.shields.io/badge/version-0.0.10-c0392b)](https://github.com/badhope/augur/releases/tag/v0.0.10)
+[![Version](https://img.shields.io/badge/version-0.0.11-c0392b)](https://github.com/badhope/augur/releases/tag/v0.0.11)
 [![License](https://img.shields.io/badge/license-MIT-2c6e49)](LICENSE)
 [![Nuxt](https://img.shields.io/badge/Nuxt-4.x-00DC82)](https://nuxt.com)
 [![Mastra](https://img.shields.io/badge/Agent-Mastra-111827)](https://mastra.ai)
 [![StarBridge 星桥 · 本站帮点](https://starbridge.badhope.top/badge/5.svg)](https://starbridge.badhope.top/p/badhope/augur)
 
-**当前版本：** `0.0.10` · **运行环境：** Node.js ≥ 22.5 · **当前状态：** 已上线（https://augur.badhope.top）
+**当前版本：** `0.0.11` · **运行环境：** Node.js ≥ 22.5 · **当前状态：** 已上线（https://augur.badhope.top）
 
 Augur 是一个**独立 Web 平台**。名字取自古罗马的“观兆者、占卜师”，对应平台观象问事、先算事实的定位；它不是社交软件里的机器人插件，也不只是一个 AI 聊天壳。平台以传统文化研究为底座：
 
@@ -21,7 +21,7 @@ Augur 是一个**独立 Web 平台**。名字取自古罗马的“观兆者、�
 - AI 会诊（Mastra）只是**可替换模块**（`apps/agent`），未配置模型密钥时全站使用本地规则照常运行；
 - **Agent harness**：主模型超时/异常/空返回时按配置顺序回退备用模型，单轮限制工具调用步数；每次会诊记录 traceId、尝试链、工具调用与 Token，后台与报告页可观测，全部失败时无感降级本地规则。
 
-当前版本：`0.0.10`。仓库只保留 Augur 平台代码，旧版实现、旧静态站和旧发布均已移除。正式入口为 **https://augur.badhope.top**：应用与 SQLite 运行在腾讯云轻量应用服务器，香港节点做 TLS 终结与反代；裸 IP `http://119.29.75.145` 保留为应急入口。
+当前版本：`0.0.11`。仓库只保留 Augur 平台代码，旧版实现、旧静态站和旧发布均已移除。正式入口为 **https://augur.badhope.top**：应用与 SQLite 运行在腾讯云轻量应用服务器，香港节点做 TLS 终结与反代；裸 IP `http://119.29.75.145` 保留为应急入口。
 
 ---
 
@@ -184,7 +184,7 @@ npm run check            # typecheck + boundaries + test + content + build 一�
 - `src/workflow.ts`：Mastra Workflow，三步：
   1. `prepare-consult`：安全网关、选择两位不同门派大师、检索古籍片段；
   2. `compose-blind-match`：调用 `composeBlindMatch` 生成两师本地规则回答；
-  3. `advisor-note`：若配置模型，补充 900 字以内的“会诊补充”；模型超时、空返回、报错或全部候选失败时回退本地结果；每次输出带 `harness` 字段（traceId、durationMs、configuredModels、attempts、fallbackUsed、degraded、toolCalls、toolErrors、steps、tokens、passageCount），工作流结束后写入观测；
+  3. `advisor-note`：若配置模型，补充 3 条、150 字以内的“会诊补充”；模型超时、空返回、报错或全部候选失败时回退本地结果；每次输出带 `harness` 字段（traceId、durationMs、configuredModels、attempts、fallbackUsed、degraded、toolCalls、toolErrors、steps、tokens、passageCount），工作流结束后写入观测；
 - `src/evals.ts` / `src/eval.ts`：离线评测集（`npm run eval -w @augur/agent`），覆盖安全拦截、非法输入、本地契约、有生辰两师、主模型超时切备用、空返回切备用、全部失败降级，共 7 例；
 - HTTP：
   - `GET /health` → 服务版本、当前模式（`local` / `mastra`）、主模型名、`models` 候选列表、`fallbackCount`、`tools` 工具 ID、`maxSteps` 与是否配置自定义网关；
