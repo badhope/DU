@@ -29,6 +29,12 @@ describe('本地模式透明边界', () => {
     expect(answer.claims[0]?.dueAt).toBe(new Date('2026-12-31T23:59:59').getTime())
   })
 
+  it('用不到古籍时不强行补门派总纲凑数', () => {
+    const answer = localAnswer(masterById('meihua')!, { question: '我是否应该主动寻找新机会？', domain: 'career', askedAt: 1_735_689_600_000 }, [fact], 1)
+    const forcedAnchors = ['占卜之道，要變通', '剛柔之道', '祿逢沖破']
+    expect(answer.citations.some((citation) => forcedAnchors.some((quote) => citation.text.includes(quote)))).toBe(false)
+  })
+
   it('本地回答不依赖网络：fetch 失败仍可生成', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => { throw new Error('network disabled') }))
     const answer = localAnswer(masterById('ziping')!, { question: '测试问题', domain: 'general', askedAt: 1_735_689_600_000 }, [fact], 1)

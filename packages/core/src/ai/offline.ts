@@ -5,7 +5,7 @@ import type { Situation } from '../engine/features'
 import { hashSeed } from '../engine/match'
 import { resonate } from '../engine/resonance'
 import { readQuestion } from '../engine/understand'
-import { readBazi, readMeihua, readZiwei, citationAnchorsFor, type ReadingLine } from '../engine/voices'
+import { readBazi, readMeihua, readZiwei, type ReadingLine } from '../engine/voices'
 import { adviceFor } from '../engine/advice'
 import type { BaziChart } from '../core/bazi'
 import type { Cast } from '../core/meihua'
@@ -186,20 +186,14 @@ export function localAnswer(
     .map((item) => `> 《${item.st.source!.book}》${item.st.source!.loc ?? ''}：「${item.st.source!.quote}」`)
   const localQuotes = passages.slice(0, 3).map((passage) => `> 《${passage.book}》${passage.loc}：「${passage.text}」`)
   /*
-   * 读象路径下 selected 为空，staticQuotes 也就为空 —— 这时必须补上本门依据，
-   * 否则「依据」一栏会退化成"本地语料中没有匹配的引文"，等于把项目最核心的
-   * 可核引文能力弄丢了。引文由 verify-quotes 门禁逐字校验。
-   */
-  const anchorQuote = citationAnchorsFor(master.kernel)
-    .map((citation) => `> 《${citation.book}》${citation.loc}：「${citation.quote}」`)
-  /*
-   * 引文优先级：与本次盘面相关的检索片段 > 断语自带引文 > 门派总纲。
+   * 引文只列本次真正用到的原文：
+   *  - localQuotes：由本次断语里的术语检索得到、用于支撑盘面解读的片段；
+   *  - staticQuotes：本次实际入选断语自带的古籍出处。
    *
-   * 门派总纲（"剛柔之道可順而不可逆"）说的是方法论，不是这一次的盘；
-   * 检索片段来自读象用到的术语（十神、大运、体用），跟用户问的事更近。
-   * 之前总纲排在最前，把检索结果整个挤出前三条 —— 等于白检索。
+   * 不再用门派总纲强行补到三条。用不到的典籍不挂名、不凑数；
+   * 两者都为空时，引文列表就是空的，界面会整段隐藏而不是摆一句无关古话。
    */
-  const quotes = [...localQuotes, ...staticQuotes, ...anchorQuote].slice(0, 3)
+  const quotes = [...localQuotes, ...staticQuotes].slice(0, 3)
 
   // 断言绑定本场第一条断语：两位大师的断言因此天然不同，应验簿里可分辨、可复盘。
   // 断语本身已带句末标点，拼进模板前去掉，避免出现「……。」，记录」这种标点叠加。
@@ -252,12 +246,7 @@ export function localAnswer(
   // 引文顺序与 `quotes` 完全一致（静态引文在前、检索片段在后），据此标注来源。
   // 静态引文由 scripts/verify-quotes.mjs 逐字校验，检索片段命中即原文子串，两者都可核；
   // pending 只保留给尚未校验的外部文本，本地模式不会产生。
-  /*
-   * 标注来源：前 localQuotes.length 条是语料检索（corpus），其余是断语库
-   * 与门派总纲里的固定引文（canon）。
-   * 之前只数 staticQuotes，漏了 anchorQuote；现在顺序改成"检索在前"，
-   * 计数也必须跟着改，否则又会把来源标错 —— 这条已经被测试抓过一次。
-   */
+  // 标注来源：前 localQuotes.length 条是语料检索（corpus），其余是断语自带的固定引文（canon）。
   const corpusCount = Math.min(localQuotes.length, quotes.length)
   return {
     ...answer,

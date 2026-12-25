@@ -170,7 +170,7 @@ function cleanLine(line: string) {
         <div class="report-section-head">
           <div>
             <h2 class="report-title">古籍引文与核验</h2>
-            <p class="report-sub">“已核”表示该句在站内语料中逐字命中；是否支持观点，仍需结合上下文判断。</p>
+            <p class="report-sub">“已核”表示该句在站内语料中逐字命中。只列本次实际用到的引文，用不到的典籍不标、不凑数。</p>
           </div>
           <NuxtLink to="/library" class="btn btn-outline btn-sm">去典籍阅览室核对 →</NuxtLink>
         </div>
