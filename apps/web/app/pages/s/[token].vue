@@ -33,6 +33,11 @@ interface SharedView {
   question: string
   domain: string
   createdAt: string
+  askedGanzhi?: {
+    pillars: { year: string; month: string; day: string; hour: string }
+    dayGan: string
+    dayWuxing: string
+  } | null
   match: { masterIds: string[]; answers: AnswerView[] }
   claims: ClaimView[]
   counts: { a: number; b: number; draw: number }
@@ -105,6 +110,7 @@ function cleanLine(line: string) {
         <h1 class="reading-question">{{ detail.question }}</h1>
         <div class="reading-submeta">
           <span>生成于 {{ formatDateTime(detail.createdAt) }}</span>
+          <span v-if="detail.askedGanzhi">干支 {{ detail.askedGanzhi.pillars.year }}年 {{ detail.askedGanzhi.pillars.month }}月 {{ detail.askedGanzhi.pillars.day }}日 · {{ detail.askedGanzhi.dayGan }}{{ detail.askedGanzhi.dayWuxing }}日主</span>
           <span>分享页已隐去出生日期与时刻</span>
         </div>
         <div class="reading-actions no-print" style="margin-top: 18px">

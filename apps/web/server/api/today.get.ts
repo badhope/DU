@@ -1,4 +1,4 @@
-import { calculateMeihua, TIYONG_LABEL, type TiYong } from '@augur/core'
+import { calculateGanzhiAt, calculateMeihua, TIYONG_LABEL, type TiYong } from '@augur/core'
 import { installCorpusReader } from '../utils/corpus'
 import { apiOk } from '../utils/response'
 
@@ -24,9 +24,11 @@ export default defineEventHandler(async () => {
     })
   }
   const relationKey = result.cast.relation as TiYong
+  const ganzhi = await calculateGanzhiAt(now.getTime())
   return apiOk({
     date: now.toISOString(),
     lunar: result.fact.fields.lunar ?? '',
+    ganzhi,
     ben: result.fact.fields.ben ?? '',
     hu: result.fact.fields.hu ?? '',
     bian: result.fact.fields.bian ?? '',

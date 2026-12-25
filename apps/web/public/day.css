@@ -1754,6 +1754,25 @@ html[data-theme='dark'] .cloud-ribbon {
   color: var(--gold-deep);
 }
 
+.today-ganzhi {
+  margin-top: 10px;
+  color: var(--ink);
+}
+
+.today-ganzhi-label {
+  border-color: var(--accent-line);
+  background: var(--accent-soft);
+  color: var(--red-deep);
+}
+
+.today-ganzhi strong {
+  color: var(--ink);
+}
+
+.today-ganzhi em {
+  color: var(--muted);
+}
+
 .today-gua {
   margin-top: 8px;
   font-family: var(--font-display);

@@ -1038,9 +1038,41 @@ ol {
 }
 
 .today-date {
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  color: rgba(244, 239, 226, 0.68);
+}
+
+.today-ganzhi {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-top: 12px;
+  font-size: 16px;
+  line-height: 1.6;
+  color: rgba(244, 239, 226, 0.92);
+}
+
+.today-ganzhi-label {
+  padding: 2px 9px;
+  border: 1px solid rgba(217, 184, 121, 0.42);
+  border-radius: 999px;
   font-size: 12px;
-  letter-spacing: 0.22em;
-  color: rgba(244, 239, 226, 0.62);
+  letter-spacing: 0.14em;
+  color: #e4c58e;
+}
+
+.today-ganzhi strong {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  letter-spacing: 0.05em;
+}
+
+.today-ganzhi em {
+  font-style: normal;
+  font-size: 13.5px;
+  color: rgba(244, 239, 226, 0.66);
 }
 
 .today-gua {
@@ -1541,13 +1573,14 @@ ol {
 }
 
 .reading-submeta {
+  max-width: 920px;
   margin-top: 14px;
   display: flex;
   align-items: center;
-  gap: 16px;
+  gap: 8px 18px;
   flex-wrap: wrap;
   font-size: 13.5px;
-  line-height: 1.6;
+  line-height: 1.7;
   color: var(--muted);
 }
 

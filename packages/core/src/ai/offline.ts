@@ -5,7 +5,7 @@ import type { Situation } from '../engine/features'
 import { hashSeed } from '../engine/match'
 import { resonate } from '../engine/resonance'
 import { readQuestion } from '../engine/understand'
-import { readBazi, readMeihua, readZiwei, citationFor, type ReadingLine } from '../engine/voices'
+import { readBazi, readMeihua, readZiwei, citationAnchorsFor, type ReadingLine } from '../engine/voices'
 import { adviceFor } from '../engine/advice'
 import type { BaziChart } from '../core/bazi'
 import type { Cast } from '../core/meihua'
@@ -190,10 +190,8 @@ export function localAnswer(
    * 否则「依据」一栏会退化成"本地语料中没有匹配的引文"，等于把项目最核心的
    * 可核引文能力弄丢了。引文由 verify-quotes 门禁逐字校验。
    */
-  const voiceCitation = citationFor(master.kernel)
-  const anchorQuote = voiceCitation
-    ? [`> 《${voiceCitation.book}》${voiceCitation.loc}：「${voiceCitation.quote}」`]
-    : []
+  const anchorQuote = citationAnchorsFor(master.kernel)
+    .map((citation) => `> 《${citation.book}》${citation.loc}：「${citation.quote}」`)
   /*
    * 引文优先级：与本次盘面相关的检索片段 > 断语自带引文 > 门派总纲。
    *

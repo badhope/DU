@@ -10,6 +10,12 @@ useHead({
 interface TodayPayload {
   date: string
   lunar: string
+  ganzhi?: {
+    pillars: { year: string; month: string; day: string; hour: string }
+    dayGan: string
+    dayWuxing: string
+    zodiac: string
+  } | null
   ben: string
   hu: string
   bian: string
@@ -414,6 +420,11 @@ const bookSeals = ['三', '滴', '紫', '梅']
           <div class="today-left">
             <div>
               <p class="today-date">{{ formatDate(today.date) }} · {{ today.lunar }}</p>
+              <p v-if="today.ganzhi" class="today-ganzhi">
+                <span class="today-ganzhi-label">今日干支</span>
+                <strong>{{ today.ganzhi.pillars.year }}年 · {{ today.ganzhi.pillars.month }}月 · {{ today.ganzhi.pillars.day }}日</strong>
+                <em>{{ today.ganzhi.dayGan }}{{ today.ganzhi.dayWuxing }}日主 · 属{{ today.ganzhi.zodiac }}</em>
+              </p>
               <div class="today-gua">
                 {{ today.ben }}
                 <small>本卦 · {{ today.relation }}</small>

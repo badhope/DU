@@ -1,10 +1,12 @@
 import {
+  calculateGanzhiAt,
   composeBlindMatch,
   checkSafety,
   isBlocking,
   type AskRequest,
   type BlindMatch,
   type MasterId,
+  type GanzhiSnapshot,
 } from './core-bridge'
 import { getDb, readings, readingShares, claims, votes, safetyEvents, usageEvents, eq, or, desc, inArray } from '@augur/db'
 import type { H3Event } from 'h3'
@@ -35,6 +37,7 @@ export interface ReadingDetail {
   question: string
   domain: string
   createdAt: string
+  askedGanzhi: GanzhiSnapshot | null
   match: BlindMatch
   claims: Array<{
     id: string
@@ -137,6 +140,7 @@ export interface SharedReading {
   question: string
   domain: string
   createdAt: string
+  askedGanzhi: GanzhiSnapshot | null
   match: BlindMatch
   claims: ReadingDetail['claims']
   counts: { a: number; b: number; draw: number }
@@ -182,11 +186,13 @@ export async function buildReadingDetail(event: H3Event, id: string): Promise<Re
   const key = voterKeyOf(event, user?.id)
   const mine = voteRows.find((vote) => vote.voterKey === key)
   const shareRow = db.select().from(readingShares).where(eq(readingShares.readingId, id)).get()
+  const askedGanzhi = await calculateGanzhiAt(match.request.askedAt)
   return {
     id: row.id,
     question: row.question,
     domain: row.domain,
     createdAt: row.createdAt.toISOString(),
+    askedGanzhi,
     match,
     claims: claimRows.map((claim) => ({
       id: claim.id,
@@ -206,7 +212,7 @@ export async function buildReadingDetail(event: H3Event, id: string): Promise<Re
 }
 
 /** 公开分享只读视图：不含出生信息、分享归属、个人投票与撤回的令牌 */
-export function getSharedReading(token: string): SharedReading | null {
+export async function getSharedReading(token: string): Promise<SharedReading | null> {
   const db = getDb()
   const share = db.select().from(readingShares).where(eq(readingShares.token, token)).get()
   if (!share) return null
@@ -222,10 +228,12 @@ export function getSharedReading(token: string): SharedReading | null {
   const voteRows = db.select().from(votes).where(eq(votes.readingId, row.id)).all()
   const counts = { a: 0, b: 0, draw: 0 }
   for (const vote of voteRows) counts[vote.choice] += 1
+  const askedGanzhi = await calculateGanzhiAt(match.request.askedAt)
   return {
     question: row.question,
     domain: row.domain,
     createdAt: row.createdAt.toISOString(),
+    askedGanzhi,
     match: sanitizeSharedMatch(match),
     claims: claimRows.map((claim) => ({
       id: claim.id,
