@@ -13,6 +13,13 @@ const stacks = [
   { label: '内容底座', value: '12 部公版古籍全文', note: '约 187 万字，支持繁简归一检索与章节引文回查' },
 ]
 
+const defaults = [
+  { tag: '历法', title: '四柱干支', text: '公历转农历、节气定月、日柱时柱；给经度时先做真太阳时校正。' },
+  { tag: '紫微', title: '十二宫盘', text: '十二宫、五行局、主辅星、四化与大限，全部按公历生辰排定。' },
+  { tag: '梅花', title: '本互变三卦', text: '按起卦时刻定本卦、互卦、变卦、动爻与体用生克，不靠随机。' },
+  { tag: '典籍', title: '引文回查', text: '12 部公版古籍全文与 163 条本地断语，每句引文逐字回到原书。' },
+]
+
 const flow = [
   { step: '01', title: '写清问题', text: '时间范围、现实约束与可选生辰。太笼统或要求替代医疗、法律、投资决策的问题会被拦截或提醒。' },
   { step: '02', title: '确定盘面', text: '有生辰排八字或紫微，无生辰则按时刻起梅花。盘面由本地内核计算，不让模型编造。' },
@@ -55,6 +62,29 @@ const flow = [
             <li>不在系统提示中制造虚假的“大师权威”或内部秘密。</li>
           </ul>
         </div>
+      </div>
+    </section>
+
+    <section class="section-tight" style="padding-top: 0">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">默认引擎 · 离线可用</p>
+          <h2 class="section-title">不接智能体，也能完整问一次</h2>
+          <p class="section-desc">
+            历法、天干地支、五行、排盘与断语都由本机确定性算法给出，同样的时间与生辰永远得到同一份盘。大模型只是可选的第三位整理者；不配置、超时或报错时自动回到本地规则，报告照常完整。
+          </p>
+        </div>
+      </div>
+      <div class="steps-grid">
+        <article v-for="item in defaults" :key="item.tag" class="step-card">
+          <span class="step-num">{{ item.tag }}</span>
+          <h3>{{ item.title }}</h3>
+          <p>{{ item.text }}</p>
+        </article>
+      </div>
+      <div style="display: flex; gap: 10px; flex-wrap: wrap; margin-top: 20px">
+        <NuxtLink to="/chart" class="btn btn-outline btn-sm">去排盘工作台核对四柱 →</NuxtLink>
+        <NuxtLink to="/knowledge" class="btn btn-outline btn-sm">查术语与古籍依据 →</NuxtLink>
       </div>
     </section>
 

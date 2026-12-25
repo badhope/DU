@@ -48,6 +48,11 @@ interface DetailView {
   question: string
   domain: string
   createdAt: string
+  askedGanzhi?: {
+    pillars: { year: string; month: string; day: string; hour: string }
+    dayGan: string
+    dayWuxing: string
+  } | null
   match: {
     id: string
     request: {
@@ -325,15 +330,16 @@ function formatAgentNote(note: string) {
         <div class="reading-meta-row">
           <span class="tag tag-red">{{ domainLabel(detail.domain) }}</span>
           <span class="tag tag-jade">两师会诊</span>
-          <span class="tag">本地规则模式</span>
+          <span class="tag">默认引擎 · 本地计算</span>
           <span v-if="detail.owner" class="tag tag-gold">已保存在我的账号</span>
         </div>
         <h1 class="reading-question">{{ detail.question }}</h1>
         <div class="reading-submeta">
           <span>生成于 {{ formatDateTime(detail.createdAt) }}</span>
+          <span v-if="detail.askedGanzhi">干支 {{ detail.askedGanzhi.pillars.year }}年 {{ detail.askedGanzhi.pillars.month }}月 {{ detail.askedGanzhi.pillars.day }}日 · {{ detail.askedGanzhi.dayGan }}{{ detail.askedGanzhi.dayWuxing }}日主</span>
           <span>报告编号 {{ detail.id }}</span>
           <span v-if="detail.match.request.birth">已按生辰排盘 · 真太阳时校正</span>
-          <span v-else>未提供生辰，仅按提问时刻起梅花卦</span>
+          <span v-else>无生辰 · 按问时起梅花卦</span>
         </div>
         <div class="reading-actions no-print" style="margin-top: 18px">
           <button v-if="detail.canShare" type="button" class="btn btn-outline btn-sm" :disabled="sharing" @click="copyShareLink">

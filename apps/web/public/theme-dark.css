@@ -1147,6 +1147,24 @@ input[type='time'] {
   color: #e6c68d;
 }
 
+.today-ganzhi {
+  color: #f4ead8;
+}
+
+.today-ganzhi-label {
+  border-color: rgba(236, 194, 122, 0.42);
+  background: rgba(236, 194, 122, 0.08);
+  color: #f0cf97;
+}
+
+.today-ganzhi strong {
+  color: #fff5df;
+}
+
+.today-ganzhi em {
+  color: rgba(236, 222, 196, 0.72);
+}
+
 .today-gua {
   color: #fff5df;
   text-shadow: 0 0 26px rgba(236, 194, 122, 0.35);

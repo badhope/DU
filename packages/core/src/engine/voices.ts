@@ -350,9 +350,44 @@ const CITATIONS: Record<string, VoiceCitation> = {
   },
 }
 
+/**
+ * 第二总纲：检索与断语引文不足三条时补位，让默认模式也尽量引到本门两部经典。
+ * 原文均可在站内语料逐字回查，不改变「先检索、后总纲」的优先级。
+ */
+const SECONDARY_CITATIONS: Record<string, VoiceCitation> = {
+  ziping: {
+    book: '三命通会',
+    loc: '论五行',
+    quote: '五行不可太盛，八字須得中和',
+    gloss: '五行贵在中和，过盛则偏；看盘先看整体平衡。',
+  },
+  meihua: {
+    book: '梅花易数',
+    loc: '卷二 · 体用总诀',
+    quote: '體為主，用為事',
+    gloss: '体是主，用是事；先分清主客，再谈生克。',
+  },
+  ziwei: {
+    book: '紫微斗数全书',
+    loc: '太微赋',
+    quote: '生逢敗地，發也虛花。絕處逢生，生花不敗',
+    gloss: '宫位有起落，落处亦有转机，不作一锤定音。',
+  },
+}
+
 /** 取本门依据；未知门派返回 null，由调用方决定是否退回通用引文 */
 export function citationFor(kernel: string): VoiceCitation | null {
   return CITATIONS[kernel] ?? null
+}
+
+/** 取本门全部总纲（主总纲 + 第二总纲），用于本地规则模式的引文补位 */
+export function citationAnchorsFor(kernel: string): VoiceCitation[] {
+  const list: VoiceCitation[] = []
+  const primary = CITATIONS[kernel]
+  if (primary) list.push(primary)
+  const secondary = SECONDARY_CITATIONS[kernel]
+  if (secondary) list.push(secondary)
+  return list
 }
 
 /* ══════════════════════════════════════════
