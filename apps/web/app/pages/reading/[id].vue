@@ -73,33 +73,23 @@ const { data: res, error, refresh } = await useFetch<{ ok: boolean; data: Detail
 })
 const detail = computed(() => res.value?.data ?? null)
 
-// 两师答案长短不一：较短的那张卡片在桌面端滚动时吸附在顶部，便于左右对照
-const answersGrid = ref<HTMLElement | null>(null)
-const shortAnswerIndex = ref(-1)
-let answerObserver: ResizeObserver | null = null
-function measureAnswerCards() {
-  const cards = answersGrid.value?.querySelectorAll<HTMLElement>('.answer-card')
-  if (!cards || cards.length !== 2) {
-    shortAnswerIndex.value = -1
-    return
+// 两师改为页签切换：一次只展开一位先生，字号和行距才能真正放大
+const activeMasterIndex = ref(0)
+const activeAnswer = computed(() => detail.value?.match.answers[activeMasterIndex.value] ?? null)
+const activeSections = computed(() => {
+  const answer = activeAnswer.value
+  const pick = (key: string) => answer?.sections.find((section) => section.key === key) ?? null
+  return {
+    duan: pick('duan'),
+    pan: pick('pan'),
+    ju: pick('ju'),
+    yan: pick('yan'),
+    xing: pick('xing'),
   }
-  shortAnswerIndex.value = cards[0]!.offsetHeight <= cards[1]!.offsetHeight ? 0 : 1
-}
-function observeAnswerCards() {
-  answerObserver?.disconnect()
-  const cards = answersGrid.value?.querySelectorAll<HTMLElement>('.answer-card')
-  cards?.forEach((card) => answerObserver?.observe(card))
-  measureAnswerCards()
-}
-onMounted(() => {
-  answerObserver = new ResizeObserver(() => measureAnswerCards())
-  nextTick(observeAnswerCards)
 })
-onBeforeUnmount(() => {
-  answerObserver?.disconnect()
-  answerObserver = null
+watch(() => detail.value?.id, () => {
+  activeMasterIndex.value = 0
 })
-watch(() => detail.value?.id, () => nextTick(observeAnswerCards))
 
 useHead({
   title: computed(() => (detail.value ? `${detail.value.question.slice(0, 24)} · 问事报告` : '问事报告')),
@@ -389,34 +379,89 @@ function formatAgentNote(note: string) {
             <p class="report-sub">两位不同门派的大师各自解读，保留分歧，不强行合成唯一答案。</p>
           </div>
         </div>
-        <div ref="answersGrid" class="answers-grid">
-          <article
+
+        <div v-if="detail.match.answers.length" class="answer-tabs" role="tablist" aria-label="两师会诊">
+          <button
             v-for="(answer, index) in detail.match.answers"
             :key="answer.id"
-            class="answer-card"
-            :class="{ 'sticky-answer': shortAnswerIndex === index }"
+            type="button"
+            role="tab"
+            class="answer-tab"
+            :class="{ active: activeMasterIndex === index }"
+            :aria-selected="activeMasterIndex === index"
+            @click="activeMasterIndex = index"
           >
-            <div class="answer-card-head">
-              <span class="master-glyph" :class="masterMeta(answer.masterId).classKey">{{ masterMeta(answer.masterId).glyph }}</span>
-              <div>
-                <h4>{{ masterMeta(answer.masterId).name }} <span class="tag" style="margin-left: 6px">{{ index === 0 ? '甲' : '乙' }}</span></h4>
-                <p>{{ masterMeta(answer.masterId).school }} · {{ masterMeta(answer.masterId).title }}</p>
-              </div>
+            <span class="master-glyph" :class="masterMeta(answer.masterId).classKey">{{ masterMeta(answer.masterId).glyph }}</span>
+            <span class="answer-tab-copy">
+              <strong>{{ masterMeta(answer.masterId).name }} <small>{{ index === 0 ? '甲' : '乙' }}</small></strong>
+              <em>{{ masterMeta(answer.masterId).school }} · {{ masterMeta(answer.masterId).title }}</em>
+            </span>
+            <span class="answer-tab-dot" aria-hidden="true"></span>
+          </button>
+        </div>
+
+        <article v-if="activeAnswer" :key="activeAnswer.id" class="answer-card answer-card-wide" role="tabpanel">
+          <div class="answer-card-head">
+            <span class="master-glyph" :class="masterMeta(activeAnswer.masterId).classKey">{{ masterMeta(activeAnswer.masterId).glyph }}</span>
+            <div>
+              <h4>{{ masterMeta(activeAnswer.masterId).name }}</h4>
+              <p>{{ masterMeta(activeAnswer.masterId).school }} · {{ masterMeta(activeAnswer.masterId).title }}</p>
             </div>
-            <div class="answer-card-body">
-              <div v-if="answer.fallbackReason" class="notice-box info" style="margin-bottom: 16px; padding: 10px 12px; font-size: 12px">
-                {{ answer.fallbackReason }}
-              </div>
-              <div v-for="section in answer.sections" :key="section.key" class="answer-section">
-                <h5>{{ section.title }}</h5>
-                <template v-for="(line, li) in section.lines" :key="li">
-                  <div v-if="sectionLineClass(line)" class="quote-line">{{ cleanLine(line) }}</div>
-                  <p v-else>{{ cleanLine(line) }}</p>
+            <span class="answer-head-hint">本门独立解读</span>
+          </div>
+
+          <div class="answer-card-body">
+            <div v-if="activeAnswer.fallbackReason" class="notice-box info" style="margin-bottom: 18px; padding: 12px 14px; font-size: 14px">
+              {{ activeAnswer.fallbackReason }}
+            </div>
+
+            <div class="answer-columns">
+              <div class="answer-main">
+                <span class="answer-kicker">断语</span>
+                <template v-if="activeSections.duan">
+                  <template v-for="(line, li) in activeSections.duan.lines" :key="li">
+                    <div v-if="sectionLineClass(line)" class="quote-line">{{ cleanLine(line) }}</div>
+                    <p v-else class="answer-line" :class="{ 'is-lead': li === 0 }">{{ cleanLine(line) }}</p>
+                  </template>
                 </template>
               </div>
+
+              <aside class="answer-aside">
+                <div v-if="activeSections.xing" class="answer-callout is-jade">
+                  <span class="answer-kicker">行动建议</span>
+                  <p v-for="(line, li) in activeSections.xing.lines" :key="li">{{ cleanLine(line) }}</p>
+                </div>
+                <div v-if="activeSections.yan" class="answer-callout">
+                  <span class="answer-kicker">可验断言</span>
+                  <p v-for="(line, li) in activeSections.yan.lines" :key="li">{{ cleanLine(line) }}</p>
+                </div>
+              </aside>
             </div>
-          </article>
-        </div>
+
+            <div v-if="activeSections.pan || activeSections.ju" class="answer-details">
+              <details v-if="activeSections.pan" class="answer-detail">
+                <summary>
+                  <span>盘面事实</span>
+                  <strong>{{ activeSections.pan.lines.length }} 项</strong>
+                  <em>展开核对</em>
+                </summary>
+                <div class="answer-detail-body answer-fact-lines">
+                  <p v-for="(line, li) in activeSections.pan.lines" :key="li">{{ cleanLine(line) }}</p>
+                </div>
+              </details>
+              <details v-if="activeSections.ju" class="answer-detail">
+                <summary>
+                  <span>所据古籍</span>
+                  <strong>{{ activeSections.ju.lines.length }} 则</strong>
+                  <em>展开查看</em>
+                </summary>
+                <div class="answer-detail-body">
+                  <div v-for="(line, li) in activeSections.ju.lines" :key="li" class="quote-line">{{ cleanLine(line) }}</div>
+                </div>
+              </details>
+            </div>
+          </div>
+        </article>
       </section>
 
       <!-- 引文 -->
