@@ -249,7 +249,7 @@ const advisorStep = createStep({
         `领域：${inputData.request.domain}`,
         `可核对的古籍片段：\n${passagesForPrompt(passages)}`,
         brief,
-        '请按系统要求，只输出 3 到 5 条简短的会诊补充，不要复述整份报告。',
+        '请按系统要求，只输出 3 条简短的会诊补充，每条单独一行、不超过 45 字；不要编号，不要复述整份报告。',
       ].join('\n\n')
 
       const maxSteps = resolveAgentMaxSteps()

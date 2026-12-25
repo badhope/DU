@@ -247,6 +247,30 @@ const agentResult = ref<{
   }
 } | null>(null)
 
+function agentNotePoints(note: string): string[] {
+  return formatAgentNote(note)
+    .split(/\n+/)
+    .map((line) =>
+      line
+        .replace(/^\s*(?:\d+[.、)]|[一二三四五六七八九十]+[、.])\s*/, '')
+        .replace(/^\s*[·•]\s*/, '')
+        .trim(),
+    )
+    .filter(Boolean)
+    .slice(0, 6)
+}
+
+const agentPoints = computed(() => agentNotePoints(agentResult.value?.agentNote ?? ''))
+const agentModelLabel = computed(() => {
+  const model = agentResult.value?.model ?? ''
+  const parts = model.split('/')
+  return parts[parts.length - 1] || model
+})
+const agentSeconds = computed(() => {
+  const duration = agentResult.value?.harness?.durationMs ?? 0
+  return (duration / 1000).toFixed(1)
+})
+
 function harnessSummary(harness: NonNullable<NonNullable<typeof agentResult.value>['harness']>): string {
   if (!harness.attempts.length && !harness.configuredModels?.length) return '本地规则直接生成（未配置会诊模型）'
   const parts = [`整理用时 ${(harness.durationMs / 1000).toFixed(1)}s`, `尝试 ${harness.attempts.length} 次`]
@@ -504,35 +528,57 @@ function formatAgentNote(note: string) {
       <!-- AI 会诊补充 -->
       <section class="report-section no-print">
         <div class="agent-box">
-          <div style="display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap">
+          <div class="agent-head">
             <div>
-              <h2 class="report-title" style="font-size: 20px">AI 会诊补充（可选）</h2>
-              <p class="report-sub" style="margin-top: 4px">
-                调用独立的 Mastra Agent 模块，对同一份盘面做多角色补充解读。未配置模型密钥时保持本地规则模式，不影响本报告。
-              </p>
+              <span class="agent-kicker">可选 · 第三位整理者</span>
+              <h2 class="agent-title">AI 会诊补充</h2>
+              <p class="agent-sub">两师说完，由模型再做一次克制的交叉整理。</p>
             </div>
-            <button type="button" class="btn btn-jade btn-sm" :disabled="agentLoading" @click="runAgent">
-              {{ agentLoading ? '正在召集 AI 会诊…' : '请求 AI 会诊补充' }}
+            <button type="button" class="btn btn-jade agent-cta" :disabled="agentLoading" @click="runAgent">
+              {{ agentLoading ? '正在整理…' : '请求 AI 会诊补充' }}
             </button>
           </div>
-          <p v-if="agentError" class="status-message error" style="margin-top: 12px">{{ agentError }}</p>
-          <div v-if="agentResult" class="agent-output">
-            <p style="font-size: 11.5px; color: var(--muted); margin-bottom: 8px">
-              引擎：{{ agentResult.mode === 'mastra' ? 'Mastra 模型会诊' : '本地规则（未生成模型补充）' }}
-              <template v-if="agentResult.model"> · {{ agentResult.model }}</template>
-            </p>
-            <p v-if="agentResult.harness" class="agent-harness-line">{{ harnessSummary(agentResult.harness) }}</p>
-            <div v-if="agentResult.agentNote" class="agent-note" style="white-space: pre-wrap; color: var(--ink); line-height: 1.85">{{ formatAgentNote(agentResult.agentNote) }}</div>
-            <p v-else-if="agentResult.mode !== 'mastra'" style="color: var(--muted)">
-              本次没有生成模型补充，已保留上面的本地规则会诊结果。
-            </p>
-            <div v-if="agentResult.passages?.length" style="margin-top: 14px; display: grid; gap: 8px">
-              <strong style="font-size: 13px">本次核对到的古籍片段</strong>
-              <blockquote v-for="(passage, i) in agentResult.passages" :key="i" style="margin: 0; padding: 10px 12px; border-left: 2px solid var(--gold); background: var(--card); border-radius: 0 8px 8px 0">
-                <p style="color: var(--ink-soft); line-height: 1.75">{{ passage.text }}</p>
-                <cite style="display: block; margin-top: 4px; font-size: 11.5px; color: var(--muted)">——《{{ passage.book }}》{{ passage.loc }}</cite>
-              </blockquote>
+          <p v-if="agentError" class="status-message error" style="margin-top: 14px">{{ agentError }}</p>
+
+          <div v-if="agentResult" class="agent-result">
+            <div class="agent-result-head">
+              <div class="agent-result-label">
+                <span class="agent-seal" aria-hidden="true">议</span>
+                <div>
+                  <strong>会诊提要</strong>
+                  <span>{{ agentResult.mode === 'mastra' ? (agentModelLabel || 'Mastra 模型') : '本地规则' }}</span>
+                </div>
+              </div>
+              <div v-if="agentResult.harness" class="agent-pills">
+                <span v-if="agentResult.mode === 'mastra'" class="agent-pill">整理 {{ agentSeconds }}s</span>
+                <span v-if="agentResult.harness.attempts.length > 1" class="agent-pill">尝试 {{ agentResult.harness.attempts.length }} 次</span>
+                <span v-if="agentResult.harness.fallbackUsed" class="agent-pill is-warm">已回退备用</span>
+                <span v-if="agentResult.harness.degraded" class="agent-pill is-warm">已降级本地规则</span>
+                <span v-if="agentResult.harness.tokens" class="agent-pill">Token {{ agentResult.harness.tokens }}</span>
+              </div>
             </div>
+
+            <div v-if="agentPoints.length" class="agent-points">
+              <div v-for="(point, i) in agentPoints" :key="i" class="agent-point" :class="{ 'is-lead': i === 0 }">
+                <span class="agent-point-no">{{ i + 1 }}</span>
+                <p>{{ point }}</p>
+              </div>
+            </div>
+            <p v-else class="agent-empty">本次没有生成模型补充，已保留上面的两师会诊结果。</p>
+
+            <details v-if="agentResult.passages?.length" class="agent-sources">
+              <summary>
+                <span>可核对古籍</span>
+                <strong>{{ agentResult.passages.length }} 则</strong>
+                <em>展开查看</em>
+              </summary>
+              <div class="agent-source-list">
+                <blockquote v-for="(passage, i) in agentResult.passages" :key="i">
+                  <p>{{ passage.text }}</p>
+                  <cite>——《{{ passage.book }}》{{ passage.loc }}</cite>
+                </blockquote>
+              </div>
+            </details>
           </div>
         </div>
       </section>
