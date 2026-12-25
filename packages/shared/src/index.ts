@@ -117,3 +117,5 @@ export interface ApiOk<T> {
   ok: true
   data: T
 }
+/* 知识库词条与分类：前端可直接用于筛选，服务端用于 sitemap 与测试 */
+export * from './knowledge'

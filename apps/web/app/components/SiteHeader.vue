@@ -11,6 +11,7 @@ const nav = [
   { to: '/oracle', label: '摇签' },
   { to: '/chart', label: '排盘' },
   { to: '/library', label: '典籍' },
+  { to: '/knowledge', label: '知识库' },
   { to: '/masters', label: '三师' },
   { to: '/articles', label: '文章' },
   { to: '/ledger', label: '应验簿' },

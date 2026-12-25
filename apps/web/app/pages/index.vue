@@ -612,7 +612,10 @@ const bookSeals = ['三', '滴', '紫', '梅']
                 </div>
               </NuxtLink>
             </div>
-            <p class="library-foot"><AugurIcon name="search" /> 全部公版原文，支持繁简归一与去标点检索。</p>
+            <p class="library-foot">
+              <AugurIcon name="search" /> 全部公版原文，支持繁简归一与去标点检索。
+              <NuxtLink to="/knowledge" class="home-kb-link">先读知识库 →</NuxtLink>
+            </p>
           </div>
 
           <div class="home-articles-card">

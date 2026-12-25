@@ -105,7 +105,7 @@ useHead({
           </div>
           <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">
             <span v-if="queryKeyword" class="tag tag-gold">当前高亮：{{ queryKeyword }}</span>
-            <NuxtLink :to="`/library?q=${encodeURIComponent(data.book.title)}`" class="btn btn-ghost btn-sm">检索全书</NuxtLink>
+            <NuxtLink :to="`/library?book=${encodeURIComponent(data.book.id)}`" class="btn btn-ghost btn-sm">检索本书</NuxtLink>
           </div>
         </div>
 

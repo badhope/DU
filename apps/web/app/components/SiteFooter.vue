@@ -18,6 +18,7 @@
           <NuxtLink to="/oracle">摇签小玩</NuxtLink>
           <NuxtLink to="/chart">排盘工作台</NuxtLink>
           <NuxtLink to="/library">典籍阅览室</NuxtLink>
+          <NuxtLink to="/knowledge">知识库</NuxtLink>
           <NuxtLink to="/ledger">应验簿</NuxtLink>
         </div>
         <div class="footer-col">

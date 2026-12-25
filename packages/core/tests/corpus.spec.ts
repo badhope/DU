@@ -7,7 +7,8 @@
  */
 import { readFileSync } from 'node:fs'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { getManifest, resolveBooks, searchCorpus, simplifyAsync } from '@/data/corpus'
+import { getChapter, getManifest, resolveBooks, searchCorpus, searchCorpusBalanced, simplifyAsync } from '@/data/corpus'
+import { KNOWLEDGE_ENTRIES } from '../../shared/src/knowledge'
 
 /**
  * 读 public/corpus 而不是 dist：public 是部署产物本身（要提交进仓库），
@@ -96,6 +97,52 @@ describe('典籍阅览室数据层', () => {
     const one = await searchCorpus('體用', ['meihua-yishu'], 5)
     expect(all.length).toBeGreaterThan(0)
     expect(one.every((h) => h.book === '梅花易数')).toBe(true)
+  })
+
+  it('均衡检索跨书分布，不会被单一长书占满', async () => {
+    const hits = await searchCorpusBalanced('体用', undefined, 24)
+    expect(hits.length).toBeGreaterThan(0)
+    const books = new Set(hits.map((h) => h.book))
+    expect(books.size, '多个书目都命中时应分布展示，而不是被第一部书占满').toBeGreaterThan(1)
+    const byChapter = new Map<string, number>()
+    for (const h of hits) {
+      const key = `${h.book}/${h.chapterId}`
+      byChapter.set(key, (byChapter.get(key) ?? 0) + 1)
+    }
+    expect(Math.max(...byChapter.values()), '同一章最多取两条，避免整页都是同一段').toBeLessThanOrEqual(2)
+  })
+
+  it('均衡检索限定时只搜指定书目，并保留 limit 上限', async () => {
+    const one = await searchCorpusBalanced('体用', ['meihua-yishu'], 3)
+    expect(one).toHaveLength(3)
+    expect(one.every((h) => h.book === '梅花易数')).toBe(true)
+    const all = await searchCorpusBalanced('体用', undefined, 12)
+    expect(all).toHaveLength(12)
+  })
+
+  it('知识库词条的每一条古籍原文都能在标注的章节里逐字核到', async () => {
+    const manifest = await getManifest()
+    const bad: string[] = []
+    for (const entry of KNOWLEDGE_ENTRIES) {
+      if (!entry.quotes.length) bad.push(`${entry.slug}: 缺少原文出处`)
+      for (const q of entry.quotes) {
+        const book = manifest.books.find((b) => b.id === q.bookId)
+        if (!book) {
+          bad.push(`${entry.slug}: 站内无书 ${q.bookId}`)
+          continue
+        }
+        const chapter = await getChapter(book, q.chapterId)
+        if (!chapter) {
+          bad.push(`${entry.slug}: 站内无章节 ${q.bookId}/${q.chapterId}`)
+          continue
+        }
+        const plain = (await simplifyAsync(chapter.chapter.text)).replace(/[^\u4e00-\u9fff]/g, '')
+        const quote = q.text.replace(/[^\u4e00-\u9fff]/g, '')
+        if (!quote || !plain.includes(quote)) bad.push(`${entry.slug}: 「${q.text.slice(0, 16)}…」不在 ${q.bookId}/${q.chapterId}`)
+        if (!q.text.includes(q.highlight)) bad.push(`${entry.slug}: highlight 不是原文的子串`)
+      }
+    }
+    expect(bad).toEqual([])
   })
 
   it('转简体只在需要时发生，且不改数据本身', async () => {

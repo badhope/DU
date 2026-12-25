@@ -10,7 +10,7 @@ app.get('/health', (c) => {
   return c.json({
     ok: true,
     service: 'augur-agent',
-    version: '0.0.8',
+    version: '0.0.9',
     mode: ready ? 'mastra' : 'local',
     model: ready ? agentModelId : null,
     baseUrlConfigured: Boolean(resolveAgentBaseUrl()),
