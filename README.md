@@ -3,13 +3,13 @@
 > 先算事实，再谈选择。
 
 [![CI](https://github.com/badhope/augur/actions/workflows/ci.yml/badge.svg)](https://github.com/badhope/augur/actions/workflows/ci.yml)
-[![Version](https://img.shields.io/badge/version-0.0.11-c0392b)](https://github.com/badhope/augur/releases/tag/v0.0.11)
+[![Version](https://img.shields.io/badge/version-0.0.12-c0392b)](https://github.com/badhope/augur/releases/tag/v0.0.12)
 [![License](https://img.shields.io/badge/license-MIT-2c6e49)](LICENSE)
 [![Nuxt](https://img.shields.io/badge/Nuxt-4.x-00DC82)](https://nuxt.com)
 [![Mastra](https://img.shields.io/badge/Agent-Mastra-111827)](https://mastra.ai)
 [![StarBridge 星桥 · 本站帮点](https://starbridge.badhope.top/badge/5.svg)](https://starbridge.badhope.top/p/badhope/augur)
 
-**当前版本：** `0.0.11` · **运行环境：** Node.js ≥ 22.5 · **当前状态：** 已上线（https://augur.badhope.top）
+**当前版本：** `0.0.12` · **运行环境：** Node.js ≥ 22.5 · **当前状态：** 已上线（https://augur.badhope.top）
 
 Augur 是一个**独立 Web 平台**。名字取自古罗马的“观兆者、占卜师”，对应平台观象问事、先算事实的定位；它不是社交软件里的机器人插件，也不只是一个 AI 聊天壳。平台以传统文化研究为底座：
 
@@ -21,7 +21,7 @@ Augur 是一个**独立 Web 平台**。名字取自古罗马的“观兆者、�
 - AI 会诊（Mastra）只是**可替换模块**（`apps/agent`），未配置模型密钥时全站使用本地规则照常运行；
 - **Agent harness**：主模型超时/异常/空返回时按配置顺序回退备用模型，单轮限制工具调用步数；每次会诊记录 traceId、尝试链、工具调用与 Token，后台与报告页可观测，全部失败时无感降级本地规则。
 
-当前版本：`0.0.11`。仓库只保留 Augur 平台代码，旧版实现、旧静态站和旧发布均已移除。正式入口为 **https://augur.badhope.top**：应用与 SQLite 运行在腾讯云轻量应用服务器，香港节点做 TLS 终结与反代；裸 IP `http://119.29.75.145` 保留为应急入口。
+当前版本：`0.0.12`。仓库只保留 Augur 平台代码，旧版实现、旧静态站和旧发布均已移除。正式入口为 **https://augur.badhope.top**：应用与 SQLite 运行在腾讯云轻量应用服务器，香港节点做 TLS 终结与反代；裸 IP `http://119.29.75.145` 保留为应急入口。
 
 ---
 
@@ -32,7 +32,7 @@ Augur 是一个**独立 Web 平台**。名字取自古罗马的“观兆者、�
 | `/` | 首页：今日一卦、摇签入口、三师、核心流程、精选文章与典籍入口 |
 | `/divine` | 问事：填写问题、领域与可选生辰，支持从已保存的加密出生档案一键带入；进入两师盲测会诊 |
 | `/oracle` | 摇签小玩：16 支原创签文 + 梅花报数起卦，按问题主题与问法匹配签池并生成玄学口吻的「签落你事」回响、气机落点与可行一步；娱乐向、不登录、不存记录 |
-| `/reading/:id` | 报告：盘面事实、两师回答、引文、应验断言、投票、AI 补充，附吸顶目录快速跳转；本人可生成/撤销只读分享链接（脱敏出生日期与时刻） |
+| `/reading/:id` | 报告：盘面速览、两师页签（断语/行动建议/可验断言 + 折叠盘面事实与古籍）、双栏引文、大字号应验断言、投票、AI 会诊补充，附吸顶目录快速跳转；本人可生成/撤销只读分享链接（脱敏出生日期与时刻） |
 | `/s/:token` | 报告只读分享页：凭不可猜测令牌查看盘面、会诊与引文，不开放投票与修改 |
 | `/chart` | 排盘工作台：八字 / 紫微 / 梅花，支持保存盘面与载入 |
 | `/library`、`/library/:book`、`/library/:book/:chapter` | 典籍阅览室：十二部古籍检索、书目筛选、热门检索词与分章阅读；检索按书目均衡展示，结果附带知识库相关词条 |
