@@ -1,5 +1,5 @@
 import { getChapter, getManifest } from '@augur/core'
-import { cleanChapterTitle, orderChapters } from '../../utils/chapter-nav'
+import { cleanChapterTitle } from '../../utils/chapter-nav'
 import { installCorpusReader } from '../../utils/corpus'
 import { apiFail, apiOk } from '../../utils/response'
 
@@ -17,7 +17,8 @@ export default defineEventHandler(async (event) => {
   const result = await getChapter(book, chapterId)
   if (!result) apiFail(404, 'CHAPTER_NOT_FOUND', '没有找到这一章')
 
-  const flat = orderChapters(book.files.flatMap((file) => file.chapters))
+  // 语料在入库时已按真实卷次/篇次与附录顺序整理，manifest 顺序即阅读顺序
+  const flat = book.files.flatMap((file) => file.chapters)
   const index = flat.findIndex((item) => item.id === chapterId)
   const orderedIndex = Math.max(index, 0)
   const prev = index > 0 ? { id: flat[index - 1]!.id, title: cleanChapterTitle(flat[index - 1]!.title, index - 1) } : null

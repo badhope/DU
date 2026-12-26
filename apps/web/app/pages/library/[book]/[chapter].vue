@@ -36,7 +36,12 @@ const filteredChapters = computed(() => {
   const list = data.value?.chapters ?? []
   const query = chapterQuery.value.trim().toLowerCase()
   if (!query) return list
-  return list.filter((chapter) => chapter.title.toLowerCase().includes(query) || chapter.id.toLowerCase().includes(query))
+  // 兼容「第二十卷」与正文标题「卷二十」两种写法；同时支持搜「附录」「辑要」等分组词
+  const variants = [query, query.replace(/第(.+?)卷/g, '卷$1')]
+  return list.filter((chapter) => {
+    const title = chapter.title.toLowerCase()
+    return variants.some((q) => title.includes(q)) || chapter.id.toLowerCase().includes(query)
+  })
 })
 
 watch(
@@ -157,7 +162,7 @@ useHead({
           v-model="chapterQuery"
           class="input chapter-filter-input"
           type="search"
-          placeholder="筛选章节，例如 第二卷 / 序"
+          placeholder="筛选章节，例如 第二卷 / 附录 / 序"
           aria-label="筛选章节"
         />
         <NuxtLink
@@ -188,7 +193,7 @@ useHead({
               v-model="chapterQuery"
               class="input chapter-filter-input"
               type="search"
-              placeholder="筛选章节，例如 第二卷 / 序"
+              placeholder="筛选章节，例如 第二卷 / 附录 / 序"
               aria-label="筛选章节"
             />
             <div class="chapter-toc-list">

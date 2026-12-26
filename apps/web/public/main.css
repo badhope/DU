@@ -7585,3 +7585,18 @@ select.library-book-select-input {
     font-size: 14px;
   }
 }
+
+/* 章节页面包屑在手机上单行截断，避免长章节名把导航挤成多行竖排 */
+@media (max-width: 720px) {
+  .chapter-main > .breadcrumb {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-bottom: 12px;
+  }
+
+  .chapter-main > .breadcrumb span:last-child {
+    color: var(--ink-soft);
+  }
+}

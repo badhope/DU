@@ -1,5 +1,5 @@
 import { getManifest, searchCorpusBalanced, resolveBooks } from '@augur/core'
-import { cleanChapterTitle, orderChapters } from '../../utils/chapter-nav'
+import { cleanChapterTitle } from '../../utils/chapter-nav'
 import { installCorpusReader } from '../../utils/corpus'
 import { apiFail, apiOk } from '../../utils/response'
 
@@ -22,7 +22,7 @@ export default defineEventHandler(async (event) => {
   const bookByTitle = new Map(manifest.books.map((item) => [item.title, item]))
   const displayTitles = new Map<string, string>()
   for (const item of manifest.books) {
-    const ordered = orderChapters(item.files.flatMap((file) => file.chapters))
+    const ordered = item.files.flatMap((file) => file.chapters)
     ordered.forEach((chapter, index) => {
       displayTitles.set(`${item.id}:${chapter.id}`, cleanChapterTitle(chapter.title, index))
     })
