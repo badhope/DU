@@ -22,6 +22,7 @@ const searchBookLink = computed(() => ({
 const fontSize = ref<'sm' | 'md' | 'lg'>('md')
 const readerRef = ref<HTMLElement | null>(null)
 const currentMatch = ref(0)
+const chapterQuery = ref('')
 
 const { data: res, error, refresh } = await useFetch<{ ok: boolean; data: ChapterPayload }>('/api/library/chapter', {
   query: computed(() => ({ book: bookId.value, chapter: chapterId.value })),
@@ -30,6 +31,13 @@ const { data: res, error, refresh } = await useFetch<{ ok: boolean; data: Chapte
 
 const data = computed(() => res.value?.data ?? null)
 if ((error.value || !data.value) && useRequestEvent()) setResponseStatus(useRequestEvent()!, 404)
+
+const filteredChapters = computed(() => {
+  const list = data.value?.chapters ?? []
+  const query = chapterQuery.value.trim().toLowerCase()
+  if (!query) return list
+  return list.filter((chapter) => chapter.title.toLowerCase().includes(query) || chapter.id.toLowerCase().includes(query))
+})
 
 watch(
   () => [route.params.book, route.params.chapter],
@@ -75,6 +83,7 @@ watch(
   (nextId, prevId) => {
     if (!nextId || nextId === prevId) return
     currentMatch.value = 0
+    chapterQuery.value = ''
     if (queryKeyword.value) window.setTimeout(() => void scrollToMatch(0), 160)
   },
 )
@@ -144,8 +153,15 @@ useHead({
       <aside class="chapter-sidebar">
         <h4>{{ data.book.title }}</h4>
         <p class="book-sub">{{ data.book.author }} · {{ data.chapters.length }} 章</p>
+        <input
+          v-model="chapterQuery"
+          class="input chapter-filter-input"
+          type="search"
+          placeholder="筛选章节，例如 第二卷 / 序"
+          aria-label="筛选章节"
+        />
         <NuxtLink
-          v-for="chapter in data.chapters"
+          v-for="chapter in filteredChapters"
           :key="chapter.id"
           :to="`/library/${data.book.id}/${chapter.id}`"
           class="chapter-link"
@@ -154,6 +170,7 @@ useHead({
           <span>{{ chapter.title }}</span>
           <span>{{ formatNumber(chapter.chars) }}</span>
         </NuxtLink>
+        <p v-if="!filteredChapters.length" class="form-hint chapter-toc-empty">没有匹配的章节，换个关键词试试。</p>
       </aside>
 
       <main class="chapter-main">
@@ -161,6 +178,34 @@ useHead({
           <NuxtLink to="/">首页</NuxtLink><span>/</span><NuxtLink to="/library">典籍阅览室</NuxtLink><span>/</span>
           <NuxtLink :to="`/library/${data.book.id}`">{{ data.book.title }}</NuxtLink><span>/</span><span>{{ data.chapter.title }}</span>
         </p>
+
+        <details class="chapter-mobile-toc">
+          <summary>
+            <span>目录 · {{ data.book.title }}（{{ data.chapters.length }} 章）</span>
+          </summary>
+          <div class="chapter-mobile-toc-body">
+            <input
+              v-model="chapterQuery"
+              class="input chapter-filter-input"
+              type="search"
+              placeholder="筛选章节，例如 第二卷 / 序"
+              aria-label="筛选章节"
+            />
+            <div class="chapter-toc-list">
+              <NuxtLink
+                v-for="chapter in filteredChapters"
+                :key="chapter.id"
+                :to="`/library/${data.book.id}/${chapter.id}`"
+                class="chapter-link"
+                :class="{ active: chapter.id === data.chapter.id }"
+              >
+                <span>{{ chapter.title }}</span>
+                <span>{{ formatNumber(chapter.chars) }}</span>
+              </NuxtLink>
+              <p v-if="!filteredChapters.length" class="form-hint chapter-toc-empty">没有匹配的章节，换个关键词试试。</p>
+            </div>
+          </div>
+        </details>
 
         <div class="reader-toolbar">
           <div class="font-controls">

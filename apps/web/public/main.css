@@ -7506,3 +7506,82 @@ select.library-book-select-input {
     display: none !important;
   }
 }
+
+/* ---------- 章节目录筛选与手机端目录 ---------- */
+.chapter-filter-input {
+  width: 100%;
+  margin-bottom: 10px;
+  padding: 8px 10px;
+  font-size: 13px;
+}
+
+.chapter-toc-empty {
+  padding: 10px 6px;
+  margin: 0;
+}
+
+.chapter-mobile-toc {
+  display: none;
+}
+
+@media (max-width: 860px) {
+  .chapter-sidebar {
+    display: none;
+  }
+
+  .chapter-mobile-toc {
+    display: block;
+    margin-bottom: 14px;
+    border: 1px solid var(--line-soft);
+    border-radius: 14px;
+    background: var(--card);
+    overflow: hidden;
+  }
+
+  .chapter-mobile-toc summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    cursor: pointer;
+    list-style: none;
+    font-family: var(--font-serif);
+    font-size: 16px;
+    letter-spacing: 0.04em;
+    color: var(--ink);
+  }
+
+  .chapter-mobile-toc summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .chapter-mobile-toc summary::after {
+    content: '展开';
+    flex: 0 0 auto;
+    font-size: 12px;
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  .chapter-mobile-toc[open] summary::after {
+    content: '收起';
+  }
+
+  .chapter-mobile-toc-body {
+    padding: 10px 12px 12px;
+    border-top: 1px solid var(--line-soft);
+  }
+
+  .chapter-toc-list {
+    max-height: min(55vh, 430px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .chapter-mobile-toc .chapter-link {
+    padding: 10px 8px;
+    font-size: 14px;
+  }
+}
