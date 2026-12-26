@@ -67,6 +67,15 @@ export interface SessionUser {
   createdAt?: Date
 }
 
+/** 首次加载 better-auth 依赖较重，服务启动后在后台预热，避免首位访客承担冷启动耗时 */
+export async function warmAuth(): Promise<void> {
+  try {
+    await auth.api.getSession({ headers: new Headers() })
+  } catch {
+    /* 预热失败不影响正常请求，真实请求会再次初始化 */
+  }
+}
+
 export async function getSessionUser(event: H3Event): Promise<SessionUser | null> {
   try {
     const headers = fromNodeHeaders(event.node.req.headers)

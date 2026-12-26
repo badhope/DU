@@ -1,6 +1,6 @@
 # Augur 平台设计（已落地版本）
 
-> 状态：已上线版本 v0.2.2（2026-12-26），正式入口 https://augur.badhope.top
+> 状态：已上线版本 v0.2.3（2026-12-26），正式入口 https://augur.badhope.top
 
 Augur 是一个以传统文化研究为底座的 Web 平台：用确定性程序排盘得到不可篡改的盘面事实，再由两位不同门派的“大师”各自给出本地规则回答，标注分歧、古籍引证与可验证断言；需要时再调用独立的 Mastra AI 会诊模块补充一段克制的整理意见。
 
@@ -79,7 +79,7 @@ augur/
 ### 3.3 前端视觉与主题
 
 - 默认「玄穹观星台」暗夜主题：`apps/web/app/assets/css/` 下 `main.css` / `day.css` 提供结构与浅色底稿，`theme-dark.css` 提供全站暗夜底座，`xuanqiong.css` 叠加鎏金／朱砂／青玉 token、观星台首页主视觉与响应式收束；head 内联脚本默认启用玄夜样式表，页面首帧即暗夜。旧浅色样式保留为未暴露的底稿。
-- 3D 景深与动效：首页 `HeroCosmos.vue` 分层渲染主视觉、星轨与星尘，支持指针 3D 倾斜与视差；`CelestialBackdrop.vue` 提供全站星图与流星；`plugins/cosmic-effects.client.ts` 负责卡片 3D 倾斜与滚动显现（触屏与减少动态偏好下关闭）。五份样式经 Vite 合并压缩为一个入口 CSS，Nitro 预压缩 br/gzip；首页主视觉以 `<picture>` 输出响应式 AVIF/WebP；静态资源分级缓存，公共只读 API 配置短时 HTTP 缓存，私有 API 默认 `private, no-store`。
+- 3D 景深与动效：首页 `HeroCosmos.vue` 分层渲染主视觉、星轨与星尘，支持指针 3D 倾斜与视差；`CelestialBackdrop.vue` 提供全站星图与流星；`plugins/cosmic-effects.client.ts` 负责卡片 3D 倾斜与滚动显现（触屏与减少动态偏好下关闭）。五份样式经 Vite 合并压缩为一个入口 CSS，Nitro 预压缩 br/gzip；首页主视觉以 `<picture>` 输出响应式 AVIF/WebP；静态资源分级缓存，公共只读 API 配置短时 HTTP 缓存，私有 API 默认 `private, no-store`；公共内容页使用 Nitro SWR 缓存并内置 TTL 缓存与认证启动预热。
 - 样式统一由 `apps/web/public/day.css` 的 CSS 变量驱动；另有 `main.css` 与 `theme-dark.css`。
 - 图标使用 `AugurIcon.vue` 的 24 个线性 SVG；首页、报告、典籍、排盘均有对应 SVG / 图形组件。
 - 桌面端与 390px 移动端均做过真实浏览器截图验收，包含报告页、内页与明暗主题。

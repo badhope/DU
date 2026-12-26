@@ -1,8 +1,15 @@
 import { MASTERS, masterById, emptyStats, leaderboardRows, updateElo, type MasterStats, type MasterId } from '@augur/core'
 import { getDb, votes, claims, sql } from '@augur/db'
+import { ttlCache } from '../utils/cache'
+
+const getMasters = ttlCache(10_000)
 
 export default defineEventHandler((event) => {
   setResponseHeader(event, 'cache-control', 'public, max-age=15, stale-while-revalidate=120')
+  return getMasters(computeMasters)
+})
+
+function computeMasters() {
   const db = getDb()
   const stats = Object.fromEntries(MASTERS.map((master) => [master.id, emptyStats(master.id)])) as Record<MasterId, MasterStats>
 
@@ -64,4 +71,4 @@ export default defineEventHandler((event) => {
       leaderboard,
     },
   }
-})
+}

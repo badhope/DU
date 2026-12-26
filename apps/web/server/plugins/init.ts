@@ -30,4 +30,14 @@ export default defineNitroPlugin((nitroApp) => {
   nitroApp.hooks.hook('error', (error) => {
     console.error('[Augur] 未处理错误：', error instanceof Error ? error.message : error)
   })
+
+  // better-auth 的模块图较大，首请求加载会阻塞数秒；listen 后立刻在后台预热（不阻塞启动与健康检查）
+  const warmTimer = setTimeout(() => {
+    const startedAt = Date.now()
+    import('../utils/auth')
+      .then(({ warmAuth }) => warmAuth())
+      .then(() => console.info(`[Augur] 认证模块预热完成（${Date.now() - startedAt}ms）`))
+      .catch((error) => console.warn('[Augur] 认证模块预热失败：', error instanceof Error ? error.message : error))
+  }, 100)
+  warmTimer.unref?.()
 })
