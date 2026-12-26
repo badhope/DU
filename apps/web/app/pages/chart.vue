@@ -111,7 +111,8 @@ const form = reactive({
 })
 const meihuaQuestion = ref('')
 
-const loading = ref(false)
+const pending = reactive({ bazi: false, ziwei: false, meihua: false })
+const loading = computed(() => pending[tab.value] ?? false)
 const errorText = ref('')
 const bazi = ref<BaziChart | null>(null)
 const ziwei = ref<ZiweiChart | null>(null)
@@ -130,36 +131,36 @@ function birthPayload() {
 }
 
 async function runBazi() {
-  loading.value = true
-  errorText.value = ''
+  pending.bazi = true
+  if (tab.value === 'bazi') errorText.value = ''
   try {
     const res = await $fetch<{ ok: boolean; data: BaziChart }>('/api/charts/bazi', { method: 'POST', body: birthPayload() })
     bazi.value = res.data
   } catch (error) {
     bazi.value = null
-    errorText.value = errorMessage(error, '排盘失败，请检查出生日期与时间')
+    if (tab.value === 'bazi') errorText.value = errorMessage(error, '排盘失败，请检查出生日期与时间')
   } finally {
-    loading.value = false
+    pending.bazi = false
   }
 }
 
 async function runZiwei() {
-  loading.value = true
-  errorText.value = ''
+  pending.ziwei = true
+  if (tab.value === 'ziwei') errorText.value = ''
   try {
     const res = await $fetch<{ ok: boolean; data: ZiweiChart }>('/api/charts/ziwei', { method: 'POST', body: birthPayload() })
     ziwei.value = res.data
   } catch (error) {
     ziwei.value = null
-    errorText.value = errorMessage(error, '排盘失败，请检查出生日期与时间')
+    if (tab.value === 'ziwei') errorText.value = errorMessage(error, '排盘失败，请检查出生日期与时间')
   } finally {
-    loading.value = false
+    pending.ziwei = false
   }
 }
 
 async function runMeihua() {
-  loading.value = true
-  errorText.value = ''
+  pending.meihua = true
+  if (tab.value === 'meihua') errorText.value = ''
   try {
     const at = Date.now()
     const res = await $fetch<{ ok: boolean; data: MeihuaResult }>('/api/charts/meihua', {
@@ -170,9 +171,9 @@ async function runMeihua() {
     meihuaAt.value = at
   } catch (error) {
     meihua.value = null
-    errorText.value = errorMessage(error, '起卦失败，请稍后再试')
+    if (tab.value === 'meihua') errorText.value = errorMessage(error, '起卦失败，请稍后再试')
   } finally {
-    loading.value = false
+    pending.meihua = false
   }
 }
 

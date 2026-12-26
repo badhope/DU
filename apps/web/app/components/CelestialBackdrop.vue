@@ -80,6 +80,12 @@ interface Particle {
   color: string
 }
 
+interface StarLink {
+  a: Particle
+  b: Particle
+  alpha: number
+}
+
 interface Meteor {
   x: number
   y: number
@@ -113,6 +119,7 @@ onMounted(() => {
   let height = 0
   let dpr = 1
   let stars: Particle[] = []
+  let links: StarLink[] = []
   let meteors: Meteor[] = []
   let nextMeteorAt = performance.now() + 4200
 
@@ -149,6 +156,22 @@ onMounted(() => {
     }))
   }
 
+  function buildLinks() {
+    links = []
+    for (let i = 0; i < stars.length; i += 1) {
+      const a = stars[i]!
+      for (let j = i + 1; j < stars.length; j += 1) {
+        const b = stars[j]!
+        const dx = a.x - b.x
+        const dy = a.y - b.y
+        const distSq = dx * dx + dy * dy
+        if (distSq > 115 * 115) continue
+        const alpha = (1 - Math.sqrt(distSq) / 115) * 0.07
+        links.push({ a, b, alpha })
+      }
+    }
+  }
+
   function resize() {
     width = window.innerWidth
     height = window.innerHeight
@@ -159,6 +182,7 @@ onMounted(() => {
     cv.style.height = `${height}px`
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
     makeStars()
+    buildLinks()
     if (reduceMotion) draw(performance.now())
   }
 
@@ -181,24 +205,14 @@ onMounted(() => {
   function draw(now: number) {
     ctx.clearRect(0, 0, width, height)
 
-    if (darkMode && !reduceMotion) {
+    if (darkMode && !reduceMotion && links.length) {
       ctx.lineWidth = 0.6
-      for (let i = 0; i < stars.length; i += 1) {
-        const a = stars[i]!
-        for (let j = i + 1; j < stars.length; j += 1) {
-          const b = stars[j]!
-          const dx = a.x - b.x
-          const dy = a.y - b.y
-          const distSq = dx * dx + dy * dy
-          if (distSq > 115 * 115) continue
-          const dist = Math.sqrt(distSq)
-          const alpha = (1 - dist / 115) * 0.07
-          ctx.strokeStyle = `rgba(216, 179, 107, ${alpha.toFixed(3)})`
-          ctx.beginPath()
-          ctx.moveTo(a.x, a.y)
-          ctx.lineTo(b.x, b.y)
-          ctx.stroke()
-        }
+      for (const link of links) {
+        ctx.strokeStyle = `rgba(216, 179, 107, ${link.alpha.toFixed(3)})`
+        ctx.beginPath()
+        ctx.moveTo(link.a.x, link.a.y)
+        ctx.lineTo(link.b.x, link.b.y)
+        ctx.stroke()
       }
     }
 
@@ -288,6 +302,7 @@ onMounted(() => {
     meteors = []
     nextMeteorAt = performance.now() + 4200
     makeStars()
+    buildLinks()
     if (reduceMotion) draw(performance.now())
   })
   themeObserver.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] })

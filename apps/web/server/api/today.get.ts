@@ -1,6 +1,7 @@
 import { calculateGanzhiAt, calculateMeihua, TIYONG_LABEL, type TiYong } from '@augur/core'
 import { installCorpusReader } from '../utils/corpus'
 import { apiOk } from '../utils/response'
+import { ttlCache } from '../utils/cache'
 
 const DAILY_TEXT: Record<TiYong, string> = {
   bihe: '今日气象偏于同频：适合与已有伙伴对齐节奏，把话说清楚；不宜临时铺开太多新战线。',
@@ -10,41 +11,45 @@ const DAILY_TEXT: Record<TiYong, string> = {
   yongKeTi: '宜守不宜攻：重大决定不必赶在今天拍板，补齐信息、检查最坏情况，比急着表态更有用。',
 }
 
+const getToday = ttlCache(60_000)
+
 export default defineEventHandler(async (event) => {
   setResponseHeader(event, 'cache-control', 'public, max-age=60, stale-while-revalidate=600')
-  installCorpusReader()
-  const now = new Date()
-  const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 9, 0, 0)
-  const result = await calculateMeihua(startOfDay, { question: `今日气象-${startOfDay.toISOString().slice(0, 10)}` })
-  if ('error' in result) {
+  return getToday(async () => {
+    installCorpusReader()
+    const now = new Date()
+    const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 9, 0, 0)
+    const result = await calculateMeihua(startOfDay, { question: `今日气象-${startOfDay.toISOString().slice(0, 10)}` })
+    if ('error' in result) {
+      return apiOk({
+        date: startOfDay.toISOString(),
+        relation: '比和',
+        text: '今日且慢一点，先把手边能把握的事做好。',
+        fact: null,
+      })
+    }
+    const relationKey = result.cast.relation as TiYong
+    const ganzhi = await calculateGanzhiAt(now.getTime())
     return apiOk({
-      date: startOfDay.toISOString(),
-      relation: '比和',
-      text: '今日且慢一点，先把手边能把握的事做好。',
-      fact: null,
+      date: now.toISOString(),
+      lunar: result.fact.fields.lunar ?? '',
+      ganzhi,
+      ben: result.fact.fields.ben ?? '',
+      hu: result.fact.fields.hu ?? '',
+      bian: result.fact.fields.bian ?? '',
+      moving: result.fact.fields.moving ?? '',
+      ti: result.fact.fields.ti ?? '',
+      yong: result.fact.fields.yong ?? '',
+      relation: TIYONG_LABEL[relationKey] ?? result.fact.fields.relation ?? '',
+      relationKey,
+      summary: result.fact.summary,
+      text: DAILY_TEXT[relationKey] ?? DAILY_TEXT.bihe,
+      cast: {
+        ben: result.cast.ben,
+        hu: result.cast.hu,
+        bian: result.cast.bian,
+        moving: result.cast.moving,
+      },
     })
-  }
-  const relationKey = result.cast.relation as TiYong
-  const ganzhi = await calculateGanzhiAt(now.getTime())
-  return apiOk({
-    date: now.toISOString(),
-    lunar: result.fact.fields.lunar ?? '',
-    ganzhi,
-    ben: result.fact.fields.ben ?? '',
-    hu: result.fact.fields.hu ?? '',
-    bian: result.fact.fields.bian ?? '',
-    moving: result.fact.fields.moving ?? '',
-    ti: result.fact.fields.ti ?? '',
-    yong: result.fact.fields.yong ?? '',
-    relation: TIYONG_LABEL[relationKey] ?? result.fact.fields.relation ?? '',
-    relationKey,
-    summary: result.fact.summary,
-    text: DAILY_TEXT[relationKey] ?? DAILY_TEXT.bihe,
-    cast: {
-      ben: result.cast.ben,
-      hu: result.cast.hu,
-      bian: result.cast.bian,
-      moving: result.cast.moving,
-    },
   })
 })
