@@ -65,7 +65,7 @@ async function submit() {
         body: { email: cleanEmail, password: password.value },
       })
     }
-    await refresh()
+    await refresh(true)
     await navigateTo(target.value)
   } catch (error) {
     const data = (error as { data?: { message?: string } })?.data
@@ -109,7 +109,7 @@ function friendlyAuthError(message: string) {
         <p class="form-hint" style="margin-top: 8px">当前账号：{{ user.name }}（{{ user.email }}）</p>
         <div style="display: flex; gap: 10px; margin-top: 20px; flex-wrap: wrap">
           <NuxtLink to="/me" class="btn btn-primary">进入我的</NuxtLink>
-          <button type="button" class="btn btn-outline" @click="logout().then(() => refresh())">退出登录</button>
+          <button type="button" class="btn btn-outline" @click="logout()">退出登录</button>
         </div>
       </template>
 

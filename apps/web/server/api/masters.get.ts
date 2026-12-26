@@ -1,7 +1,8 @@
 import { MASTERS, masterById, emptyStats, leaderboardRows, updateElo, type MasterStats, type MasterId } from '@augur/core'
 import { getDb, votes, claims, sql } from '@augur/db'
 
-export default defineEventHandler(() => {
+export default defineEventHandler((event) => {
+  setResponseHeader(event, 'cache-control', 'public, max-age=15, stale-while-revalidate=120')
   const db = getDb()
   const stats = Object.fromEntries(MASTERS.map((master) => [master.id, emptyStats(master.id)])) as Record<MasterId, MasterStats>
 

@@ -18,11 +18,6 @@ export default defineNuxtConfig({
       ],
       link: [
         { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
-        { rel: 'stylesheet', href: '/main.css' },
-        { rel: 'stylesheet', href: '/day.css' },
-        { rel: 'stylesheet', href: '/nav.css' },
-        { rel: 'stylesheet', href: '/theme-dark.css', id: 'theme-dark' },
-        { rel: 'stylesheet', href: '/xuanqiong.css', id: 'theme-xuanqiong' },
       ],
       script: [
         {
@@ -40,6 +35,19 @@ export default defineNuxtConfig({
       siteUrl: process.env.NUXT_PUBLIC_SITE_URL || 'https://augur.badhope.top',
     },
   },
+  css: [
+    '~/assets/css/main.css',
+    '~/assets/css/day.css',
+    '~/assets/css/nav.css',
+    '~/assets/css/theme-dark.css',
+    '~/assets/css/xuanqiong.css',
+  ],
+  routeRules: {
+    '/_nuxt/**': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
+    '/images/**': { headers: { 'cache-control': 'public, max-age=604800, stale-while-revalidate=604800' } },
+    '/fonts/**': { headers: { 'cache-control': 'public, max-age=2592000, stale-while-revalidate=604800' } },
+    '/favicon.svg': { headers: { 'cache-control': 'public, max-age=86400, stale-while-revalidate=604800' } },
+  },
   devServer: {
     host: '127.0.0.1',
     port: 3000,
@@ -50,6 +58,8 @@ export default defineNuxtConfig({
     },
   },
   nitro: {
+    // 构建期预压缩静态资源（br + gzip），由 Nitro 按 Accept-Encoding 直接返回
+    compressPublicAssets: { gzip: true, brotli: true },
     experimental: {
       // 让 Nitro 只打包服务端实际用到的核心模块；better-sqlite3 作为原生模块外置
       asyncContext: true,

@@ -39,7 +39,7 @@ interface ProfileRow {
   createdAt: string
 }
 
-const { user, refresh: refreshUser } = useCurrentUser()
+const { user, logout: signOut } = useCurrentUser()
 const { data: meRes, refresh: refreshMe } = await useFetch<{ ok: boolean; data: MePayload }>('/api/me')
 const me = computed(() => meRes.value?.data ?? null)
 
@@ -64,16 +64,17 @@ const domainOrder: Array<{ value: string; label: string }> = [
 ]
 
 async function loadAccountData() {
+  if (import.meta.server) return
   loadingData.value = true
   try {
-    const readRes = await $fetch<{ ok: boolean; data: { items: ReadingRow[] } }>('/api/readings')
+    const [readRes, profileRes] = await Promise.all([
+      $fetch<{ ok: boolean; data: { items: ReadingRow[] } }>('/api/readings'),
+      me.value?.user
+        ? $fetch<{ ok: boolean; data: { items: ProfileRow[] } }>('/api/profile')
+        : Promise.resolve(null),
+    ])
     readings.value = readRes.data.items
-    if (me.value?.user) {
-      const profileRes = await $fetch<{ ok: boolean; data: { items: ProfileRow[] } }>('/api/profile')
-      profiles.value = profileRes.data.items
-    } else {
-      profiles.value = []
-    }
+    profiles.value = profileRes?.data.items ?? []
   } catch {
     /* 保持已有列表 */
   } finally {
@@ -86,16 +87,14 @@ watch(
   async () => {
     await loadAccountData()
   },
-  { immediate: true },
 )
 
+onMounted(() => {
+  loadAccountData()
+})
+
 async function logout() {
-  try {
-    await $fetch('/api/auth/sign-out', { method: 'POST', body: {} })
-  } catch {
-    /* 即使接口异常也清本地会话状态 */
-  }
-  await refreshUser()
+  await signOut()
   await refreshMe()
   await navigateTo('/')
 }

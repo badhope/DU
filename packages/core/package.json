@@ -1,6 +1,6 @@
 {
   "name": "@augur/core",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "private": true,
   "type": "module",
   "description": "Augur 确定性术数内核：八字、梅花、紫微、古籍检索与盲测流程",

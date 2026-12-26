@@ -73,7 +73,7 @@ const pageEntries: SearchEntry[] = FLAT_NAV.map((item) => ({
   rank: pageGroupRank[item.group] ?? 4,
 }))
 
-const utilityEntries: SearchEntry[] = [
+const utilityEntries = computed<SearchEntry[]>(() => [
   ...UTILITY_NAV.map((item) => ({
     key: `utility-${item.id}`,
     group: '我的',
@@ -98,7 +98,7 @@ const utilityEntries: SearchEntry[] = [
         },
       ]
     : []),
-]
+])
 
 const knowledgeEntries: SearchEntry[] = KNOWLEDGE_ENTRIES.map((entry) => {
   const category = getKnowledgeCategory(entry.category)
@@ -145,14 +145,14 @@ const allEntries = computed<SearchEntry[]>(() => [
   ...knowledgeEntries,
   ...bookEntries.value,
   ...articleEntries.value,
-  ...utilityEntries,
+  ...utilityEntries.value,
 ])
 
 function normalize(value: string) {
   return value.toLowerCase().replace(/\s+/g, '')
 }
 
-const directorySections: PaletteSection[] = [
+const directorySections = computed<PaletteSection[]>(() => [
   ...NAV_GROUPS.map((group) => ({
     id: group.id,
     title: `${group.label} · ${group.tagline}`,
@@ -161,13 +161,13 @@ const directorySections: PaletteSection[] = [
   {
     id: 'utility',
     title: '我的 · 档案与站点说明',
-    items: utilityEntries,
+    items: utilityEntries.value,
   },
-]
+])
 
 const sections = computed<PaletteSection[]>(() => {
   const needle = normalize(query.value.trim())
-  if (!needle) return directorySections
+  if (!needle) return directorySections.value
 
   const ranked = allEntries.value
     .map((entry) => {

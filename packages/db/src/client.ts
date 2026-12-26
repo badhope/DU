@@ -203,6 +203,8 @@ export function resolveDbPath(): string {
 
 export function applySchema(sqlite: Database.Database): void {
   sqlite.pragma('journal_mode = WAL')
+  sqlite.pragma('synchronous = NORMAL')
+  sqlite.pragma('busy_timeout = 5000')
   sqlite.pragma('foreign_keys = ON')
   sqlite.exec(DDL)
 }

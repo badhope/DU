@@ -538,10 +538,27 @@ html[data-theme='dark'] .home-hero::after {
 .hero-cosmos__art {
   position: absolute;
   inset: 0;
-  background: url('/images/xuanqiong-hero.webp') right center / cover no-repeat;
+  overflow: hidden;
+  background: #040811;
   transform: translate3d(var(--hero-shift-x, 0px), var(--hero-shift-y, 0px), 0) scale(1.035);
   transition: transform 0.45s cubic-bezier(0.2, 0.75, 0.2, 1);
   will-change: transform;
+}
+
+.hero-cosmos__picture {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-cosmos__img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right center;
+  user-select: none;
+  pointer-events: none;
 }
 
 .hero-cosmos__halo {
@@ -757,9 +774,15 @@ html[data-theme='dark'] .celestial-backdrop .astrolabe-backdrop {
   }
 
   .hero-cosmos__art {
-    background: url('/images/xuanqiong-hero.webp') 78% 0% / auto 430px no-repeat;
+    inset: 0 0 auto 0;
+    height: 430px;
+    background: transparent;
     transform: none;
     transition: none;
+  }
+
+  .hero-cosmos__img {
+    object-position: 78% center;
   }
 
   .hero-cosmos__orbit {
@@ -781,8 +804,11 @@ html[data-theme='dark'] .celestial-backdrop .astrolabe-backdrop {
 
 @media (max-width: 720px) {
   .hero-cosmos__art {
-    background-size: auto 340px;
-    background-position: 78% 0%;
+    height: 340px;
+  }
+
+  .hero-cosmos__img {
+    object-position: 78% center;
   }
 
   .hero-cosmos__dust {

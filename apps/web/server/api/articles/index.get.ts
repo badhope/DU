@@ -3,6 +3,7 @@ import { seedArticlesIfNeeded } from '../../utils/articles'
 import { apiOk } from '../../utils/response'
 
 export default defineEventHandler(async (event) => {
+  setResponseHeader(event, 'cache-control', 'public, max-age=300, stale-while-revalidate=3600')
   seedArticlesIfNeeded()
   const query = getQuery(event)
   const category = String(query.category ?? '').trim()

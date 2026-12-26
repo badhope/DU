@@ -2,7 +2,8 @@ import { getManifest } from '@augur/core'
 import { installCorpusReader } from '../../utils/corpus'
 import { apiOk } from '../../utils/response'
 
-export default defineEventHandler(async () => {
+export default defineEventHandler(async (event) => {
+  setResponseHeader(event, 'cache-control', 'public, max-age=600, stale-while-revalidate=3600')
   installCorpusReader()
   const manifest = await getManifest()
   return apiOk({
