@@ -427,12 +427,12 @@ const KNOWLEDGE_BOOK_LABELS: Record<string, string> = {
 const KNOWLEDGE_CHAPTER_LABELS: Record<string, string> = {
   'sanming-tonghui/ch19': '卷二',
   'sanming-tonghui/ch20': '卷五',
-  'ziwei-doushu/ch4': '卷二',
-  'meihua-yishu/ch2': '卷一',
-  'meihua-yishu/ch4': '卷二',
-  'liuren-zhinan/ch2': '卷一',
-  'qimen-yuanling/ch1': '卷一 · 起例',
-  'suwen/ch1': '卷一',
+  'ziwei-doushu/ch4': '卷二 · 安身命例',
+  'meihua-yishu/ch2': '卷一 · 象数易理',
+  'meihua-yishu/ch4': '卷二 · 体用生克',
+  'liuren-zhinan/ch2': '卷一 · 大六壬心印赋',
+  'qimen-yuanling/ch1': '全书',
+  'suwen/ch1': '卷一 · 上古天真论',
 }
 
 /** 古籍出处标签：如《三命通会》卷五；只用于展示，回查链接仍指向真实章节 */

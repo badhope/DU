@@ -6,6 +6,7 @@
  * 这是 verify-quotes 那道闸在浏览器侧的对应物。
  */
 import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { getChapter, getManifest, resolveBooks, searchCorpus, searchCorpusBalanced, simplifyAsync } from '@/data/corpus'
 import { KNOWLEDGE_ENTRIES } from '../../shared/src/knowledge'
@@ -153,4 +154,34 @@ describe('典籍阅览室数据层', () => {
     if (/[⿰龘]/.test('')) throw new Error('never')
     expect(s === canon.source!.quote).toBe(false) // 确实做了繁→简
   })
+  it('章节标题已替换为真实篇名，且 manifest 与正文文件顺序一致', async () => {
+    const manifest = await getManifest()
+    for (const book of manifest.books) {
+      const seen = new Set<string>()
+      for (const file of book.files) {
+        const body = JSON.parse(readFileSync(resolve(process.cwd(), '../../apps/web/public/corpus/books', file.file), 'utf8')) as { chapters: Array<{ id: string; title: string; chars: number }> }
+        expect(body.chapters.map((c) => c.id), `${book.id}/${file.file} 顺序应与 manifest 一致`).toEqual(file.chapters.map((c) => c.id))
+        for (const chapter of file.chapters) {
+          const actual = body.chapters.find((c) => c.id === chapter.id)!
+          expect(actual.title, `${book.id}/${chapter.id} 标题应一致`).toBe(chapter.title)
+          expect(actual.chars, `${book.id}/${chapter.id} 字数应一致`).toBe(chapter.chars)
+          expect(chapter.title, `${book.id}/${chapter.id} 不应保留占位标题`).not.toMatch(/^(第\d+部分|[*／/]|欽定四庫全書|\d+$)/)
+          expect(seen.has(chapter.title), `${book.id} 章节标题不应重复：${chapter.title}`).toBe(false)
+          seen.add(chapter.title)
+        }
+      }
+      expect(seen.size, `${book.id} 标题数量应等于章节数`).toBe(book.chapters)
+    }
+    // 正文优先：第一部是可读正文而不是提要/目录，附录统一排后
+    const firstTitle = (id: string) => {
+      const b = manifest.books.find((item) => item.id === id)!
+      return b.files[0]!.chapters[0]!.title
+    }
+    expect(firstTitle('suwen')).toContain('卷一')
+    expect(firstTitle('sanming-tonghui')).toContain('卷一')
+    expect(firstTitle('ziwei-doushu')).toContain('卷一')
+    expect(firstTitle('jingshi-yizhuan')).toContain('卷上')
+    expect(firstTitle('xufu-xiangfa')).toContain('相目篇第一')
+  })
+
 })
