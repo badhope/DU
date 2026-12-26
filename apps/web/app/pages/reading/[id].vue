@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { citationBookMap, citationHref } from '~/utils/citation'
+
 interface ChartFactView {
   kind: string
   title: string
@@ -77,6 +79,8 @@ const { data: res, error, refresh } = await useFetch<{ ok: boolean; data: Detail
   key: `reading-${id}`,
 })
 const detail = computed(() => res.value?.data ?? null)
+const { data: libraryBooks } = await useFetch<{ ok: boolean; data: { books: Array<{ id: string; title: string }> } }>('/api/library/books')
+const citationBookIds = computed(() => citationBookMap(libraryBooks.value?.data.books ?? []))
 
 // 两师改为页签切换：一次只展开一位先生，字号和行距才能真正放大
 const activeMasterIndex = ref(0)
@@ -166,6 +170,13 @@ onBeforeUnmount(() => tocObserver?.disconnect())
 const copied = ref(false)
 const sharing = ref(false)
 const shareError = ref('')
+const requestOrigin = useRequestURL().origin
+const shareUrl = computed(() => (detail.value?.share?.path ? new URL(detail.value.share.path, requestOrigin).href : ''))
+
+function selectShareInput(event: Event) {
+  const input = event.target as HTMLInputElement | null
+  input?.select()
+}
 async function copyShareLink() {
   if (!detail.value || sharing.value) return
   sharing.value = true
@@ -377,6 +388,15 @@ function formatAgentNote(note: string) {
           <button type="button" class="btn btn-outline btn-sm" @click="printReport">打印 / 存为 PDF</button>
           <NuxtLink to="/divine" class="btn btn-outline btn-sm">再问一件事</NuxtLink>
         </div>
+        <div v-if="detail.canShare && detail.share" class="reading-share-row no-print">
+          <input
+            class="input reading-share-input"
+            :value="shareUrl"
+            readonly
+            aria-label="只读分享链接"
+            @focus="selectShareInput"
+          />
+        </div>
         <p v-if="detail.canShare" class="reading-share-hint no-print">
           只读链接可发给他人查看；出生日期与时刻不会出现在分享页，撤销后旧链接立即失效。
         </p>
@@ -525,6 +545,9 @@ function formatAgentNote(note: string) {
               </span>
             </div>
             <p class="citation-text">{{ citation.text }}</p>
+            <NuxtLink :to="citationHref(citation.book, citation.text, citationBookIds)" class="citation-check-link">
+              回原文核对 <AugurIcon name="arrow" />
+            </NuxtLink>
           </div>
         </div>
       </section>

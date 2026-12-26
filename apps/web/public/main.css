@@ -7600,3 +7600,55 @@ select.library-book-select-input {
     color: var(--ink-soft);
   }
 }
+
+/* 报告引文回查与只读分享链接栏 */
+.citation-check-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 8px;
+  padding: 7px 0;
+  color: var(--red-deep);
+  font-size: 13px;
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.citation-check-link:hover {
+  text-decoration: underline;
+}
+
+.citation-check-link svg {
+  width: 14px;
+  height: 14px;
+}
+
+.reading-share-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 680px;
+  margin-top: 12px;
+}
+
+.reading-share-input {
+  width: 100%;
+  min-width: 0;
+  padding: 9px 12px;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  background: var(--paper);
+  border: 1px solid var(--line-soft);
+  border-radius: 10px;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 720px) {
+  .reading-share-row {
+    max-width: none;
+  }
+
+  .reading-share-input {
+    font-size: 12px;
+  }
+}
