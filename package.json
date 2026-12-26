@@ -1,6 +1,6 @@
 {
   "name": "augur-platform",
-  "version": "0.2.3",
+  "version": "0.3.0",
   "private": true,
   "type": "module",
   "description": "Augur Web 平台：传统文化研究、确定性术数内核与 AI 会诊",
