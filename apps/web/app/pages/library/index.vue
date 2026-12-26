@@ -113,21 +113,34 @@ function chooseCategory(id: BookCategoryId) {
   }
 }
 
+let searchController: AbortController | null = null
+let searchSeq = 0
+
 async function runSearch(keyword = q.value) {
   const clean = keyword.trim()
   if (clean.length < 2) {
+    searchSeq += 1
+    searchController?.abort()
+    searchController = null
+    searching.value = false
     searchError.value = '请至少输入两个字，例如「体用」「用神」「治未病」'
     hits.value = []
     hasSearched.value = false
     return
   }
+  const seq = ++searchSeq
+  searchController?.abort()
+  const controller = new AbortController()
+  searchController = controller
   searching.value = true
   searchError.value = ''
   const book = bookFilter.value
   try {
     const res = await $fetch<{ ok: boolean; data: { query: string; hits: SearchHit[] } }>('/api/library/search', {
       query: { q: clean, limit: 30, ...(book ? { book } : {}) },
+      signal: controller.signal,
     })
+    if (seq !== searchSeq) return
     searchedQuery.value = res.data.query
     searchedBook.value = book
     hits.value = res.data.hits
@@ -136,12 +149,22 @@ async function runSearch(keyword = q.value) {
     if (book) nextQuery.book = book
     router.replace({ query: nextQuery })
   } catch (error) {
+    if (seq !== searchSeq || controller.signal.aborted) return
     searchError.value = errorMessage(error, '检索失败，请稍后再试')
     hits.value = []
   } finally {
-    searching.value = false
+    if (seq === searchSeq) {
+      searching.value = false
+      if (searchController === controller) searchController = null
+    }
   }
 }
+
+onBeforeUnmount(() => {
+  searchSeq += 1
+  searchController?.abort()
+  searchController = null
+})
 
 function onBookChange() {
   if (q.value.trim().length >= 2) {

@@ -94,9 +94,6 @@ interface SavedChart {
 const route = useRoute()
 const router = useRouter()
 const { user, refresh: refreshUser } = useCurrentUser()
-onMounted(() => {
-  if (!user.value) refreshUser().catch(() => {})
-})
 
 const tabs = [
   { id: 'bazi', label: '子平八字', glyph: '命' },
@@ -278,7 +275,6 @@ watch(user, (value) => {
 })
 onMounted(async () => {
   if (!user.value) await refreshUser().catch(() => {})
-  if (user.value) loadSaved()
 })
 
 const hasChart = computed(() => {

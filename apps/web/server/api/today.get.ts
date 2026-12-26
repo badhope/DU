@@ -10,7 +10,8 @@ const DAILY_TEXT: Record<TiYong, string> = {
   yongKeTi: '宜守不宜攻：重大决定不必赶在今天拍板，补齐信息、检查最坏情况，比急着表态更有用。',
 }
 
-export default defineEventHandler(async () => {
+export default defineEventHandler(async (event) => {
+  setResponseHeader(event, 'cache-control', 'public, max-age=60, stale-while-revalidate=600')
   installCorpusReader()
   const now = new Date()
   const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 9, 0, 0)

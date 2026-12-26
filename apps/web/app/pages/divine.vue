@@ -108,6 +108,7 @@ watch(
 )
 
 async function submit() {
+  if (loading.value) return
   errorText.value = ''
   safetyText.value = ''
   const q = question.value.trim()

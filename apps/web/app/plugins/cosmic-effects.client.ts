@@ -75,7 +75,10 @@ export default defineNuxtPlugin((nuxtApp) => {
     })
   }
 
-  function onPointerMove(event: PointerEvent) {
+  let pendingMove: PointerEvent | null = null
+  let tiltRaf = 0
+
+  function applyTilt(event: PointerEvent) {
     if (reduceMotion || coarsePointer || event.pointerType === 'touch') return
     const target = (event.target as Element | null)?.closest?.('[data-tilt]') as HTMLElement | null
     if (!target) return
@@ -88,11 +91,26 @@ export default defineNuxtPlugin((nuxtApp) => {
     target.classList.add('is-tilting')
   }
 
+  function onPointerMove(event: PointerEvent) {
+    if (reduceMotion || coarsePointer || event.pointerType === 'touch') return
+    pendingMove = event
+    if (tiltRaf) return
+    tiltRaf = window.requestAnimationFrame(() => {
+      tiltRaf = 0
+      if (pendingMove) {
+        const next = pendingMove
+        pendingMove = null
+        applyTilt(next)
+      }
+    })
+  }
+
   function onPointerOut(event: PointerEvent) {
     const target = (event.target as Element | null)?.closest?.('[data-tilt]') as HTMLElement | null
     if (!target) return
     const related = event.relatedTarget as Node | null
     if (related && target.contains(related)) return
+    pendingMove = null
     target.classList.remove('is-tilting')
     for (const name of ['--tilt-ry', '--tilt-rx']) target.style.removeProperty(name)
   }

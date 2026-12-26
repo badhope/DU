@@ -4,6 +4,7 @@ import { installCorpusReader } from '../../utils/corpus'
 import { apiFail, apiOk } from '../../utils/response'
 
 export default defineEventHandler(async (event) => {
+  setResponseHeader(event, 'cache-control', 'public, max-age=60, stale-while-revalidate=300')
   installCorpusReader()
   const query = getQuery(event)
   const q = String(query.q ?? '').trim()

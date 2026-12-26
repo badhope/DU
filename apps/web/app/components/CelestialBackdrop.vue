@@ -90,6 +90,8 @@ interface Meteor {
 }
 
 let raf = 0
+let pointerRaf = 0
+let pendingPointer: PointerEvent | null = null
 let resizeHandler: (() => void) | null = null
 let pointerHandler: ((event: PointerEvent) => void) | null = null
 let themeObserver: MutationObserver | null = null
@@ -249,17 +251,34 @@ onMounted(() => {
     }
   }
 
+  let lastFrameAt = 0
   function loop(now: number) {
-    draw(now)
+    // 环境星空不需要 60fps，限到约 30fps 以降低低端设备与移动端耗电
+    if (!lastFrameAt || now - lastFrameAt >= 32) {
+      draw(now)
+      lastFrameAt = now
+    }
     raf = window.requestAnimationFrame(loop)
   }
 
-  pointerHandler = (event: PointerEvent) => {
+  function applyPointer() {
+    pointerRaf = 0
+    if (!pendingPointer) return
+    const event = pendingPointer
+    pendingPointer = null
     if (event.pointerType === 'touch') return
-    root.style.setProperty('--mx', `${event.clientX}px`)
-    root.style.setProperty('--my', `${event.clientY}px`)
-    root.style.setProperty('--parallax-x', `${((event.clientX / Math.max(width, 1) - 0.5) * 26).toFixed(1)}px`)
-    root.style.setProperty('--parallax-y', `${((event.clientY / Math.max(height, 1) - 0.5) * 18).toFixed(1)}px`)
+    const el = rootRef.value
+    if (!el) return
+    el.style.setProperty('--mx', `${event.clientX}px`)
+    el.style.setProperty('--my', `${event.clientY}px`)
+    el.style.setProperty('--parallax-x', `${((event.clientX / Math.max(width, 1) - 0.5) * 26).toFixed(1)}px`)
+    el.style.setProperty('--parallax-y', `${((event.clientY / Math.max(height, 1) - 0.5) * 18).toFixed(1)}px`)
+  }
+
+  pointerHandler = (event: PointerEvent) => {
+    pendingPointer = event
+    if (pointerRaf) return
+    pointerRaf = window.requestAnimationFrame(applyPointer)
   }
 
   themeObserver = new MutationObserver(() => {
@@ -282,6 +301,7 @@ onMounted(() => {
 
 onBeforeUnmount(() => {
   if (raf) window.cancelAnimationFrame(raf)
+  if (pointerRaf) window.cancelAnimationFrame(pointerRaf)
   if (resizeHandler) window.removeEventListener('resize', resizeHandler)
   if (pointerHandler) window.removeEventListener('pointermove', pointerHandler)
   themeObserver?.disconnect()

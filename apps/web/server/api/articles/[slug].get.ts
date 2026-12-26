@@ -3,6 +3,7 @@ import { seedArticlesIfNeeded } from '../../utils/articles'
 import { apiFail, apiOk } from '../../utils/response'
 
 export default defineEventHandler(async (event) => {
+  setResponseHeader(event, 'cache-control', 'public, max-age=300, stale-while-revalidate=3600')
   seedArticlesIfNeeded()
   const slug = getRouterParam(event, 'slug')
   if (!slug) apiFail(400, 'MISSING_SLUG', '缺少文章标识')

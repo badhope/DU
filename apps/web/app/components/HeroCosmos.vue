@@ -1,7 +1,29 @@
 <template>
   <div ref="rootRef" class="hero-cosmos" aria-hidden="true">
     <div class="hero-cosmos__scene">
-      <div class="hero-cosmos__art"></div>
+      <div class="hero-cosmos__art">
+        <picture class="hero-cosmos__picture">
+          <source
+            type="image/avif"
+            srcset="/images/xuanqiong-hero-960.avif 960w, /images/xuanqiong-hero-1600.avif 1600w, /images/xuanqiong-hero.avif 2047w"
+            sizes="(max-width: 980px) 100vw, 72vw"
+          />
+          <source
+            type="image/webp"
+            srcset="/images/xuanqiong-hero-960.webp 960w, /images/xuanqiong-hero-1600.webp 1600w, /images/xuanqiong-hero.webp 2047w"
+            sizes="(max-width: 980px) 100vw, 72vw"
+          />
+          <img
+            class="hero-cosmos__img"
+            src="/images/xuanqiong-hero-1600.webp"
+            width="2047"
+            height="1152"
+            alt=""
+            fetchpriority="high"
+            decoding="async"
+          />
+        </picture>
+      </div>
       <div class="hero-cosmos__halo"></div>
       <div class="hero-cosmos__orbit hero-cosmos__orbit--a"></div>
       <div class="hero-cosmos__orbit hero-cosmos__orbit--b"></div>
@@ -45,8 +67,10 @@ const dust = Array.from({ length: 16 }, (_, i) => {
 
 let hero: HTMLElement | null = null
 let reduceMotion = false
+let pendingEvent: PointerEvent | null = null
+let rafId = 0
 
-function onPointerMove(event: PointerEvent) {
+function applyPointer(event: PointerEvent) {
   if (reduceMotion || event.pointerType === 'touch' || !hero || !rootRef.value) return
   const rect = hero.getBoundingClientRect()
   if (!rect.width || !rect.height) return
@@ -63,7 +87,26 @@ function onPointerMove(event: PointerEvent) {
   el.style.setProperty('--hero-dust-y', `${(ny * 12).toFixed(1)}px`)
 }
 
+// 指针事件合帧到 rAF，120Hz 鼠标也不会每帧多次写样式
+function onPointerMove(event: PointerEvent) {
+  pendingEvent = event
+  if (rafId) return
+  rafId = window.requestAnimationFrame(() => {
+    rafId = 0
+    if (pendingEvent) {
+      const next = pendingEvent
+      pendingEvent = null
+      applyPointer(next)
+    }
+  })
+}
+
 function resetTilt() {
+  if (rafId) {
+    window.cancelAnimationFrame(rafId)
+    rafId = 0
+  }
+  pendingEvent = null
   const el = rootRef.value
   if (!el) return
   for (const name of ['--hero-ry', '--hero-rx', '--hero-shift-x', '--hero-shift-y', '--hero-orbit-x', '--hero-orbit-y', '--hero-dust-x', '--hero-dust-y']) {
@@ -80,6 +123,7 @@ onMounted(() => {
 })
 
 onBeforeUnmount(() => {
+  if (rafId) window.cancelAnimationFrame(rafId)
   if (!hero) return
   hero.removeEventListener('pointermove', onPointerMove)
   hero.removeEventListener('pointerleave', resetTilt)
