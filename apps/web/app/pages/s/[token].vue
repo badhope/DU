@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { citationBookMap, citationHref } from '~/utils/citation'
+
 interface ChartFactView {
   kind: string
   title: string
@@ -49,6 +51,8 @@ const { data: res, error } = await useFetch<{ ok: boolean; data: SharedView }>(`
   key: `shared-${token}`,
 })
 const detail = computed(() => res.value?.data ?? null)
+const { data: libraryBooks } = await useFetch<{ ok: boolean; data: { books: Array<{ id: string; title: string }> } }>('/api/library/books')
+const citationBookIds = computed(() => citationBookMap(libraryBooks.value?.data.books ?? []))
 const status = computed(() => (error.value ? Number(error.value.statusCode ?? 404) : 200))
 if (import.meta.server) setResponseStatus(status.value === 404 ? 404 : 200)
 
@@ -187,6 +191,9 @@ function cleanLine(line: string) {
               </span>
             </div>
             <p class="citation-text">{{ citation.text }}</p>
+            <NuxtLink :to="citationHref(citation.book, citation.text, citationBookIds)" class="citation-check-link">
+              回原文核对 <AugurIcon name="arrow" />
+            </NuxtLink>
           </div>
         </div>
       </section>
