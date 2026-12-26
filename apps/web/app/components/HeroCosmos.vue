@@ -1,5 +1,10 @@
 <template>
-  <div ref="rootRef" class="hero-cosmos" aria-hidden="true">
+  <div ref="rootRef" class="hero-cosmos" :class="{ 'is-3d-ready': threeReady }" aria-hidden="true">
+    <LazyHeroCosmos3D
+      v-if="show3d"
+      @ready="on3dReady"
+      @unavailable="on3dUnavailable"
+    />
     <div class="hero-cosmos__scene">
       <div class="hero-cosmos__art">
         <picture class="hero-cosmos__picture">
@@ -41,6 +46,29 @@
 
 <script setup lang="ts">
 const rootRef = ref<HTMLDivElement | null>(null)
+const show3d = ref(false)
+const threeReady = ref(false)
+let loadTimer = 0
+let idleHandle = 0
+let loadCancelled = false
+
+function canUseWebGL() {
+  try {
+    const canvas = document.createElement('canvas')
+    return Boolean(window.WebGLRenderingContext && (canvas.getContext('webgl2') || canvas.getContext('webgl')))
+  } catch {
+    return false
+  }
+}
+
+function on3dReady() {
+  threeReady.value = true
+}
+
+function on3dUnavailable() {
+  threeReady.value = false
+  show3d.value = false
+}
 
 // 固定分布的星尘（避免 SSR/CSR 不一致）：金、朱砂、青玉三色，缓慢漂浮闪烁
 const dust = Array.from({ length: 16 }, (_, i) => {
@@ -115,15 +143,32 @@ function resetTilt() {
 }
 
 onMounted(() => {
-  reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches || window.matchMedia('(hover: none)').matches
+  reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
   hero = rootRef.value?.closest('.home-hero') as HTMLElement | null
   if (!hero) return
   hero.addEventListener('pointermove', onPointerMove, { passive: true })
   hero.addEventListener('pointerleave', resetTilt, { passive: true })
+  if (reduceMotion || !canUseWebGL()) return
+
+  // 首屏先用静态主视觉占位，随后按需加载真实 WebGL 3D 场景并在就绪后淡入
+  const mount3d = () => {
+    if (loadCancelled) return
+    show3d.value = true
+  }
+  const ric = (window as unknown as { requestIdleCallback?: (cb: () => void, opts?: { timeout: number }) => number }).requestIdleCallback
+  if (typeof ric === 'function') {
+    idleHandle = ric(mount3d, { timeout: 700 })
+  } else {
+    loadTimer = window.setTimeout(mount3d, 280)
+  }
 })
 
 onBeforeUnmount(() => {
+  loadCancelled = true
   if (rafId) window.cancelAnimationFrame(rafId)
+  if (loadTimer) window.clearTimeout(loadTimer)
+  const cancelIdle = (window as unknown as { cancelIdleCallback?: (id: number) => void }).cancelIdleCallback
+  if (idleHandle && typeof cancelIdle === 'function') cancelIdle(idleHandle)
   if (!hero) return
   hero.removeEventListener('pointermove', onPointerMove)
   hero.removeEventListener('pointerleave', resetTilt)

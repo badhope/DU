@@ -841,3 +841,90 @@ html[data-theme='dark'] .celestial-backdrop .astrolabe-backdrop {
     display: none;
   }
 }
+
+
+/* ==========================================================================
+   玄穹观星台 · 真实 WebGL 浑天仪 3D 场景（v0.3.0）
+   ========================================================================== */
+
+.hero-cosmos3d {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  opacity: 0;
+  transition: opacity 1.1s ease;
+  pointer-events: none;
+}
+
+.hero-cosmos3d.is-ready {
+  opacity: 1;
+}
+
+.hero-cosmos3d__canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-cosmos__art {
+  transition: opacity 1s ease;
+}
+
+html[data-theme='dark'] .hero-cosmos.is-3d-ready .hero-cosmos__veil {
+  background:
+    linear-gradient(90deg, rgba(4, 8, 17, 0.97) 0%, rgba(4, 8, 17, 0.92) 28%, rgba(4, 8, 17, 0.56) 45%, rgba(4, 8, 17, 0.1) 64%, rgba(4, 8, 17, 0.18) 100%),
+    linear-gradient(180deg, rgba(4, 8, 17, 0.5) 0%, transparent 15%, transparent 74%, rgba(5, 9, 18, 0.88) 100%);
+}
+
+html[data-theme='dark'] .hero-cosmos.is-3d-ready .hero-cosmos__art {
+  opacity: 0;
+}
+
+html[data-theme='dark'] .hero-cosmos.is-3d-ready .hero-cosmos__orbit,
+html[data-theme='dark'] .hero-cosmos.is-3d-ready .hero-cosmos__halo {
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+
+.hero-cosmos__scene {
+  z-index: 1;
+}
+
+.hero-cosmos__veil {
+  z-index: 2;
+}
+
+@media (max-width: 980px) {
+  .hero-cosmos3d {
+    /* 移动端保留完整的 3D 场景构图，只收束画质与帧率 */
+    opacity: 0;
+  }
+  .hero-cosmos3d.is-ready {
+    opacity: 1;
+  }
+  .hero-cosmos__art {
+    opacity: 0.9;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-cosmos3d {
+    display: none;
+  }
+}
+
+
+@media (max-width: 720px) {
+  .hero-cosmos3d {
+    top: -32px;
+    bottom: auto;
+    height: 470px;
+    -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 62%, transparent 100%);
+    mask-image: linear-gradient(180deg, #000 0%, #000 62%, transparent 100%);
+  }
+
+  html[data-theme='dark'] .hero-cosmos.is-3d-ready .hero-cosmos__veil {
+    background: linear-gradient(180deg, rgba(4, 8, 17, 0.42) 0%, rgba(4, 8, 17, 0.2) 26%, rgba(4, 8, 17, 0.4) 58%, rgba(4, 8, 17, 0.96) 100%);
+  }
+}
