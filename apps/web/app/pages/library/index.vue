@@ -190,6 +190,7 @@ watch(
 
 onMounted(() => {
   if (q.value.trim().length >= 2) runSearch(q.value)
+  else if (activeView.value === 'search') nextTick(() => searchInput.value?.focus())
 })
 </script>
 

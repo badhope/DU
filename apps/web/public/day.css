@@ -2723,7 +2723,31 @@ html[data-theme='dark'] .cloud-ribbon {
   }
 
   .mansion-ribbon {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    margin-bottom: 16px;
+    border-radius: 14px;
+  }
+
+  .mansion-group {
+    gap: 0;
+    padding: 8px 4px;
+  }
+
+  .mansion-beast {
+    gap: 4px;
+    font-size: 11px;
+    letter-spacing: 0.01em;
+    white-space: nowrap;
+  }
+
+  .mansion-beast i {
+    width: 18px;
+    height: 18px;
+    font-size: 10px;
+  }
+
+  .mansion-stars {
+    display: none;
   }
 
   .how-stepper {
