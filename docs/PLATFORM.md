@@ -1,6 +1,6 @@
 # Augur 平台设计（已落地版本）
 
-> 状态：已上线版本 v0.1.0（2026-12-26），正式入口 https://augur.badhope.top
+> 状态：已上线版本 v0.1.2（2026-12-26），正式入口 https://augur.badhope.top
 
 Augur 是一个以传统文化研究为底座的 Web 平台：用确定性程序排盘得到不可篡改的盘面事实，再由两位不同门派的“大师”各自给出本地规则回答，标注分歧、古籍引证与可验证断言；需要时再调用独立的 Mastra AI 会诊模块补充一段克制的整理意见。
 
@@ -146,6 +146,7 @@ CI 工作流为 `.github/workflows/ci.yml`，必需检查名为 `Type check & bu
 
 ## 7. 线上部署
 
-- **源站**：腾讯云轻量应用服务器（广州七区，Ubuntu 24.04），Node.js 22、Nginx、Certbot；应用位于 `/opt/augur/app`，SQLite 位于 `/var/lib/augur/augur.sqlite`，环境变量位于 `/etc/augur/augur.env`；systemd 服务 `augur-web` 与 `augur-agent` 仅监听回环地址，Nginx 80 反代到 `127.0.0.1:3000`。
-- **中转**：因 `augur.badhope.top` 未在腾讯云备案，域名解析到香港节点（野草云），由香港 Nginx 做 443 TLS 终结（Let's Encrypt 自动续期）后回源腾讯云；回源时改写 `Host` 并用 `X-Forwarded-Host` 传递原始域名。裸 IP 作为应急入口保留。
-- **运维入口**：腾讯云 22 端口关闭，改由自动化助手（TAT）执行部署、诊断与重启；香港节点仍以密钥 SSH 管理，Nginx 改动前先 `nginx -t` 再 `systemctl reload nginx`。
+- **单机部署**：`augur.badhope.top` 解析的香港节点（Debian 13，3.8GB 内存）单机运行全部组件，不再做反向代理跳转。Node.js 22 位于 `/opt/augur/node`；应用位于 `/opt/augur/app`（`/opt/augur/deploy.sh` 拉取 Gitee→GitCode 并构建），SQLite 位于 `/var/lib/augur/augur.sqlite`，环境变量位于 `/etc/augur/augur.env`（`PORT=3200`、`AUGUR_AGENT_PORT=3201`），备份位于 `/opt/augur/backup`（部署前自动 SQLite 一致性快照，保留最近 5 份）。
+- **服务与入口**：systemd `augur-web`（`127.0.0.1:3200`）与 `augur-agent`（`127.0.0.1:3201`）仅监听回环地址；Nginx 负责 443 TLS 终结（Let's Encrypt 自动续期）并在本机反代到 `127.0.0.1:3200`，80 只保留 ACME 与 HTTPS 跳转。请求不再经过腾讯云；旧腾讯云广州轻量的 Augur 服务已停用，原数据目录保留作为冷备。
+- **为什么不用腾讯云直连**：未备案域名访问腾讯云广州轻量的 80 端口会被 DNSPod 拦截（302 到 `dnspod.qcloud.com/static/webblock.html`），443 未放通，因此采用香港单机而不是把域名直接解析到腾讯云。
+- **运维入口**：开发机执行 `ssh xingji '/opt/augur/deploy.sh'` 完成拉取、构建、重启与健康检查（`/health` 与 `/api/health`）；Nginx 改动前先 `nginx -t` 再 `systemctl reload nginx`。
