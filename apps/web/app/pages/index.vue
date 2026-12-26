@@ -108,6 +108,7 @@ const steps = [
 
 const activeStep = ref(0)
 const currentStep = computed(() => steps[activeStep.value] ?? steps[0]!)
+const mysticTab = ref<'bagua' | 'wuxing'>('bagua')
 let stepTimer: ReturnType<typeof setInterval> | null = null
 
 function chooseStep(index: number) {
@@ -538,6 +539,7 @@ const bookSeals = ['三', '滴', '紫', '梅']
             <NuxtLink :to="item.link" class="system-link">{{ item.cta }} <AugurIcon name="arrow" /></NuxtLink>
           </article>
         </div>
+        <p class="home-swipe-hint">← 左右滑动 · 逐副看 →</p>
       </div>
     </section>
 
@@ -550,8 +552,34 @@ const bookSeals = ['三', '滴', '紫', '梅']
           <h2 class="home-h2">八卦定方位，五行看流转</h2>
           <p class="section-desc">点一点卦象或五行，看古人怎样用一套符号把变化说清楚。</p>
         </div>
+        <div class="mystic-mobile-tabs" role="tablist" aria-label="玄览图谱切换">
+          <button
+            type="button"
+            role="tab"
+            id="mystic-tab-bagua"
+            :aria-selected="mysticTab === 'bagua'"
+            :class="{ active: mysticTab === 'bagua' }"
+            aria-controls="mystic-panel-bagua"
+            @click="mysticTab = 'bagua'"
+          >八卦玄览</button>
+          <button
+            type="button"
+            role="tab"
+            id="mystic-tab-wuxing"
+            :aria-selected="mysticTab === 'wuxing'"
+            :class="{ active: mysticTab === 'wuxing' }"
+            aria-controls="mystic-panel-wuxing"
+            @click="mysticTab = 'wuxing'"
+          >五行轮转</button>
+        </div>
         <div class="mystic-showcase-grid">
-          <div class="mystic-panel">
+          <div
+            class="mystic-panel"
+            :class="{ 'is-mobile-hidden': mysticTab !== 'bagua' }"
+            id="mystic-panel-bagua"
+            role="tabpanel"
+            aria-labelledby="mystic-tab-bagua"
+          >
             <div class="mystic-panel-head">
               <div>
                 <p class="eyebrow">先天八卦 · 八方之气</p>
@@ -562,7 +590,13 @@ const bookSeals = ['三', '滴', '紫', '梅']
             </div>
             <BaguaWheel />
           </div>
-          <div class="mystic-panel">
+          <div
+            class="mystic-panel"
+            :class="{ 'is-mobile-hidden': mysticTab !== 'wuxing' }"
+            id="mystic-panel-wuxing"
+            role="tabpanel"
+            aria-labelledby="mystic-tab-wuxing"
+          >
             <div class="mystic-panel-head">
               <div>
                 <p class="eyebrow">五行生克 · 流转不息</p>
@@ -594,6 +628,7 @@ const bookSeals = ['三', '滴', '紫', '梅']
             </div>
           </NuxtLink>
         </div>
+        <p class="home-swipe-hint">← 左右滑动 · 三位老师 →</p>
       </div>
     </section>
 
