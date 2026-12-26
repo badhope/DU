@@ -4,7 +4,6 @@ import { NAV_GROUPS, UTILITY_NAV, isNavItemActive } from '~/utils/navigation'
 
 const route = useRoute()
 const { user } = useCurrentUser()
-const { theme, toggle: toggleTheme } = useTheme()
 const { open, closeDrawer } = useNavDrawer()
 const closeBtn = ref<HTMLButtonElement | null>(null)
 const drawerRef = ref<HTMLElement | null>(null)
@@ -70,7 +69,6 @@ onBeforeUnmount(() => {
   if (typeof document !== 'undefined') document.body.style.overflow = previousOverflow
 })
 
-const themeLabel = computed(() => (theme.value === 'dark' ? '切换到浅色模式' : '切换到暗色模式'))
 </script>
 
 <template>
@@ -187,10 +185,6 @@ const themeLabel = computed(() => (theme.value === 'dark' ? '切换到浅色模�
                   <NuxtLink to="/login?mode=register" class="btn btn-primary btn-sm" @click="closeDrawer">注册</NuxtLink>
                 </div>
               </template>
-              <button type="button" class="drawer-theme" :aria-label="themeLabel" @click="toggleTheme">
-                <AugurIcon :name="theme === 'dark' ? 'sun' : 'moon'" />
-                {{ theme === 'dark' ? '浅色' : '暗色' }}
-              </button>
             </footer>
           </aside>
         </Transition>

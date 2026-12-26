@@ -9,7 +9,7 @@ export default defineNuxtConfig({
       meta: [
         { charset: 'utf-8' },
         { name: 'viewport', content: 'width=device-width, initial-scale=1, viewport-fit=cover' },
-        { name: 'theme-color', content: '#f6f0e3' },
+        { name: 'theme-color', content: '#050812' },
         {
           name: 'description',
           content: 'Augur 是一个以确定性排盘为事实底座的传统文化研究与自省平台：两师独立会诊、古籍原文可核、应验簿长期校准。',
@@ -21,13 +21,14 @@ export default defineNuxtConfig({
         { rel: 'stylesheet', href: '/main.css' },
         { rel: 'stylesheet', href: '/day.css' },
         { rel: 'stylesheet', href: '/nav.css' },
-        { rel: 'stylesheet', href: '/theme-dark.css', id: 'theme-dark', media: 'not all' },
+        { rel: 'stylesheet', href: '/theme-dark.css', id: 'theme-dark' },
+        { rel: 'stylesheet', href: '/xuanqiong.css', id: 'theme-xuanqiong' },
       ],
       script: [
         {
           key: 'augur-theme-init',
           innerHTML:
-            "(function(){var d=document.documentElement;var t='light';try{t=localStorage.getItem('augur-theme')==='dark'?'dark':'light'}catch(e){}d.dataset.theme=t;var l=document.getElementById('theme-dark');if(l&&t==='dark'){l.media='all';}})();",
+            "(function(){document.documentElement.dataset.theme='dark';})();",
         },
       ],
     },
