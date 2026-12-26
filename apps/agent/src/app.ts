@@ -19,7 +19,7 @@ app.get('/health', (c) => {
   return c.json({
     ok: true,
     service: 'augur-agent',
-    version: '0.1.4',
+    version: '0.1.5',
     mode: ready ? 'mastra' : 'local',
     model: ready ? agentModelId : null,
     models,
@@ -36,7 +36,7 @@ app.get('/api/harness/metrics', (c) => {
     ok: true,
     data: {
       service: 'augur-agent',
-      version: '0.1.4',
+      version: '0.1.5',
       modelPlan: getAdvisorModelIds(),
       tools: listConsultToolIds(),
       maxSteps: resolveAgentMaxSteps(),

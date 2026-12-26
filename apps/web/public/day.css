@@ -2940,3 +2940,108 @@ html[data-theme='dark'] .cloud-ribbon {
     opacity: 0.62;
   }
 }
+
+/* ── 手机首页减负：三副镜片 / 三师改为横向滑动，玄览图谱改为移动端页签 ── */
+.home-swipe-hint { display: none; }
+.mystic-mobile-tabs { display: none; }
+
+@media (max-width: 980px) {
+  .systems-grid,
+  .home-masters {
+    display: flex;
+    grid-template-columns: none;
+    gap: 14px;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding: 4px 2px 16px;
+    margin: 0;
+  }
+
+  .systems-grid::-webkit-scrollbar,
+  .home-masters::-webkit-scrollbar { display: none; }
+
+  .systems-grid .system-card {
+    flex: 0 0 min(86%, 360px);
+    scroll-snap-align: start;
+    min-height: 0;
+    padding: 22px 20px 20px;
+    border-radius: 22px;
+  }
+
+  .systems-grid .system-art {
+    height: 118px;
+    padding: 12px;
+    margin-bottom: 14px;
+    border-radius: 16px;
+  }
+
+  .systems-grid .system-card h3 { font-size: 27px; }
+  .systems-grid .system-one-line { font-size: 15px; line-height: 1.7; }
+
+  .home-masters .home-master {
+    flex: 0 0 min(84%, 320px);
+    scroll-snap-align: start;
+    padding: 18px;
+    border-radius: 20px;
+  }
+
+  .home-masters .home-master p { font-size: 14.5px; }
+
+  .home-swipe-hint {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 6px;
+    margin: -4px 2px 0;
+    color: var(--muted);
+    font-size: 12.5px;
+    letter-spacing: 0.04em;
+  }
+
+  .mystic-mobile-tabs {
+    display: flex;
+    gap: 6px;
+    width: fit-content;
+    max-width: 100%;
+    margin: 0 auto 16px;
+    padding: 4px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--card);
+    box-shadow: var(--shadow-sm);
+  }
+
+  .mystic-mobile-tabs button {
+    min-height: 42px;
+    padding: 8px 22px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink-soft);
+    font: inherit;
+    font-size: 15px;
+    line-height: 1.2;
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease;
+  }
+
+  .mystic-mobile-tabs button.active {
+    background: var(--red);
+    color: #fff8ee;
+  }
+
+  .mystic-mobile-tabs button:focus-visible {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+  }
+
+  .mystic-showcase-grid .mystic-panel.is-mobile-hidden { display: none; }
+}
+
+@media (hover: none) and (max-width: 980px) {
+  .systems-grid .system-card:hover,
+  .home-masters .home-master:hover { transform: none; }
+}

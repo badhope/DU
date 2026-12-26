@@ -3,13 +3,13 @@
 > 先算事实，再谈选择。
 
 [![CI](https://github.com/badhope/augur/actions/workflows/ci.yml/badge.svg)](https://github.com/badhope/augur/actions/workflows/ci.yml)
-[![Version](https://img.shields.io/badge/version-0.1.4-c0392b)](https://github.com/badhope/augur/releases/tag/v0.1.4)
+[![Version](https://img.shields.io/badge/version-0.1.5-c0392b)](https://github.com/badhope/augur/releases/tag/v0.1.5)
 [![License](https://img.shields.io/badge/license-MIT-2c6e49)](LICENSE)
 [![Nuxt](https://img.shields.io/badge/Nuxt-4.x-00DC82)](https://nuxt.com)
 [![Mastra](https://img.shields.io/badge/Agent-Mastra-111827)](https://mastra.ai)
 [![StarBridge 星桥 · 本站帮点](https://starbridge.badhope.top/badge/5.svg)](https://starbridge.badhope.top/p/badhope/augur)
 
-**当前版本：** `0.1.4` · **运行环境：** Node.js ≥ 22.5 · **当前状态：** 已上线（https://augur.badhope.top）
+**当前版本：** `0.1.5` · **运行环境：** Node.js ≥ 22.5 · **当前状态：** 已上线（https://augur.badhope.top）
 
 Augur 是一个**独立 Web 平台**。名字取自古罗马的“观兆者、占卜师”，对应平台观象问事、先算事实的定位；它不是社交软件里的机器人插件，也不只是一个 AI 聊天壳。平台以传统文化研究为底座：
 
@@ -22,11 +22,12 @@ Augur 是一个**独立 Web 平台**。名字取自古罗马的“观兆者、�
 - **默认引擎离线可用**：历法四柱、紫微斗数、梅花易数与古籍引文均由本机确定性算法给出；首页「今日一卦」同步展示当日年/月/日干支与日主五行，**关于页**说明默认算法边界；
 - **引必有用**：古籍引文只列本次盘面实际检索到或断语实际用到的原文；用不到的典籍不挂名、不凑数，没有匹配时整段引文隐藏；
 - **阅读与检索**：章节页支持检索命中自动定位、命中计数、上一处/下一处与字号记忆；「检索本书」直达限定该书的全书检索；卷次按顺序排列，源语料的占位章节名在展示时自动整理；手机端提供可筛选的章节目录抽屉，不再把长目录压到文末。
+- **手机首页减负**：窄屏下三副镜片与三师改为横向滑动卡片（保留桌面三栏）；八卦玄览与五行轮转收成移动端页签，一次只看一张图谱；配合收起的四象条，首页不再是一路纵向堆到底。
 - **多级导航与全站速查**：顶部四组下拉导航（问占 / 排盘 / 典籍 / 手记）+ 频道内吸顶二级栏 + 移动端目录抽屉；支持 `/` 或 `⌘K` 唤起命令面板，跨页面、知识词条、十二部典籍与文章即时搜索；典籍按六门学问分类并可切换书目/全文检索视图，文章与三师页支持分类计数与视图页签；
 - **Agent harness**：主模型超时/异常/空返回时按配置顺序回退备用模型，单轮限制工具调用步数；每次会诊记录 traceId、尝试链、工具调用与 Token，后台与报告页可观测，全部失败时无感降级本地规则。
 - **交互打磨**：导航下拉支持悬停展开、首次点击固定、再次点击收起，组间切换不再残留双面板，页面滚动自动收起；命令面板与移动抽屉支持 Tab 焦点循环与关闭后焦点归位；移动端「目录」带文字、全屏速查右上角明确关闭、触控目标提升到 40px；排盘页去掉重复二级栏；长标题自动平衡换行。
 
-当前版本：`0.1.4`。仓库只保留 Augur 平台代码，旧版实现、旧静态站和旧发布均已移除。正式入口为 **https://augur.badhope.top**：应用与 SQLite 运行在腾讯云轻量应用服务器，香港节点做 TLS 终结与反代；裸 IP `http://119.29.75.145` 保留为应急入口（域名直连腾讯云会被未备案拦截，必须走香港反代）。
+当前版本：`0.1.5`。仓库只保留 Augur 平台代码，旧版实现、旧静态站和旧发布均已移除。正式入口为 **https://augur.badhope.top**：应用与 SQLite 运行在腾讯云轻量应用服务器，香港节点做 TLS 终结与反代；裸 IP `http://119.29.75.145` 保留为应急入口（域名直连腾讯云会被未备案拦截，必须走香港反代）。
 
 ---
 
@@ -172,7 +173,7 @@ npm run check            # typecheck + boundaries + test + content + build 一�
 - 源码不得含常见密钥形态（`sk-`、`ghp_`、`AKIA`、私钥头）；
 - `createReading`、Agent HTTP 入口、Mastra 工作流必须包含 `checkSafety` / `isBlocking`，问事 POST 必须走 `createReading`；
 - 页面必须含中文内容、标题为中文、`html lang="zh-CN"`；
-- 所有 workspace 版本号匹配 `MAJOR.MINOR.PATCH`（当前 `0.1.4`），且不得提交 `.env`；
+- 所有 workspace 版本号匹配 `MAJOR.MINOR.PATCH`（当前 `0.1.5`），且不得提交 `.env`；
 - Agent 模块不得依赖 `@augur/db` / `better-sqlite3` / `drizzle-orm` / Web 内部代码；
 - 公版语料 manifest 至少 12 部、150 万字。
 
