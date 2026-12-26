@@ -108,7 +108,7 @@ function resetView() {
   filter.value = 'all'
 }
 
-async function resolve(row: LedgerRow, status: 'hit' | 'miss' | 'unknown') {
+async function resolve(row: LedgerRow, status: LedgerRow['status']) {
   if (busyId.value) return
   busyId.value = row.id
   errorText.value = ''
@@ -259,6 +259,12 @@ async function resolve(row: LedgerRow, status: 'hit' | 'miss' | 'unknown') {
                 <span v-if="row.status === 'hit'">已在 {{ row.resolvedAt ? formatDate(row.resolvedAt) : '—' }} 确认应验。</span>
                 <span v-else-if="row.status === 'miss'">已在 {{ row.resolvedAt ? formatDate(row.resolvedAt) : '—' }} 确认未应验。</span>
                 <span v-else>已标记为说不清，不计入应验率。</span>
+                <button
+                  type="button"
+                  class="claim-remark"
+                  :disabled="busyId === row.id"
+                  @click="resolve(row, 'pending')"
+                >改判 / 撤回</button>
               </div>
             </article>
           </div>

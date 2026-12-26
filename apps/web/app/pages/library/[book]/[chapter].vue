@@ -12,11 +12,16 @@ const bookId = computed(() => String(route.params.book ?? ''))
 const chapterId = computed(() => String(route.params.chapter ?? ''))
 const queryKeyword = computed(() => String(route.query.q ?? '').trim())
 const fontSize = ref<'sm' | 'md' | 'lg'>('md')
+const readerRef = ref<HTMLElement | null>(null)
+const currentMatch = ref(0)
 
 const { data: res, error, refresh } = await useFetch<{ ok: boolean; data: ChapterPayload }>('/api/library/chapter', {
   query: computed(() => ({ book: bookId.value, chapter: chapterId.value })),
   key: computed(() => `chapter-${bookId.value}-${chapterId.value}`),
 })
+
+const data = computed(() => res.value?.data ?? null)
+if ((error.value || !data.value) && useRequestEvent()) setResponseStatus(useRequestEvent()!, 404)
 
 watch(
   () => [route.params.book, route.params.chapter],
@@ -25,8 +30,61 @@ watch(
   },
 )
 
-const data = computed(() => res.value?.data ?? null)
-if ((error.value || !data.value) && useRequestEvent()) setResponseStatus(useRequestEvent()!, 404)
+const matchCount = computed(() => {
+  const keyword = queryKeyword.value
+  const text = data.value?.chapter.text ?? ''
+  if (!keyword || !text) return 0
+  try {
+    return (text.match(new RegExp(escapeRegExp(keyword), 'gi')) ?? []).length
+  } catch {
+    return 0
+  }
+})
+
+async function scrollToMatch(index: number) {
+  await nextTick()
+  const marks = readerRef.value?.querySelectorAll<HTMLElement>('mark')
+  if (!marks?.length) return
+  const safeIndex = ((index % marks.length) + marks.length) % marks.length
+  currentMatch.value = safeIndex
+  marks.forEach((mark, i) => mark.classList.toggle('is-current', i === safeIndex))
+  marks[safeIndex]?.scrollIntoView({ block: 'center', behavior: 'instant' })
+}
+
+function stepMatch(delta: number) {
+  if (matchCount.value < 1) return
+  void scrollToMatch(currentMatch.value + delta)
+}
+
+watch(queryKeyword, () => {
+  currentMatch.value = 0
+  if (queryKeyword.value) void scrollToMatch(0)
+  else readerRef.value?.querySelectorAll('mark.is-current').forEach((el) => el.classList.remove('is-current'))
+})
+
+watch(
+  () => data.value?.chapter.id,
+  (nextId, prevId) => {
+    if (!nextId || nextId === prevId) return
+    currentMatch.value = 0
+    if (queryKeyword.value) window.setTimeout(() => void scrollToMatch(0), 160)
+  },
+)
+
+onMounted(() => {
+  try {
+    const saved = window.localStorage.getItem('augur-reader-size')
+    if (saved === 'sm' || saved === 'md' || saved === 'lg') fontSize.value = saved
+  } catch {}
+  if (queryKeyword.value) window.setTimeout(() => void scrollToMatch(0), 160)
+})
+
+watch(fontSize, (value) => {
+  try {
+    window.localStorage.setItem('augur-reader-size', value)
+  } catch {}
+})
+
 const paragraphs = computed(() => {
   const text = data.value?.chapter.text ?? ''
   return text
@@ -103,8 +161,16 @@ useHead({
             <button type="button" class="chip" :class="{ active: fontSize === 'md' }" @click="fontSize = 'md'">中</button>
             <button type="button" class="chip" :class="{ active: fontSize === 'lg' }" @click="fontSize = 'lg'">大</button>
           </div>
-          <div style="display: flex; gap: 8px; align-items: center; flex-wrap: wrap">
-            <span v-if="queryKeyword" class="tag tag-gold">当前高亮：{{ queryKeyword }}</span>
+          <div class="reader-tools">
+            <template v-if="queryKeyword">
+              <span class="tag tag-gold">
+                <span class="match-tag-label">当前高亮：</span>{{ queryKeyword }}<template v-if="matchCount"> · {{ currentMatch + 1 }} / {{ matchCount }}</template>
+              </span>
+              <template v-if="matchCount > 1">
+                <button type="button" class="btn btn-outline btn-sm" @click="stepMatch(-1)">上一处</button>
+                <button type="button" class="btn btn-outline btn-sm" @click="stepMatch(1)">下一处</button>
+              </template>
+            </template>
             <NuxtLink :to="`/library?book=${encodeURIComponent(data.book.id)}`" class="btn btn-ghost btn-sm">检索本书</NuxtLink>
           </div>
         </div>
@@ -114,7 +180,7 @@ useHead({
           <p class="chapter-sub">
             《{{ data.book.title }}》 · {{ data.book.author }} · {{ formatNumber(data.chapter.chars) }} 字 · {{ data.book.license }}
           </p>
-          <div class="classical-text" :class="`size-${fontSize}`">
+          <div ref="readerRef" class="classical-text" :class="`size-${fontSize}`">
             <p v-for="(paragraph, index) in paragraphs" :key="index" v-html="renderParagraph(paragraph)" />
           </div>
           <div class="chapter-pager">
@@ -128,6 +194,14 @@ useHead({
           </div>
         </article>
       </main>
+
+      <div v-if="queryKeyword && matchCount" class="match-fab no-print" role="group" aria-label="检索命中导航">
+        <span class="match-fab-count">“{{ queryKeyword }}” <strong>{{ currentMatch + 1 }} / {{ matchCount }}</strong></span>
+        <template v-if="matchCount > 1">
+          <button type="button" @click="stepMatch(-1)">上一处</button>
+          <button type="button" @click="stepMatch(1)">下一处</button>
+        </template>
+      </div>
     </div>
   </div>
 </template>

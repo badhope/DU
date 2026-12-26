@@ -137,6 +137,32 @@ const tocItems = computed(() => {
   return items
 })
 
+const activeToc = ref('')
+let tocObserver: IntersectionObserver | null = null
+
+function setupTocObserver() {
+  tocObserver?.disconnect()
+  const sections = tocItems.value
+    .map((item) => document.getElementById(item.id))
+    .filter((el): el is HTMLElement => Boolean(el))
+  if (!sections.length) return
+  activeToc.value = sections[0]!.id
+  tocObserver = new IntersectionObserver(
+    (entries) => {
+      const visible = entries
+        .filter((entry) => entry.isIntersecting)
+        .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top)
+      if (visible[0]?.target.id) activeToc.value = visible[0].target.id
+    },
+    { rootMargin: '-32% 0px -55% 0px', threshold: 0 },
+  )
+  sections.forEach((section) => tocObserver!.observe(section))
+}
+
+onMounted(() => nextTick(setupTocObserver))
+watch(tocItems, () => nextTick(setupTocObserver), { deep: true })
+onBeforeUnmount(() => tocObserver?.disconnect())
+
 const copied = ref(false)
 const sharing = ref(false)
 const shareError = ref('')
@@ -359,7 +385,14 @@ function formatAgentNote(note: string) {
 
       <nav class="report-toc no-print" aria-label="报告目录">
         <span class="report-toc-label">目录</span>
-        <a v-for="item in tocItems" :key="item.id" :href="`#${item.id}`">{{ item.label }}</a>
+        <a
+          v-for="item in tocItems"
+          :key="item.id"
+          :href="`#${item.id}`"
+          :class="{ active: activeToc === item.id }"
+          :aria-current="activeToc === item.id ? 'location' : undefined"
+          >{{ item.label }}</a
+        >
       </nav>
 
       <div v-if="notice" class="notice-box" style="margin-top: 24px">
