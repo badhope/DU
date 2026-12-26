@@ -502,3 +502,316 @@ html[data-theme='dark'] select.input:focus {
     transition: none;
   }
 }
+
+/* ==========================================================================
+   玄穹观星台 · 3D 星盘、视差星尘与交互景深（v0.2.1 深化）
+   ========================================================================== */
+
+html[data-theme='dark'] .home-hero {
+  background: #040811;
+}
+
+/* 主视觉现在由 HeroCosmos 组件分层渲染（可倾斜 / 可视差），移除旧的静态伪元素背景 */
+html[data-theme='dark'] .home-hero::before,
+html[data-theme='dark'] .home-hero::after {
+  display: none;
+  content: none;
+}
+
+.hero-cosmos {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hero-cosmos__scene {
+  position: absolute;
+  inset: -2.4%;
+  transform: perspective(1300px) rotateX(var(--hero-rx, 0deg)) rotateY(var(--hero-ry, 0deg));
+  transform-style: preserve-3d;
+  transition: transform 0.45s cubic-bezier(0.2, 0.75, 0.2, 1);
+  will-change: transform;
+}
+
+.hero-cosmos__art {
+  position: absolute;
+  inset: 0;
+  background: url('/images/xuanqiong-hero.webp') right center / cover no-repeat;
+  transform: translate3d(var(--hero-shift-x, 0px), var(--hero-shift-y, 0px), 0) scale(1.035);
+  transition: transform 0.45s cubic-bezier(0.2, 0.75, 0.2, 1);
+  will-change: transform;
+}
+
+.hero-cosmos__halo {
+  position: absolute;
+  left: 59%;
+  top: 43%;
+  width: min(48vw, 700px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) translate3d(var(--hero-orbit-x, 0px), var(--hero-orbit-y, 0px), 0);
+  background: radial-gradient(circle, rgba(226, 91, 63, 0.34) 0%, rgba(216, 179, 107, 0.16) 20%, rgba(98, 194, 174, 0.07) 40%, transparent 68%);
+  filter: blur(18px);
+  mix-blend-mode: screen;
+  animation: hero-halo-breathe 7s ease-in-out infinite alternate;
+  transition: transform 0.5s ease-out;
+}
+
+.hero-cosmos__orbit {
+  position: absolute;
+  left: 59%;
+  top: 43%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  pointer-events: none;
+  mix-blend-mode: screen;
+  opacity: 0.55;
+  border: 1px solid rgba(240, 211, 154, 0.26);
+  box-shadow: 0 0 22px rgba(216, 179, 107, 0.12), inset 0 0 28px rgba(226, 91, 63, 0.08);
+  transform: translate(-50%, -50%) rotateX(68deg) rotateZ(0deg);
+}
+
+.hero-cosmos__orbit::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: -4px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f5dca9;
+  box-shadow: 0 0 14px 3px rgba(240, 211, 154, 0.6);
+}
+
+.hero-cosmos__orbit--a {
+  width: min(43vw, 630px);
+  animation: hero-orbit-spin 44s linear infinite;
+}
+
+.hero-cosmos__orbit--b {
+  width: min(34vw, 500px);
+  border-style: dashed;
+  border-color: rgba(216, 179, 107, 0.3);
+  animation: hero-orbit-spin 30s linear infinite reverse;
+  animation-delay: -8s;
+}
+
+.hero-cosmos__orbit--c {
+  width: min(39vw, 570px);
+  border-color: rgba(98, 194, 174, 0.24);
+  box-shadow: 0 0 20px rgba(98, 194, 174, 0.1), inset 0 0 26px rgba(216, 179, 107, 0.06);
+  animation: hero-orbit-spin-y 56s linear infinite;
+  animation-delay: -16s;
+}
+
+.hero-cosmos__dust {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0.55;
+  transform: translate3d(var(--hero-dust-x, 0px), var(--hero-dust-y, 0px), 0);
+  transition: transform 0.6s ease-out;
+  animation: hero-dust-twinkle 9s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+.hero-cosmos__veil {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(90deg, rgba(4, 8, 17, 0.985) 0%, rgba(4, 8, 17, 0.95) 28%, rgba(4, 8, 17, 0.64) 47%, rgba(4, 8, 17, 0.16) 66%, rgba(4, 8, 17, 0.34) 100%),
+    linear-gradient(180deg, rgba(4, 8, 17, 0.7) 0%, transparent 14%, transparent 70%, rgba(5, 9, 18, 0.97) 100%);
+}
+
+@keyframes hero-halo-breathe {
+  from { opacity: 0.62; filter: blur(16px); }
+  to { opacity: 1; filter: blur(22px); }
+}
+
+@keyframes hero-orbit-spin {
+  from { transform: translate(-50%, -50%) rotateX(68deg) rotateZ(0deg); }
+  to { transform: translate(-50%, -50%) rotateX(68deg) rotateZ(360deg); }
+}
+
+@keyframes hero-orbit-spin-y {
+  from { transform: translate(-50%, -50%) rotateY(64deg) rotateZ(12deg); }
+  to { transform: translate(-50%, -50%) rotateY(64deg) rotateZ(372deg); }
+}
+
+@keyframes hero-dust-twinkle {
+  0%, 100% { opacity: 0.28; }
+  50% { opacity: 0.9; }
+}
+
+/* ── 首屏文案入场：逐层浮起，避免静态截图感 ─────────────── */
+@keyframes hero-copy-rise {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+    filter: blur(7px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+html[data-theme='dark'] .home-hero .mansion-ribbon {
+  animation: hero-copy-rise 0.7s cubic-bezier(0.2, 0.75, 0.2, 1) both;
+}
+
+html[data-theme='dark'] .home-hero-copy > * {
+  animation: hero-copy-rise 0.85s cubic-bezier(0.2, 0.75, 0.2, 1) both;
+}
+
+html[data-theme='dark'] .home-hero-copy > *:nth-child(1) { animation-delay: 0.06s; }
+html[data-theme='dark'] .home-hero-copy > *:nth-child(2) { animation-delay: 0.13s; }
+html[data-theme='dark'] .home-hero-copy > *:nth-child(3) { animation-delay: 0.2s; }
+html[data-theme='dark'] .home-hero-copy > *:nth-child(4) { animation-delay: 0.26s; }
+html[data-theme='dark'] .home-hero-copy > *:nth-child(5) { animation-delay: 0.32s; }
+html[data-theme='dark'] .home-hero-copy > *:nth-child(6) { animation-delay: 0.38s; }
+html[data-theme='dark'] .home-hero-copy > *:nth-child(7) { animation-delay: 0.44s; }
+
+html[data-theme='dark'] .home-hero .stat-strip {
+  animation: hero-copy-rise 0.85s 0.36s cubic-bezier(0.2, 0.75, 0.2, 1) both;
+}
+
+/* ── 滚动显现与卡片 3D 倾斜 ──────────────────────────────── */
+html.cosmic-reveal-ready [data-reveal] {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 0.65s cubic-bezier(0.2, 0.75, 0.2, 1),
+    transform 0.65s cubic-bezier(0.2, 0.75, 0.2, 1);
+}
+
+html.cosmic-reveal-ready [data-reveal].is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+[data-tilt] {
+  --tilt-rx: 0deg;
+  --tilt-ry: 0deg;
+  transform-style: preserve-3d;
+  transition:
+    transform 0.32s cubic-bezier(0.2, 0.75, 0.2, 1),
+    border-color 0.25s ease,
+    box-shadow 0.3s ease;
+  will-change: transform;
+}
+
+[data-tilt].is-tilting {
+  transform: perspective(950px) rotateX(var(--tilt-rx)) rotateY(var(--tilt-ry)) translateY(-4px);
+  border-color: rgba(240, 211, 154, 0.52) !important;
+  box-shadow:
+    0 26px 64px rgba(0, 0, 0, 0.52),
+    0 0 38px rgba(216, 179, 107, 0.14) !important;
+}
+
+/* 悬停主按钮的流光扫过 */
+html[data-theme='dark'] .btn-primary {
+  position: relative;
+  overflow: hidden;
+}
+
+html[data-theme='dark'] .btn-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(110deg, transparent 24%, rgba(255, 247, 230, 0.26) 48%, transparent 66%);
+  transform: translateX(-130%);
+  transition: transform 0.65s ease;
+  pointer-events: none;
+}
+
+html[data-theme='dark'] .btn-primary:hover:not(:disabled)::after {
+  transform: translateX(130%);
+}
+
+/* 数据数字的鎏金流光 */
+html[data-theme='dark'] .stat-value {
+  background-size: 220% auto;
+  animation: stat-sheen 8s linear infinite;
+}
+
+@keyframes stat-sheen {
+  0% { background-position: 0% center; }
+  100% { background-position: 220% center; }
+}
+
+/* ── 全站背景星盘随鼠标轻微视差 ─────────────────────────── */
+html[data-theme='dark'] .celestial-backdrop .astrolabe-backdrop {
+  transform: translate3d(var(--parallax-x, 0px), var(--parallax-y, 0px), 0);
+  transition: transform 0.35s ease-out;
+}
+
+/* ── 平板与手机：保留星盘层次但收束 3D 轨道与星尘 ───────── */
+@media (max-width: 980px) {
+  .hero-cosmos__scene {
+    inset: 0;
+    transform: none;
+    transition: none;
+  }
+
+  .hero-cosmos__art {
+    background: url('/images/xuanqiong-hero.webp') 78% 0% / auto 430px no-repeat;
+    transform: none;
+    transition: none;
+  }
+
+  .hero-cosmos__orbit {
+    display: none;
+  }
+
+  .hero-cosmos__halo {
+    left: 72%;
+    top: 13%;
+    width: 340px;
+    filter: blur(22px);
+    opacity: 0.6;
+  }
+
+  .hero-cosmos__veil {
+    background: linear-gradient(180deg, rgba(4, 8, 17, 0.68) 0%, rgba(4, 8, 17, 0.88) 42%, rgba(4, 8, 17, 0.98) 84%);
+  }
+}
+
+@media (max-width: 720px) {
+  .hero-cosmos__art {
+    background-size: auto 340px;
+    background-position: 78% 0%;
+  }
+
+  .hero-cosmos__dust {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme='dark'] .home-hero .mansion-ribbon,
+  html[data-theme='dark'] .home-hero-copy > *,
+  html[data-theme='dark'] .home-hero .stat-strip,
+  .hero-cosmos__halo,
+  .hero-cosmos__orbit,
+  .hero-cosmos__dust,
+  html[data-theme='dark'] .stat-value {
+    animation: none !important;
+  }
+
+  html.cosmic-reveal-ready [data-reveal] {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  [data-tilt].is-tilting {
+    transform: none !important;
+  }
+
+  html[data-theme='dark'] .btn-primary::after {
+    display: none;
+  }
+}

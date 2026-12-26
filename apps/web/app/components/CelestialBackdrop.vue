@@ -105,7 +105,7 @@ onMounted(() => {
   const cv: HTMLCanvasElement = canvas
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
-  const darkPalette = ['#fff6df', '#ffe6ae', '#cfe4ff', '#c8bdff', '#a9f3e2']
+  const darkPalette = ['#fff6df', '#ffe6ae', '#d8b36b', '#8fe0cf', '#f08a6d', '#cfe4ff']
   const lightPalette = ['#b28a48', '#8b6a36', '#c49a58', '#5f8475', '#b14632']
   let width = 0
   let height = 0
@@ -118,7 +118,7 @@ onMounted(() => {
 
   function makeStars() {
     if (darkMode) {
-      const count = Math.max(46, Math.min(150, Math.round((width * height) / 13500)))
+      const count = Math.max(64, Math.min(190, Math.round((width * height) / 10500)))
       stars = Array.from({ length: count }, () => ({
         x: Math.random() * width,
         y: Math.random() * height,
@@ -191,7 +191,7 @@ onMounted(() => {
           if (distSq > 115 * 115) continue
           const dist = Math.sqrt(distSq)
           const alpha = (1 - dist / 115) * 0.07
-          ctx.strokeStyle = `rgba(210, 195, 255, ${alpha.toFixed(3)})`
+          ctx.strokeStyle = `rgba(216, 179, 107, ${alpha.toFixed(3)})`
           ctx.beginPath()
           ctx.moveTo(a.x, a.y)
           ctx.lineTo(b.x, b.y)
@@ -258,6 +258,8 @@ onMounted(() => {
     if (event.pointerType === 'touch') return
     root.style.setProperty('--mx', `${event.clientX}px`)
     root.style.setProperty('--my', `${event.clientY}px`)
+    root.style.setProperty('--parallax-x', `${((event.clientX / Math.max(width, 1) - 0.5) * 26).toFixed(1)}px`)
+    root.style.setProperty('--parallax-y', `${((event.clientY / Math.max(height, 1) - 0.5) * 18).toFixed(1)}px`)
   }
 
   themeObserver = new MutationObserver(() => {

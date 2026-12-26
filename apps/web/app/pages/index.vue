@@ -198,6 +198,7 @@ const bookSeals = ['三', '滴', '紫', '梅']
   <div class="home-page">
     <!-- Hero -->
     <section class="home-hero">
+      <HeroCosmos />
       <div class="container">
         <StarMansionRibbon />
         <div class="home-hero-grid">
@@ -309,7 +310,7 @@ const bookSeals = ['三', '滴', '紫', '梅']
     </section>
 
     <!-- 三步演示 -->
-    <section class="section how-section">
+    <section class="section how-section" data-reveal>
       <div class="container">
         <div class="home-head-center">
           <p class="eyebrow">一次问事 · 三步看懂</p>
@@ -416,9 +417,9 @@ const bookSeals = ['三', '滴', '紫', '梅']
     </section>
 
     <!-- 今日一卦 -->
-    <section class="section-tight">
+    <section class="section-tight" data-reveal>
       <div class="container">
-        <div v-if="today && today.cast" class="today-card">
+        <div v-if="today && today.cast" class="today-card" data-tilt>
           <div class="today-left">
             <div>
               <p class="today-date">{{ formatDate(today.date) }} · {{ today.lunar }}</p>
@@ -483,7 +484,7 @@ const bookSeals = ['三', '滴', '紫', '梅']
     </section>
 
     <!-- 三套系统 -->
-    <section class="section">
+    <section class="section" data-reveal>
       <div class="container">
         <div class="home-head-center">
           <p class="eyebrow">三套语言 · 各有边界</p>
@@ -491,7 +492,7 @@ const bookSeals = ['三', '滴', '紫', '梅']
           <p class="section-desc">不是三张彩票。先固定每套系统算出来的事实，再讨论怎么读。</p>
         </div>
         <div class="systems-grid">
-          <article v-for="item in systems" :key="item.title" class="system-card" :data-glyph="item.glyph" :data-accent="item.accent">
+          <article v-for="item in systems" :key="item.title" class="system-card" :data-glyph="item.glyph" :data-accent="item.accent" data-tilt>
             <div class="system-art" aria-hidden="true">
               <!-- 八字：四柱 -->
               <svg v-if="item.art === 'bazi'" viewBox="0 0 280 120">
@@ -545,7 +546,7 @@ const bookSeals = ['三', '滴', '紫', '梅']
     </section>
 
     <!-- 玄览：八卦与五行 -->
-    <section class="section-tight">
+    <section class="section-tight" data-reveal>
       <div class="container">
         <CloudDivider label="玄览 · 八卦与五行" />
         <div class="home-head-center">
@@ -576,6 +577,7 @@ const bookSeals = ['三', '滴', '紫', '梅']
         <div class="mystic-showcase-grid">
           <div
             class="mystic-panel"
+            data-tilt
             :class="{ 'is-mobile-hidden': mysticTab !== 'bagua' }"
             id="mystic-panel-bagua"
             role="tabpanel"
@@ -593,6 +595,7 @@ const bookSeals = ['三', '滴', '紫', '梅']
           </div>
           <div
             class="mystic-panel"
+            data-tilt
             :class="{ 'is-mobile-hidden': mysticTab !== 'wuxing' }"
             id="mystic-panel-wuxing"
             role="tabpanel"
@@ -613,14 +616,14 @@ const bookSeals = ['三', '滴', '紫', '梅']
     </section>
 
     <!-- 三师 -->
-    <section class="section">
+    <section class="section" data-reveal>
       <div class="container">
         <div class="home-head-center">
           <p class="eyebrow">三师 · 三种门派</p>
           <h2 class="home-h2">不争谁最准，先让各自把话说完</h2>
         </div>
         <div class="home-masters">
-          <NuxtLink v-for="master in activeMasters" :key="master.id" to="/masters" class="home-master">
+          <NuxtLink v-for="master in activeMasters" :key="master.id" to="/masters" class="home-master" data-tilt>
             <span class="master-glyph" :class="master.id">{{ master.glyph }}</span>
             <div>
               <h4>{{ master.name }}</h4>
@@ -634,10 +637,10 @@ const bookSeals = ['三', '滴', '紫', '梅']
     </section>
 
     <!-- 底稿：典籍 + 文章 -->
-    <section class="section-tight">
+    <section class="section-tight" data-reveal>
       <div class="container">
         <div class="home-split">
-          <div class="home-library-card">
+          <div class="home-library-card" data-tilt>
             <div class="card-head-row">
               <div>
                 <p class="eyebrow">典籍底座</p>
@@ -665,7 +668,7 @@ const bookSeals = ['三', '滴', '紫', '梅']
             </p>
           </div>
 
-          <div class="home-articles-card">
+          <div class="home-articles-card" data-tilt>
             <div class="card-head-row">
               <div>
                 <p class="eyebrow">方法论 · 站内文章</p>
@@ -689,7 +692,7 @@ const bookSeals = ['三', '滴', '紫', '梅']
     </section>
 
     <!-- 边界 -->
-    <section class="section-tight">
+    <section class="section-tight" data-reveal>
       <div class="container">
         <div class="boundary-card">
           <div>
@@ -721,7 +724,7 @@ const bookSeals = ['三', '滴', '紫', '梅']
     </section>
 
     <!-- 底部行动 -->
-    <section class="section">
+    <section class="section" data-reveal>
       <div class="container">
         <div class="home-cta">
           <CloudDivider compact />

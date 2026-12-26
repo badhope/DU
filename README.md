@@ -3,13 +3,13 @@
 > 先算事实，再谈选择。
 
 [![CI](https://github.com/badhope/augur/actions/workflows/ci.yml/badge.svg)](https://github.com/badhope/augur/actions/workflows/ci.yml)
-[![Version](https://img.shields.io/badge/version-0.2.0-c0392b)](https://github.com/badhope/augur/releases/tag/v0.2.0)
+[![Version](https://img.shields.io/badge/version-0.2.1-c0392b)](https://github.com/badhope/augur/releases/tag/v0.2.1)
 [![License](https://img.shields.io/badge/license-MIT-2c6e49)](LICENSE)
 [![Nuxt](https://img.shields.io/badge/Nuxt-4.x-00DC82)](https://nuxt.com)
 [![Mastra](https://img.shields.io/badge/Agent-Mastra-111827)](https://mastra.ai)
 [![StarBridge 星桥 · 本站帮点](https://starbridge.badhope.top/badge/5.svg)](https://starbridge.badhope.top/p/badhope/augur)
 
-**当前版本：** `0.2.0` · **运行环境：** Node.js ≥ 22.5 · **当前状态：** 已上线（https://augur.badhope.top）
+**当前版本：** `0.2.1` · **运行环境：** Node.js ≥ 22.5 · **当前状态：** 已上线（https://augur.badhope.top）
 
 Augur 是一个**独立 Web 平台**。名字取自古罗马的“观兆者、占卜师”，对应平台观象问事、先算事实的定位；它不是社交软件里的机器人插件，也不只是一个 AI 聊天壳。平台以传统文化研究为底座：
 
@@ -25,12 +25,13 @@ Augur 是一个**独立 Web 平台**。名字取自古罗马的“观兆者、�
 - **古篇章名重排**：十二部典籍的占位章节名替换为真实卷次/篇名提要（如《素问》卷一·上古天真论～金匮真言论、《灵枢》卷一·九鍼十二原～邪气藏府病形、《三命通会》区分通行本与四库本）；按卷次重排并统一把序跋、提要、集注等附录排到正文之后，首章直接进入可读正文；章节 id 与原文逐字未改，引文与知识库链接保持稳定。
 - **引文回查与分享**：每份报告与只读分享页里的每条古籍引文都带「回原文核对」按钮，直接跳到限定了书目的阅览室检索结果；生成只读分享后，链接会以可选中输入框留在报告页，方便再次复制或核对，不必只依赖一次性剪贴板。
 - **玄穹观星台默认视觉**：全站默认切换到玄夜星空主题：玄黑墨蓝底、鎏金铜环星盘、朱砂日食、青玉云气与观星台远山；首页首屏使用 16:9 玄穹观星台主视觉（`/images/xuanqiong-hero.webp`），保留原有标题、问事入口与数据条，新增「仰观天象，俯察人事；以盘为镜，以书为证。」题记；全站导航、按钮、卡片、内页与暗色报告页沿用同一套金／朱砂／青玉 token；移除显眼的浅色切换入口，避免一按回到旧纸笺风。
+- **玄穹 3D 景深与动效（v0.2.1）**：首页主视觉升级为 `HeroCosmos` 分层场景——跟手 3D 倾斜、星盘轨道环、呼吸日食光晕、星尘漂浮与视差；全站星空背景加密并改为金／青玉／朱砂星色与鎏金星座连线，星盘随鼠标轻微移动；首页文案逐层入场、区块滚动显现、按钮流光与数据数字鎏金流动；卡片支持 3D 倾斜与金边光晕（自动覆盖典籍、知识库、文章、摇签、排盘等内页卡片），触屏与 `prefers-reduced-motion` 自动关闭。
 - **手机首页减负**：窄屏下三副镜片与三师改为横向滑动卡片（保留桌面三栏）；八卦玄览与五行轮转收成移动端页签，一次只看一张图谱；配合收起的四象条，首页不再是一路纵向堆到底。
 - **多级导航与全站速查**：顶部四组下拉导航（问占 / 排盘 / 典籍 / 手记）+ 频道内吸顶二级栏 + 移动端目录抽屉；支持 `/` 或 `⌘K` 唤起命令面板，跨页面、知识词条、十二部典籍与文章即时搜索；典籍按六门学问分类并可切换书目/全文检索视图，文章与三师页支持分类计数与视图页签；
 - **Agent harness**：主模型超时/异常/空返回时按配置顺序回退备用模型，单轮限制工具调用步数；每次会诊记录 traceId、尝试链、工具调用与 Token，后台与报告页可观测，全部失败时无感降级本地规则。
 - **交互打磨**：导航下拉支持悬停展开、首次点击固定、再次点击收起，组间切换不再残留双面板，页面滚动自动收起；命令面板与移动抽屉支持 Tab 焦点循环与关闭后焦点归位；移动端「目录」带文字、全屏速查右上角明确关闭、触控目标提升到 40px；排盘页去掉重复二级栏；长标题自动平衡换行。
 
-当前版本：`0.2.0`。仓库只保留 Augur 平台代码，旧版实现、旧静态站和旧发布均已移除。正式入口为 **https://augur.badhope.top**：应用与 SQLite 运行在腾讯云轻量应用服务器，香港节点做 TLS 终结与反代；裸 IP `http://119.29.75.145` 保留为应急入口（域名直连腾讯云会被未备案拦截，必须走香港反代）。
+当前版本：`0.2.1`。仓库只保留 Augur 平台代码，旧版实现、旧静态站和旧发布均已移除。正式入口为 **https://augur.badhope.top**：应用与 SQLite 运行在腾讯云轻量应用服务器，香港节点做 TLS 终结与反代；裸 IP `http://119.29.75.145` 保留为应急入口（域名直连腾讯云会被未备案拦截，必须走香港反代）。
 
 ---
 
@@ -176,7 +177,7 @@ npm run check            # typecheck + boundaries + test + content + build 一�
 - 源码不得含常见密钥形态（`sk-`、`ghp_`、`AKIA`、私钥头）；
 - `createReading`、Agent HTTP 入口、Mastra 工作流必须包含 `checkSafety` / `isBlocking`，问事 POST 必须走 `createReading`；
 - 页面必须含中文内容、标题为中文、`html lang="zh-CN"`；
-- 所有 workspace 版本号匹配 `MAJOR.MINOR.PATCH`（当前 `0.2.0`），且不得提交 `.env`；
+- 所有 workspace 版本号匹配 `MAJOR.MINOR.PATCH`（当前 `0.2.1`），且不得提交 `.env`；
 - Agent 模块不得依赖 `@augur/db` / `better-sqlite3` / `drizzle-orm` / Web 内部代码；
 - 公版语料 manifest 至少 12 部、150 万字。
 
