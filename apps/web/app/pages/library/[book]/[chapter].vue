@@ -11,6 +11,14 @@ const route = useRoute()
 const bookId = computed(() => String(route.params.book ?? ''))
 const chapterId = computed(() => String(route.params.chapter ?? ''))
 const queryKeyword = computed(() => String(route.query.q ?? '').trim())
+const searchBookLink = computed(() => ({
+  path: '/library',
+  query: {
+    view: 'search',
+    book: bookId.value,
+    ...(queryKeyword.value ? { q: queryKeyword.value } : {}),
+  },
+}))
 const fontSize = ref<'sm' | 'md' | 'lg'>('md')
 const readerRef = ref<HTMLElement | null>(null)
 const currentMatch = ref(0)
@@ -171,7 +179,7 @@ useHead({
                 <button type="button" class="btn btn-outline btn-sm" @click="stepMatch(1)">下一处</button>
               </template>
             </template>
-            <NuxtLink :to="`/library?book=${encodeURIComponent(data.book.id)}`" class="btn btn-ghost btn-sm">检索本书</NuxtLink>
+            <NuxtLink :to="searchBookLink" class="btn btn-ghost btn-sm">检索本书</NuxtLink>
           </div>
         </div>
 

@@ -1,4 +1,5 @@
 import { getManifest, searchCorpusBalanced, resolveBooks } from '@augur/core'
+import { cleanChapterTitle, orderChapters } from '../../utils/chapter-nav'
 import { installCorpusReader } from '../../utils/corpus'
 import { apiFail, apiOk } from '../../utils/response'
 
@@ -19,6 +20,13 @@ export default defineEventHandler(async (event) => {
   const limit = Math.min(Math.max(Number(query.limit ?? 30), 1), 60)
   const hits = await searchCorpusBalanced(q, ids, limit)
   const bookByTitle = new Map(manifest.books.map((item) => [item.title, item]))
+  const displayTitles = new Map<string, string>()
+  for (const item of manifest.books) {
+    const ordered = orderChapters(item.files.flatMap((file) => file.chapters))
+    ordered.forEach((chapter, index) => {
+      displayTitles.set(`${item.id}:${chapter.id}`, cleanChapterTitle(chapter.title, index))
+    })
+  }
   return apiOk({
     query: q,
     count: hits.length,
@@ -27,7 +35,7 @@ export default defineEventHandler(async (event) => {
       return {
         book: hit.book,
         bookId: meta?.id ?? null,
-        chapter: hit.chapter,
+        chapter: meta ? (displayTitles.get(`${meta.id}:${hit.chapterId}`) ?? hit.chapter) : hit.chapter,
         chapterId: hit.chapterId,
         snippet: hit.snippet,
       }

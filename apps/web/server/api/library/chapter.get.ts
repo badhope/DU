@@ -1,4 +1,5 @@
 import { getChapter, getManifest } from '@augur/core'
+import { cleanChapterTitle, orderChapters } from '../../utils/chapter-nav'
 import { installCorpusReader } from '../../utils/corpus'
 import { apiFail, apiOk } from '../../utils/response'
 
@@ -16,20 +17,21 @@ export default defineEventHandler(async (event) => {
   const result = await getChapter(book, chapterId)
   if (!result) apiFail(404, 'CHAPTER_NOT_FOUND', '没有找到这一章')
 
-  const flat = book.files.flatMap((file) => file.chapters)
+  const flat = orderChapters(book.files.flatMap((file) => file.chapters))
   const index = flat.findIndex((item) => item.id === chapterId)
-  const prev = index > 0 ? { id: flat[index - 1]!.id, title: flat[index - 1]!.title } : null
-  const next = index >= 0 && index < flat.length - 1 ? { id: flat[index + 1]!.id, title: flat[index + 1]!.title } : null
+  const orderedIndex = Math.max(index, 0)
+  const prev = index > 0 ? { id: flat[index - 1]!.id, title: cleanChapterTitle(flat[index - 1]!.title, index - 1) } : null
+  const next = index >= 0 && index < flat.length - 1 ? { id: flat[index + 1]!.id, title: cleanChapterTitle(flat[index + 1]!.title, index + 1) } : null
 
   return apiOk({
     book: { id: book.id, title: book.title, author: book.author, dynasty: book.dynasty, license: book.license },
     chapter: {
       id: result.chapter.id,
-      title: result.chapter.title,
+      title: cleanChapterTitle(result.chapter.title, orderedIndex),
       chars: result.chapter.chars,
       text: result.chapter.text,
     },
-    chapters: flat.map((item) => ({ id: item.id, title: item.title, chars: item.chars })),
+    chapters: flat.map((item, chapterIndex) => ({ id: item.id, title: cleanChapterTitle(item.title, chapterIndex), chars: item.chars })),
     prev,
     next,
   })
