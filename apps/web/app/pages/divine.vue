@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { parseLongitudeInput } from '~/utils/form'
 useHead({
   title: '问事 · 两师独立会诊',
   meta: [{ name: 'description', content: '写下你正在权衡的具体处境，Augur 按确定性盘面生成两师独立会诊、古籍引文与可验证断言。' }],
@@ -28,7 +29,7 @@ const includeBirth = ref(false)
 const birthDate = ref('')
 const birthTime = ref('')
 const gender = ref<'female' | 'male' | 'unknown'>('unknown')
-const longitude = ref('')
+const longitude = ref<string | number>('')
 const loading = ref(false)
 const errorText = ref('')
 const safetyText = ref('')
@@ -118,16 +119,20 @@ async function submit() {
     errorText.value = '如果选择补充出生信息，需要同时填写出生日期与时间；也可以不填，只按梅花易数看当下之势。'
     return
   }
+  const longitudeResult = parseLongitudeInput(longitude.value)
+  if (includeBirth.value && !longitudeResult.ok) {
+    errorText.value = longitudeResult.message
+    return
+  }
   loading.value = true
   try {
     const body: Record<string, unknown> = { question: q, domain: domain.value }
     if (includeBirth.value) {
-      const lon = longitude.value.trim()
       body.birth = {
         date: birthDate.value,
         time: birthTime.value,
         gender: gender.value,
-        ...(lon ? { longitude: Number(lon) } : {}),
+        ...(longitudeResult.ok && typeof longitudeResult.value === 'number' ? { longitude: longitudeResult.value } : {}),
       }
     }
     const res = await $fetch<{ ok: boolean; data: { id: string; redirect: string } }>('/api/readings', {

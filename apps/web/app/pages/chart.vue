@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { parseLongitudeInput } from '~/utils/form'
 useHead({
   title: '排盘工作台 · 八字 / 紫微 / 梅花',
   meta: [{ name: 'description', content: 'Augur 确定性排盘工作台：真太阳时八字四柱与大运、紫微十二宫与四化、梅花本互变卦与体用关系。' }],
@@ -109,7 +110,7 @@ const form = reactive({
   date: '1995-08-16',
   time: '14:30',
   gender: 'female' as 'female' | 'male' | 'unknown',
-  longitude: '',
+  longitude: '' as string | number,
 })
 const meihuaQuestion = ref('')
 
@@ -121,12 +122,13 @@ const meihua = ref<MeihuaResult | null>(null)
 const meihuaAt = ref<number>(0)
 
 function birthPayload() {
-  const lon = form.longitude.trim()
+  const longitude = parseLongitudeInput(form.longitude)
+  if (!longitude.ok) throw new Error(longitude.message)
   return {
     date: form.date,
     time: form.time,
     gender: form.gender,
-    ...(lon ? { longitude: Number(lon) } : {}),
+    ...(typeof longitude.value === 'number' ? { longitude: longitude.value } : {}),
   }
 }
 
@@ -279,6 +281,12 @@ onMounted(async () => {
   if (user.value) loadSaved()
 })
 
+const hasChart = computed(() => {
+  if (tab.value === 'bazi') return Boolean(bazi.value)
+  if (tab.value === 'ziwei') return Boolean(ziwei.value)
+  return Boolean(meihua.value)
+})
+
 async function saveChart() {
   saveMessage.value = ''
   saveError.value = ''
@@ -286,9 +294,10 @@ async function saveChart() {
     saveError.value = '请先登录后再保存盘面到个人账号。'
     return
   }
-  if (tab.value === 'bazi' && !bazi.value) return
-  if (tab.value === 'ziwei' && !ziwei.value) return
-  if (tab.value === 'meihua' && !meihua.value) return
+  if (!hasChart.value) {
+    saveError.value = '当前还没有盘面，先排盘再保存。'
+    return
+  }
   saving.value = true
   try {
     const kind = tab.value
@@ -325,6 +334,7 @@ function loadSavedChart(item: SavedChart) {
   if (item.kind === 'meihua' && item.result) {
     meihua.value = item.result as MeihuaResult
     if (item.input && typeof item.input.question === 'string') meihuaQuestion.value = item.input.question
+    meihuaAt.value = item.input && typeof item.input.at === 'number' ? item.input.at : 0
   }
   if (item.kind !== 'meihua' && item.input) {
     const input = item.input as { date?: string; time?: string; gender?: string; longitude?: number }
@@ -337,6 +347,7 @@ function loadSavedChart(item: SavedChart) {
 }
 
 async function removeSaved(id: string) {
+  if (!window.confirm('确定删除这条已存盘面？删除后不可恢复。')) return
   try {
     await $fetch(`/api/saved-charts/${id}`, { method: 'DELETE' })
     savedCharts.value = savedCharts.value.filter((item) => item.id !== id)
@@ -416,8 +427,21 @@ async function removeSaved(id: string) {
         <div v-if="errorText" class="status-message error" style="margin-top: 14px">{{ errorText }}</div>
 
         <div style="margin-top: 20px; padding-top: 16px; border-top: 1px dashed var(--line-soft)">
-          <button type="button" class="btn btn-outline btn-block btn-sm" :disabled="saving" @click="saveChart">
-            {{ saving ? '保存中…' : user ? '保存当前盘面到我的账号' : '登录后可保存盘面' }}
+          <NuxtLink
+            v-if="!user"
+            :to="{ path: '/login', query: { redirect: route.fullPath } }"
+            class="btn btn-outline btn-block btn-sm"
+          >
+            登录后可保存盘面
+          </NuxtLink>
+          <button
+            v-else
+            type="button"
+            class="btn btn-outline btn-block btn-sm"
+            :disabled="saving || !hasChart"
+            @click="saveChart"
+          >
+            {{ saving ? '保存中…' : hasChart ? '保存当前盘面到我的账号' : '先排盘，再保存盘面' }}
           </button>
           <p v-if="saveMessage" class="status-message success" style="margin-top: 10px; font-size: 12px">{{ saveMessage }}</p>
           <p v-if="saveError" class="status-message error" style="margin-top: 10px; font-size: 12px">

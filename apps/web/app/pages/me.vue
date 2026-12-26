@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { parseLongitudeInput } from '~/utils/form'
 import { queryReadingRows, type ReadingSort } from '~/utils/readings'
 
 useHead({
@@ -105,7 +106,7 @@ const profileForm = reactive({
   date: '',
   time: '',
   gender: 'female' as 'female' | 'male' | 'unknown',
-  longitude: '',
+  longitude: '' as string | number,
   consent: false,
 })
 const profileSaving = ref(false)
@@ -123,9 +124,13 @@ async function saveProfile() {
     profileError.value = '请先勾选同意，明确知道出生信息会加密保存。'
     return
   }
+  const longitude = parseLongitudeInput(profileForm.longitude)
+  if (!longitude.ok) {
+    profileError.value = longitude.message
+    return
+  }
   profileSaving.value = true
   try {
-    const lon = profileForm.longitude.trim()
     await $fetch('/api/profile', {
       method: 'POST',
       body: {
@@ -133,7 +138,8 @@ async function saveProfile() {
         date: profileForm.date,
         time: profileForm.time,
         gender: profileForm.gender,
-        ...(lon ? { longitude: Number(lon) } : {}),
+        consent: true,
+        ...(typeof longitude.value === 'number' ? { longitude: longitude.value } : {}),
       },
     })
     profileMessage.value = '档案已加密保存，仅你的账号可以读取。'
