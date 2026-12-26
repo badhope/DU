@@ -210,6 +210,7 @@ const bookSeals = ['三', '滴', '紫', '梅']
             <p class="home-lead">
               把正在权衡的事写下来。<strong>排盘给事实，两师给视角，古籍给依据。</strong>
             </p>
+            <p class="home-epigraph">仰观天象，俯察人事；以盘为镜，以书为证。</p>
 
             <form class="hero-ask" @submit.prevent="submitQuestion">
               <div class="hero-ask-row">

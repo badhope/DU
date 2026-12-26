@@ -1,0 +1,504 @@
+/* ==========================================================================
+   Augur · 玄穹观星台（默认玄夜主题）
+   在 theme-dark.css 之上叠加：玄黑暗夜、鎏金星轨、朱砂日食、青玉云气与远山观星台
+   ========================================================================== */
+
+html[data-theme='dark'] {
+  --paper: #050811;
+  --paper-deep: #091222;
+  --card: rgba(10, 18, 35, 0.78);
+  --card-strong: rgba(16, 26, 48, 0.92);
+  --wash-soft: rgba(255, 255, 255, 0.035);
+  --ink: #f5ecdd;
+  --ink-soft: #c9c4b9;
+  --muted: #9b9aa3;
+  --line: rgba(216, 179, 107, 0.3);
+  --line-soft: rgba(216, 179, 107, 0.14);
+  --red: #e25b3f;
+  --red-deep: #f69a7c;
+  --red-soft: rgba(226, 91, 63, 0.14);
+  --jade: #62c2ae;
+  --jade-deep: #92e0cf;
+  --jade-soft: rgba(98, 194, 174, 0.11);
+  --gold: #d8b36b;
+  --gold-deep: #f0d39a;
+  --gold-soft: rgba(216, 179, 107, 0.11);
+  --indigo: #7ea5dd;
+  --indigo-soft: rgba(126, 165, 221, 0.12);
+  --good: #6bd6a5;
+  --warn: #efbd73;
+  --bad: #f08b72;
+  --accent: #e0bc7a;
+  --accent-soft: rgba(224, 188, 122, 0.1);
+  --accent-line: rgba(224, 188, 122, 0.26);
+  --jade-line: rgba(98, 194, 174, 0.24);
+  --gold-line: rgba(216, 179, 107, 0.32);
+  --surface: rgba(10, 18, 35, 0.86);
+  --glass: rgba(6, 11, 22, 0.84);
+  --glass-strong: rgba(11, 19, 37, 0.94);
+  --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.38), 0 14px 36px rgba(0, 0, 0, 0.28);
+  --shadow: 0 26px 72px rgba(0, 0, 0, 0.56), 0 0 48px rgba(216, 179, 107, 0.07);
+  --glow-gold: 0 0 24px rgba(216, 179, 107, 0.34);
+  --glow-jade: 0 0 24px rgba(98, 194, 174, 0.28);
+  --glow-red: 0 0 28px rgba(226, 91, 63, 0.4);
+}
+
+html[data-theme='dark'] body {
+  background-color: #050811;
+}
+
+/* ── 星穹底景：减紫增金，向玄黑墨蓝收拢 ───────────────────── */
+html[data-theme='dark'] .celestial-backdrop {
+  background:
+    radial-gradient(ellipse at 50% -12%, rgba(38, 62, 112, 0.36), transparent 52%),
+    radial-gradient(ellipse at 96% 36%, rgba(28, 96, 106, 0.16), transparent 46%),
+    radial-gradient(ellipse at 8% 88%, rgba(132, 58, 38, 0.1), transparent 44%),
+    linear-gradient(180deg, #040710 0%, #070d1c 44%, #050810 100%);
+}
+
+html[data-theme='dark'] .nebula-violet {
+  background: radial-gradient(circle, rgba(42, 64, 132, 0.42), transparent 66%);
+  opacity: 0.55;
+}
+
+html[data-theme='dark'] .nebula-teal {
+  background: radial-gradient(circle, rgba(38, 118, 116, 0.32), transparent 68%);
+  opacity: 0.5;
+}
+
+html[data-theme='dark'] .nebula-amber {
+  background: radial-gradient(circle, rgba(166, 88, 50, 0.22), transparent 68%);
+  opacity: 0.55;
+}
+
+html[data-theme='dark'] .cursor-aura {
+  background: radial-gradient(420px circle at var(--mx, 62%) var(--my, 26%), rgba(216, 179, 107, 0.1), rgba(42, 64, 132, 0.07) 34%, transparent 64%);
+}
+
+/* ── 顶部导航 ─────────────────────────────────────────────── */
+html[data-theme='dark'] .site-header {
+  background: linear-gradient(180deg, rgba(4, 8, 17, 0.94), rgba(5, 10, 22, 0.78));
+  border-bottom-color: rgba(216, 179, 107, 0.18);
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.42);
+}
+
+html[data-theme='dark'] .site-header::after {
+  background: linear-gradient(90deg, transparent, rgba(216, 179, 107, 0.66) 22%, rgba(226, 91, 63, 0.44) 50%, rgba(98, 194, 174, 0.36) 78%, transparent);
+}
+
+html[data-theme='dark'] .brand-seal {
+  border-radius: 11px;
+  background: linear-gradient(145deg, #c5432f 0%, #932a1e 58%, #631a14 100%);
+  box-shadow: 0 0 0 1px rgba(240, 211, 154, 0.46), 0 0 26px rgba(226, 91, 63, 0.4), inset 0 0 10px rgba(255, 224, 184, 0.28);
+}
+
+html[data-theme='dark'] .brand-seal::after {
+  inset: -5px;
+  border-radius: 14px;
+  border: 1px dashed rgba(216, 179, 107, 0.48);
+}
+
+html[data-theme='dark'] .brand-name {
+  background: linear-gradient(180deg, #fff8e8, #edcd93 58%, #b98645);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+html[data-theme='dark'] .brand-sub {
+  color: #8fd1c4;
+}
+
+html[data-theme='dark'] .nav-link {
+  color: #c4bdb0;
+}
+
+html[data-theme='dark'] .nav-link:hover,
+html[data-theme='dark'] .nav-link.router-link-active {
+  color: #f6dfb1;
+}
+
+html[data-theme='dark'] .nav-link.router-link-active::after {
+  background: linear-gradient(90deg, var(--red), var(--gold));
+}
+
+html[data-theme='dark'] .btn-primary {
+  color: #fff7e9;
+  border-color: rgba(240, 211, 154, 0.42);
+  background: linear-gradient(135deg, #e66a4b 0%, #c1452f 48%, #8b2a1d 100%);
+  box-shadow: 0 10px 30px rgba(180, 54, 34, 0.36), inset 0 1px 0 rgba(255, 236, 214, 0.28);
+}
+
+html[data-theme='dark'] .btn-primary:hover:not(:disabled) {
+  box-shadow: 0 14px 40px rgba(226, 91, 63, 0.44), 0 0 26px rgba(216, 179, 107, 0.22);
+}
+
+html[data-theme='dark'] .btn-outline {
+  border-color: rgba(216, 179, 107, 0.36);
+  background: rgba(216, 179, 107, 0.055);
+  color: #f0ddba;
+}
+
+html[data-theme='dark'] .btn-outline:hover:not(:disabled) {
+  border-color: rgba(240, 211, 154, 0.7);
+  background: rgba(216, 179, 107, 0.12);
+}
+
+html[data-theme='dark'] .nav-search-btn,
+html[data-theme='dark'] .theme-toggle {
+  border-color: rgba(216, 179, 107, 0.28);
+  background: rgba(10, 18, 35, 0.72);
+}
+
+/* ── 首页 Hero：玄穹观星台 ─────────────────────────────────── */
+html[data-theme='dark'] .home-hero {
+  position: relative;
+  padding-top: 26px;
+  padding-bottom: 18px;
+  isolation: isolate;
+}
+
+html[data-theme='dark'] .home-hero::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(4, 8, 17, 0.985) 0%, rgba(4, 8, 17, 0.95) 28%, rgba(4, 8, 17, 0.66) 47%, rgba(4, 8, 17, 0.18) 66%, rgba(4, 8, 17, 0.34) 100%),
+    url('/images/xuanqiong-hero.webp') right center / cover no-repeat;
+}
+
+html[data-theme='dark'] .home-hero::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 70% 46%, rgba(226, 91, 63, 0.12), transparent 34%),
+    linear-gradient(180deg, rgba(4, 8, 17, 0.7) 0%, transparent 14%, transparent 70%, rgba(5, 9, 18, 0.97) 100%);
+}
+
+html[data-theme='dark'] .home-hero > .container {
+  position: relative;
+  z-index: 1;
+}
+
+html[data-theme='dark'] .home-hero-grid {
+  grid-template-columns: minmax(0, 1fr) minmax(360px, 0.82fr);
+  min-height: 540px;
+}
+
+html[data-theme='dark'] .home-hero-visual {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+html[data-theme='dark'] .home-hero .mansion-ribbon {
+  background: linear-gradient(90deg, rgba(8, 14, 28, 0.78), rgba(18, 27, 48, 0.56), rgba(8, 14, 28, 0.78));
+  border-color: rgba(216, 179, 107, 0.24);
+  box-shadow: 0 10px 34px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  backdrop-filter: blur(14px);
+}
+
+html[data-theme='dark'] .home-kicker {
+  border-color: rgba(216, 179, 107, 0.42);
+  background: rgba(8, 14, 28, 0.62);
+  color: #f0d39a;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 0 24px rgba(0, 0, 0, 0.24);
+  backdrop-filter: blur(10px);
+}
+
+html[data-theme='dark'] .home-title {
+  margin-top: 20px;
+  font-size: clamp(64px, 7.4vw, 108px);
+  line-height: 1.05;
+  letter-spacing: 0.015em;
+  color: #f7eedf;
+  text-shadow: 0 0 48px rgba(216, 179, 107, 0.16), 0 18px 48px rgba(0, 0, 0, 0.55);
+}
+
+html[data-theme='dark'] .home-title em {
+  color: #e25b3f;
+  background: linear-gradient(180deg, #ffd2ad 0%, #f07454 45%, #ca422d 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 26px rgba(226, 91, 63, 0.32));
+}
+
+html[data-theme='dark'] .home-title em::after {
+  display: none;
+}
+
+html[data-theme='dark'] .home-title .brush {
+  color: #efd095;
+  background: linear-gradient(180deg, #fff6e4 0%, #e9c889 52%, #c3934d 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 0 24px rgba(216, 179, 107, 0.2));
+}
+
+html[data-theme='dark'] .home-title .brush::after {
+  display: none;
+}
+
+html[data-theme='dark'] .home-lead {
+  margin-top: 18px;
+  max-width: 600px;
+  color: #c9c2b5;
+  font-size: 17.5px;
+  line-height: 1.9;
+  text-shadow: 0 2px 12px rgba(0, 0, 0, 0.5);
+}
+
+html[data-theme='dark'] .home-lead strong {
+  color: #f7ecda;
+  font-weight: 600;
+}
+
+html[data-theme='dark'] .home-epigraph {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 12px;
+  padding-left: 12px;
+  border-left: 2px solid rgba(226, 91, 63, 0.7);
+  color: #d8b36b;
+  font-family: var(--font-display);
+  font-size: 15px;
+  letter-spacing: 0.14em;
+  line-height: 1.5;
+  text-shadow: 0 0 18px rgba(216, 179, 107, 0.22);
+}
+
+html[data-theme='dark'] .hero-ask {
+  background: linear-gradient(155deg, rgba(11, 20, 39, 0.9), rgba(5, 10, 21, 0.88));
+  border-color: rgba(216, 179, 107, 0.34);
+  box-shadow: 0 26px 70px rgba(0, 0, 0, 0.52), 0 0 42px rgba(216, 179, 107, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.07);
+  backdrop-filter: blur(18px);
+}
+
+html[data-theme='dark'] .hero-ask textarea {
+  min-height: 78px;
+}
+
+html[data-theme='dark'] .stat-strip {
+  margin-top: 28px;
+}
+
+html[data-theme='dark'] .hero-ask textarea {
+  color: #f6eddc;
+}
+
+html[data-theme='dark'] .hero-ask textarea::placeholder {
+  color: #858ca2;
+}
+
+html[data-theme='dark'] .hero-ask-foot {
+  border-top-color: rgba(216, 179, 107, 0.16);
+}
+
+html[data-theme='dark'] .hero-ask .chip {
+  background: rgba(216, 179, 107, 0.06);
+  border-color: rgba(216, 179, 107, 0.12);
+  color: #d7cdbc;
+}
+
+html[data-theme='dark'] .hero-ask .chip.active {
+  background: linear-gradient(135deg, #d95a3e, #a83424);
+  border-color: rgba(240, 211, 154, 0.32);
+  color: #fff8eb;
+  box-shadow: 0 4px 16px rgba(226, 91, 63, 0.28);
+}
+
+html[data-theme='dark'] .example-chip {
+  background: rgba(9, 16, 31, 0.7);
+  border-color: rgba(216, 179, 107, 0.16);
+  color: #c7bfae;
+}
+
+html[data-theme='dark'] .example-chip:hover {
+  color: #f7dfb5;
+  border-color: rgba(216, 179, 107, 0.5);
+  background: rgba(216, 179, 107, 0.08);
+}
+
+html[data-theme='dark'] .home-trust-row {
+  color: #9d9ca4;
+}
+
+html[data-theme='dark'] .home-trust-row svg {
+  color: #d8b36b;
+}
+
+html[data-theme='dark'] .stat-strip {
+  margin-top: 28px;
+  border-top-color: rgba(216, 179, 107, 0.26);
+  border-bottom-color: rgba(216, 179, 107, 0.14);
+  background: linear-gradient(90deg, rgba(8, 14, 28, 0.78), rgba(17, 27, 48, 0.54), rgba(8, 14, 28, 0.78));
+  backdrop-filter: blur(14px);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.36);
+}
+
+html[data-theme='dark'] .stat-cell {
+  border-right-color: rgba(216, 179, 107, 0.12);
+}
+
+html[data-theme='dark'] .stat-value {
+  background: linear-gradient(180deg, #fff6e4, #e7c283 72%, #b47f3f);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+html[data-theme='dark'] .stat-label {
+  color: #a4a1a8;
+}
+
+/* ── 通用卡片与内页质感 ───────────────────────────────────── */
+html[data-theme='dark'] .panel,
+html[data-theme='dark'] .card,
+html[data-theme='dark'] .system-card,
+html[data-theme='dark'] .mystic-panel,
+html[data-theme='dark'] .home-library-card,
+html[data-theme='dark'] .home-articles-card,
+html[data-theme='dark'] .boundary-card,
+html[data-theme='dark'] .today-card,
+html[data-theme='dark'] .home-master,
+html[data-theme='dark'] .tip-card,
+html[data-theme='dark'] .login-card,
+html[data-theme='dark'] .master-card,
+html[data-theme='dark'] .article-card {
+  background: linear-gradient(165deg, rgba(15, 25, 46, 0.86), rgba(7, 13, 27, 0.84));
+  border-color: rgba(216, 179, 107, 0.24);
+  box-shadow: var(--shadow-sm);
+}
+
+html[data-theme='dark'] .home-master:hover,
+html[data-theme='dark'] .system-card:hover {
+  border-color: rgba(216, 179, 107, 0.5);
+  box-shadow: 0 18px 48px rgba(0, 0, 0, 0.46), 0 0 30px rgba(216, 179, 107, 0.1);
+}
+
+html[data-theme='dark'] .home-h2,
+html[data-theme='dark'] .section-title,
+html[data-theme='dark'] .page-title {
+  background: linear-gradient(180deg, #fff8eb 0%, #f1dfc0 58%, #cfae7c 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 22px rgba(216, 179, 107, 0.12));
+}
+
+html[data-theme='dark'] .eyebrow {
+  color: #d8b36b;
+}
+
+html[data-theme='dark'] .section-tab.active,
+html[data-theme='dark'] .view-tab.active {
+  background: linear-gradient(135deg, rgba(226, 91, 63, 0.2), rgba(216, 179, 107, 0.1));
+  border-color: rgba(216, 179, 107, 0.46);
+}
+
+html[data-theme='dark'] .site-footer {
+  background: linear-gradient(180deg, rgba(4, 8, 17, 0.2), rgba(4, 8, 17, 0.94));
+  border-top-color: rgba(216, 179, 107, 0.16);
+}
+
+html[data-theme='dark'] .input,
+html[data-theme='dark'] textarea.input,
+html[data-theme='dark'] select.input {
+  background: rgba(6, 12, 24, 0.82);
+  border-color: rgba(216, 179, 107, 0.24);
+  color: #f4ebdc;
+}
+
+html[data-theme='dark'] .input:focus,
+html[data-theme='dark'] textarea.input:focus,
+html[data-theme='dark'] select.input:focus {
+  border-color: rgba(216, 179, 107, 0.62);
+  box-shadow: 0 0 0 3px rgba(216, 179, 107, 0.1);
+}
+
+/* ── 响应式：手机保留星盘剪影，减弱背景干扰，不拉长首页 ───── */
+@media (max-width: 980px) {
+  html[data-theme='dark'] .home-hero-grid {
+    grid-template-columns: 1fr;
+    min-height: 0;
+  }
+
+  html[data-theme='dark'] .home-hero-visual {
+    display: none;
+  }
+
+  html[data-theme='dark'] .home-hero::before {
+    background:
+      linear-gradient(180deg, rgba(4, 8, 17, 0.7) 0%, rgba(4, 8, 17, 0.9) 44%, rgba(4, 8, 17, 0.97) 100%),
+      url('/images/xuanqiong-hero.webp') 74% 0% / auto 440px no-repeat;
+  }
+
+  html[data-theme='dark'] .home-title {
+    font-size: clamp(50px, 12.4vw, 82px);
+  }
+
+  /* 平板宽度下四格数据挤在一行会把 1,870,466 截断，提前收成两行两列 */
+  html[data-theme='dark'] .stat-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  html[data-theme='dark'] .stat-cell:nth-child(2) {
+    border-right: 0;
+  }
+
+  html[data-theme='dark'] .stat-cell:nth-child(-n + 2) {
+    border-bottom: 1px solid var(--line-soft);
+  }
+
+  html[data-theme='dark'] .stat-value {
+    font-size: 31px;
+  }
+}
+
+@media (max-width: 720px) {
+  html[data-theme='dark'] .home-hero {
+    padding-top: 14px;
+  }
+
+  html[data-theme='dark'] .home-title {
+    font-size: clamp(46px, 13.4vw, 64px);
+    line-height: 1.06;
+  }
+
+  html[data-theme='dark'] .home-lead {
+    font-size: 16px;
+  }
+
+  html[data-theme='dark'] .home-epigraph {
+    font-size: 13.5px;
+    letter-spacing: 0.1em;
+  }
+
+  html[data-theme='dark'] .home-hero::before {
+    background:
+      linear-gradient(180deg, rgba(4, 8, 17, 0.72) 0%, rgba(4, 8, 17, 0.9) 42%, rgba(4, 8, 17, 0.98) 84%),
+      url('/images/xuanqiong-hero.webp') 78% 0% / auto 340px no-repeat;
+  }
+
+  html[data-theme='dark'] .home-hero .mansion-ribbon {
+    background: rgba(8, 14, 28, 0.74);
+  }
+
+  html[data-theme='dark'] .stat-strip {
+    background: linear-gradient(180deg, rgba(8, 14, 28, 0.82), rgba(11, 19, 36, 0.66));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-theme='dark'] .home-hero::before,
+  html[data-theme='dark'] .home-hero::after {
+    transition: none;
+  }
+}

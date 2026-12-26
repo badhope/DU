@@ -3,7 +3,6 @@ import { NAV_GROUPS, isGroupActive, isNavItemActive } from '~/utils/navigation'
 
 const route = useRoute()
 const { user, refresh } = useCurrentUser()
-const { theme, toggle } = useTheme()
 const { openDrawer } = useNavDrawer()
 const { openPalette } = useCommandPalette()
 
@@ -11,7 +10,6 @@ const headerRef = ref<HTMLElement | null>(null)
 const openGroup = ref<string | null>(null)
 // 悬浮已展开时，第一次点击先把菜单“按住”，第二次点击才收起；避免鼠标点击触发 hover 后被立刻关掉。
 const hoverOpened = ref(false)
-const themeLabel = computed(() => (theme.value === 'dark' ? '切换到浅色模式' : '切换到暗色模式'))
 
 function closeGroup() {
   openGroup.value = null
@@ -160,16 +158,6 @@ onBeforeUnmount(() => {
           <AugurIcon name="search" />
           <span class="nav-search-label">快速查找</span>
           <kbd>/</kbd>
-        </button>
-
-        <button
-          type="button"
-          class="theme-toggle"
-          :aria-label="themeLabel"
-          :title="themeLabel"
-          @click="toggle"
-        >
-          <AugurIcon :name="theme === 'dark' ? 'sun' : 'moon'" />
         </button>
 
         <NuxtLink v-if="user" to="/me" class="user-pill" title="进入我的">
